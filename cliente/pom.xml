@@ -1,4 +1,4 @@
-<!-- servidor/pom.xml -->
+<!-- cliente/pom.xml -->
 <project>
     <modelVersion>4.0.0</modelVersion>
     <parent>
