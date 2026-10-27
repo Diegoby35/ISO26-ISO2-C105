@@ -66,6 +66,16 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Versionado:** usar Semantic Versioning para componentes y construcciones, con ramas y releases coherentes con el plan de configuración que acuerde el equipo.
 - **Documentación:** enlazar desde la wiki del repositorio la planificación, casos de uso, actas, decisiones y demás entregables requeridos.
 
+### D-10 — Estimar el coste y duración de las iteraciones.
+En la decisión 2 quedó pendiente una estimación completa del coste del proyecto con la planificación original incluyendo los costes de utilizar herramientas de inteligencia artificial y son los siguientes:
+- **Iteración 0 :** 60 h → 1.800 €
+- **Construcción :** 3 h → 82.080 €
+- **Transición  :** 72 h → 2.160 €
+- **Licencias de IA (Claude Premium) :** 3 meses → 60 €
+- **Total  :** 2.868 h → 86.100 €
+
+- **Pendiente :** Crear una nueva estimación de coste en función de la nueva planificación que incluye requisitos no funcionales es decir, requisitos de calidad
+  
 ## Límites de la línea base
 
 Las decisiones anteriores son una propuesta inicial para revisión del equipo. No constituyen aprobación de requisitos clínicos ni sustituyen las decisiones humanas que se deben justificar en la memoria. Las funcionalidades existentes en el código deben evaluarse frente a los casos de uso y sus contratos antes de considerarse completas.
