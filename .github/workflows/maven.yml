@@ -1,0 +1,21 @@
+# Integración continua: compila y ejecuta todos los tests de servidor y cliente
+# en cada push y pull request a develop y main.
+name: Build con Maven
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B verify
