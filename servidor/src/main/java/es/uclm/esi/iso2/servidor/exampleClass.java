@@ -1,4 +1,4 @@
-package main.java.es.uclm.esi.iso2.servidor; //Replicar esta linea en cada clase del servidor
+package es.uclm.esi.iso2.servidor; // Paquete relativo a src/main/java: replicar en cada clase del servidor
 public class exampleClass {
     //Clase de prueba, eliminar despues 
 }
