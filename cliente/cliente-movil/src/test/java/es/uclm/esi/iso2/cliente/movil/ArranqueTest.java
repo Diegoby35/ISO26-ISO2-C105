@@ -1,4 +1,4 @@
-package es.uclm.esi.iso2.cliente;
+package es.uclm.esi.iso2.cliente.movil;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
