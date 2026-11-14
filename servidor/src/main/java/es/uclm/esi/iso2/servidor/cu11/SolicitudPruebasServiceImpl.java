@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.servidor.cu11;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -41,12 +42,12 @@ public class SolicitudPruebasServiceImpl implements ISolicitudPruebasService {
         // 2. Campos obligatorios
         validarCamposObligatorios(datos);
 
-        // 3. Paciente: debe existir y estar a cargo del médico (D-05, D-11)
-        if (!registroPacientes.existePaciente(datos.idPaciente())) {
-            throw new IllegalArgumentException("El paciente " + datos.idPaciente() + " no existe.");
-        }
-        if (!registroPacientes.esPacienteDelMedico(datos.idPaciente(), idMedico)) {
-            throw new SecurityException("El paciente " + datos.idPaciente() + " no está a cargo de este médico.");
+        // 3. Paciente: debe existir y estar a cargo del médico (D-05, D-11). Se da el mismo error en
+        //    los dos casos para que un médico no pueda averiguar qué pacientes existen; los mensajes
+        //    no incluyen identificadores de pacientes para que no acaben en los logs.
+        if (!registroPacientes.existePaciente(datos.idPaciente())
+                || !registroPacientes.esPacienteDelMedico(datos.idPaciente(), idMedico)) {
+            throw new SecurityException("El paciente indicado no existe o no está a cargo de este médico.");
         }
 
         // 4. Tipo de prueba: debe estar en el catálogo
@@ -69,6 +70,11 @@ public class SolicitudPruebasServiceImpl implements ISolicitudPruebasService {
 
         // 6. Confirmación al cliente, con los requisitos de la prueba para informar al paciente
         return new ResultadoSolicitud(solicitud.idSolicitud(), solicitud.estado(), tipo.requisitos());
+    }
+
+    @Override
+    public List<TipoPrueba> consultarCatalogo() {
+        return catalogoPruebas.listarTipos();
     }
 
     private static void validarCamposObligatorios(DatosSolicitud datos) {

@@ -4,8 +4,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
-/** Implementación en memoria del repositorio, hasta que se decida la persistencia. */
+/**
+ * Repositorio de solicitudes en memoria. El proyecto no requiere una capa de persistencia
+ * (D-10), así que esta es la implementación definitiva, no una provisional.
+ */
 public class SolicitudRepositoryEnMemoria implements ISolicitudRepository {
 
     private final Map<String, SolicitudPruebaDiagnostica> solicitudes = new ConcurrentHashMap<>();
@@ -17,13 +21,25 @@ public class SolicitudRepositoryEnMemoria implements ISolicitudRepository {
 
     @Override
     public Optional<SolicitudPruebaDiagnostica> buscarPorId(String idSolicitud) {
-        return Optional.ofNullable(solicitudes.get(idSolicitud));
+        return Optional.ofNullable(idSolicitud).map(solicitudes::get);
     }
 
     @Override
     public List<SolicitudPruebaDiagnostica> buscarPendientes() {
-        return solicitudes.values().stream()
-                .filter(s -> s.estado() == EstadoSolicitud.PENDIENTE)
-                .toList();
+        return filtrar(s -> s.estado() == EstadoSolicitud.PENDIENTE);
+    }
+
+    @Override
+    public List<SolicitudPruebaDiagnostica> buscarPorPaciente(String idPaciente) {
+        return filtrar(s -> s.idPaciente().equals(idPaciente));
+    }
+
+    @Override
+    public List<SolicitudPruebaDiagnostica> buscarPorMedico(String idMedicoPrescriptor) {
+        return filtrar(s -> s.idMedicoPrescriptor().equals(idMedicoPrescriptor));
+    }
+
+    private List<SolicitudPruebaDiagnostica> filtrar(Predicate<SolicitudPruebaDiagnostica> criterio) {
+        return solicitudes.values().stream().filter(criterio).toList();
     }
 }

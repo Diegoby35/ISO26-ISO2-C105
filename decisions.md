@@ -71,13 +71,23 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Decisión:** la solicitud de prueba (`SolicitudPruebaDiagnostica`, `EstadoSolicitud`, `Prioridad`, `ISolicitudRepository`) vive en el paquete compartido `es.uclm.esi.iso2.servidor.solicitud`, y el catálogo de tipos de prueba en `es.uclm.esi.iso2.servidor.catalogo`. Ningún caso de uso define su propia copia.
 - **Motivo:** varios casos de uso trabajan sobre la misma solicitud: la crea el CU11, la consulta el CU15 y la citan, realizan e informan otros. Si cada uno tiene su propio modelo, no se pueden integrar.
 - **Ciclo de vida:** `PENDIENTE → CITADA → REALIZADA → INFORMADA`, más `CANCELADA`. Sigue el flujo del enunciado (solicitud, citación, realización e informe) y el hecho de que es Admisión quien cita las pruebas que piden los médicos.
-- **Consecuencia:** el CU15 debe adaptarse a este modelo antes de integrarse en `develop`.
+- **Persistencia:** el enunciado no exige una capa de persistencia. Los datos se guardan en memoria (`SolicitudRepositoryEnMemoria`, `CatalogoPruebasEnMemoria`) y esa es la implementación definitiva, no una provisional. Se conservan las interfaces (`ISolicitudRepository`, `ICatalogoPruebas`) porque son el contrato que comparten los casos de uso.
+- **Consecuencia:** el CU15 debe adaptarse a este modelo antes de integrarse en `develop`. Para ello el repositorio ofrece `buscarPorPaciente` y `buscarPorMedico`, y `SolicitudPruebaDiagnostica.conEstado(...)` permite a citación, realización e informe hacer avanzar la solicitud.
 
 ### D-11 — Un médico solo solicita pruebas para pacientes a su cargo
 
 - **Decisión:** al solicitar una prueba (CU11), el servidor comprueba que exista una relación asistencial entre el médico y el paciente (`IRegistroPacientes.esPacienteDelMedico`). Si no la hay, rechaza la solicitud por permisos.
 - **Motivo:** aplica la D-05 (acceso a información clínica limitado al mínimo necesario) y es coherente con el enunciado, que limita el acceso del médico a informes e imágenes "de sus pacientes".
-- **Pendiente del equipo:** definir qué significa "estar a cargo": el médico de cabecera, el especialista que lleva el proceso, o un médico de urgencias con el paciente en su lista. Hay que hacerlo antes de implementar el adaptador real contra admisión/HCE (D-04).
+- **Privacidad:** si el paciente no existe o no está a cargo del médico, el servidor devuelve el mismo error, para que no se pueda averiguar qué pacientes existen probando identificadores. Los mensajes de error no incluyen identificadores de pacientes, para que no acaben en los logs.
+- **Pendiente del equipo:** definir qué significa "estar a cargo": el médico de cabecera, el especialista que lleva el proceso, o un médico de urgencias con el paciente en su lista. Mientras tanto, el registro simulado (`RegistroPacientesEnMemoria`) permite que un paciente esté a cargo de varios médicos.
+
+### D-13 — Comunicación cliente-servidor simulada
+
+> Numerada D-13 porque la D-12 la usa el CU25 (PR #170).
+
+- **Propuesta (pendiente de aprobar por el equipo):** mientras no se implemente una comunicación real, cada cliente depende del módulo Maven `servidor` y llama directamente a sus interfaces de servicio (por ejemplo, `ISolicitudPruebasService`). El servicio se obtiene de una fábrica del servidor que lo monta con las implementaciones en memoria y datos de ejemplo (`FabricaSolicitudPruebas`).
+- **Motivo:** la guía de la Iteración 0 indica que hay que diseñar la interfaz entre cliente y servidor, pero que la comunicación real se puede simular. Llamar a la interfaz mantiene el contrato explícito: si más adelante se usa REST/HTTP, solo cambia la implementación que recibe el cliente, no su controlador ni su vista.
+- **Reglas:** el cliente no valida reglas de negocio ni permisos por su cuenta (lo hace el servidor); solo recoge datos, llama al contrato y presenta el resultado o el error.
 
 ## Límites de la línea base
 

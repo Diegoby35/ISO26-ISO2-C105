@@ -77,4 +77,50 @@ class SolicitudRepositoryEnMemoriaTest {
 
         assertThrows(UnsupportedOperationException.class, () -> repositorio.buscarPendientes().clear());
     }
+
+    @Test
+    @DisplayName("buscarPorId con id nulo devuelve vacío")
+    void idNulo() {
+        assertTrue(repositorio.buscarPorId(null).isEmpty());
+    }
+
+    @Test
+    @DisplayName("buscarPorPaciente solo devuelve las solicitudes de ese paciente")
+    void porPaciente() {
+        repositorio.guardar(solicitud("SOL-1", EstadoSolicitud.PENDIENTE));
+        repositorio.guardar(new SolicitudPruebaDiagnostica("SOL-2", "PAC-2", "MED-1", "RX-TORAX", "Indicación",
+                "Justificación", Prioridad.ORDINARIA, LocalDateTime.of(2026, 11, 14, 10, 0), EstadoSolicitud.PENDIENTE));
+
+        List<SolicitudPruebaDiagnostica> delPaciente = repositorio.buscarPorPaciente("PAC-1");
+
+        assertEquals(1, delPaciente.size());
+        assertEquals("SOL-1", delPaciente.get(0).idSolicitud());
+        assertTrue(repositorio.buscarPorPaciente("PAC-NO-EXISTE").isEmpty());
+    }
+
+    @Test
+    @DisplayName("buscarPorMedico solo devuelve las solicitudes de ese médico prescriptor")
+    void porMedico() {
+        repositorio.guardar(solicitud("SOL-1", EstadoSolicitud.PENDIENTE));
+        repositorio.guardar(new SolicitudPruebaDiagnostica("SOL-2", "PAC-1", "MED-2", "RX-TORAX", "Indicación",
+                "Justificación", Prioridad.ORDINARIA, LocalDateTime.of(2026, 11, 14, 10, 0), EstadoSolicitud.PENDIENTE));
+
+        List<SolicitudPruebaDiagnostica> delMedico = repositorio.buscarPorMedico("MED-2");
+
+        assertEquals(1, delMedico.size());
+        assertEquals("SOL-2", delMedico.get(0).idSolicitud());
+    }
+
+    @Test
+    @DisplayName("conEstado devuelve una copia con el nuevo estado y el resto de datos iguales")
+    void conEstado() {
+        SolicitudPruebaDiagnostica original = solicitud("SOL-1", EstadoSolicitud.PENDIENTE);
+
+        SolicitudPruebaDiagnostica citada = original.conEstado(EstadoSolicitud.CITADA);
+
+        assertEquals(EstadoSolicitud.CITADA, citada.estado());
+        assertEquals(EstadoSolicitud.PENDIENTE, original.estado());
+        assertEquals(original, citada.conEstado(EstadoSolicitud.PENDIENTE));
+        assertThrows(NullPointerException.class, () -> original.conEstado(null));
+    }
 }

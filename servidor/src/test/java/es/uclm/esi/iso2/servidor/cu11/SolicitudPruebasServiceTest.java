@@ -9,11 +9,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Clock;
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -25,6 +24,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import es.uclm.esi.iso2.servidor.catalogo.CatalogoPruebasEnMemoria;
 import es.uclm.esi.iso2.servidor.catalogo.ICatalogoPruebas;
 import es.uclm.esi.iso2.servidor.catalogo.Modalidad;
 import es.uclm.esi.iso2.servidor.catalogo.RequisitosPrueba;
@@ -87,8 +87,7 @@ class SolicitudPruebasServiceTest {
         }
     }
 
-    private final ICatalogoPruebas catalogo = codigo ->
-            Optional.ofNullable(Map.of(RX_TORAX.codigo(), RX_TORAX, TAC_ABDOMINAL.codigo(), TAC_ABDOMINAL).get(codigo));
+    private final ICatalogoPruebas catalogo = new CatalogoPruebasEnMemoria(List.of(RX_TORAX, TAC_ABDOMINAL));
     private final IControlAccesoMedico controlAcceso = Set.of(MEDICO, OTRO_MEDICO)::contains;
 
     private RepositorioEspia repositorio;
@@ -247,14 +246,6 @@ class SolicitudPruebasServiceTest {
         }
 
         @Test
-        @DisplayName("rechaza un paciente que no existe")
-        void pacienteInexistente() {
-            assertThrows(IllegalArgumentException.class,
-                    () -> service.solicitarPrueba(MEDICO, conPaciente(PACIENTE_INEXISTENTE)));
-            assertEquals(0, repositorio.vecesGuardado);
-        }
-
-        @Test
         @DisplayName("rechaza un tipo de prueba que no está en el catálogo")
         void tipoFueraDeCatalogo() {
             assertThrows(IllegalArgumentException.class, () -> service.solicitarPrueba(MEDICO, conTipo("ECO-INVENTADA")));
@@ -316,6 +307,39 @@ class SolicitudPruebasServiceTest {
         void medicoResponsable() {
             assertEquals(EstadoSolicitud.PENDIENTE,
                     service.solicitarPrueba(OTRO_MEDICO, conPaciente(PACIENTE_DE_OTRO)).estado());
+        }
+
+        @Test
+        @DisplayName("rechaza un paciente que no existe, con el mismo error que uno de otro médico")
+        void pacienteInexistenteMismoErrorQueAjeno() {
+            SecurityException inexistente = assertThrows(SecurityException.class,
+                    () -> service.solicitarPrueba(MEDICO, conPaciente(PACIENTE_INEXISTENTE)));
+            SecurityException ajeno = assertThrows(SecurityException.class,
+                    () -> service.solicitarPrueba(MEDICO, conPaciente(PACIENTE_DE_OTRO)));
+
+            assertEquals(ajeno.getMessage(), inexistente.getMessage());
+            assertEquals(0, repositorio.vecesGuardado);
+        }
+
+        @Test
+        @DisplayName("el mensaje de error no contiene el identificador del paciente")
+        void mensajeSinIdPaciente() {
+            SecurityException error = assertThrows(SecurityException.class,
+                    () -> service.solicitarPrueba(MEDICO, conPaciente(PACIENTE_DE_OTRO)));
+
+            assertFalse(error.getMessage().contains(PACIENTE_DE_OTRO));
+        }
+    }
+
+    // =====================================================================
+    @Nested
+    @DisplayName("Consulta del catálogo para el formulario del cliente")
+    class ConsultaCatalogo {
+
+        @Test
+        @DisplayName("devuelve los tipos de prueba del catálogo")
+        void devuelveTipos() {
+            assertEquals(List.of(RX_TORAX, TAC_ABDOMINAL), service.consultarCatalogo());
         }
     }
 
