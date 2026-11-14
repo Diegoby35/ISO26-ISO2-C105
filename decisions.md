@@ -66,6 +66,19 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Versionado:** usar Semantic Versioning para componentes y construcciones, con ramas y releases coherentes con el plan de configuración que acuerde el equipo.
 - **Documentación:** enlazar desde la wiki del repositorio la planificación, casos de uso, actas, decisiones y demás entregables requeridos.
 
+### D-10 — Modelo común de solicitud de prueba
+
+- **Decisión:** la solicitud de prueba (`SolicitudPruebaDiagnostica`, `EstadoSolicitud`, `Prioridad`, `ISolicitudRepository`) vive en el paquete compartido `es.uclm.esi.iso2.servidor.solicitud`, y el catálogo de tipos de prueba en `es.uclm.esi.iso2.servidor.catalogo`. Ningún caso de uso define su propia copia.
+- **Motivo:** varios casos de uso trabajan sobre la misma solicitud: la crea el CU11, la consulta el CU15 y la citan, realizan e informan otros. Si cada uno tiene su propio modelo, no se pueden integrar.
+- **Ciclo de vida:** `PENDIENTE → CITADA → REALIZADA → INFORMADA`, más `CANCELADA`. Sigue el flujo del enunciado (solicitud, citación, realización e informe) y el hecho de que es Admisión quien cita las pruebas que piden los médicos.
+- **Consecuencia:** el CU15 debe adaptarse a este modelo antes de integrarse en `develop`.
+
+### D-11 — Un médico solo solicita pruebas para pacientes a su cargo
+
+- **Decisión:** al solicitar una prueba (CU11), el servidor comprueba que exista una relación asistencial entre el médico y el paciente (`IRegistroPacientes.esPacienteDelMedico`). Si no la hay, rechaza la solicitud por permisos.
+- **Motivo:** aplica la D-05 (acceso a información clínica limitado al mínimo necesario) y es coherente con el enunciado, que limita el acceso del médico a informes e imágenes "de sus pacientes".
+- **Pendiente del equipo:** definir qué significa "estar a cargo": el médico de cabecera, el especialista que lleva el proceso, o un médico de urgencias con el paciente en su lista. Hay que hacerlo antes de implementar el adaptador real contra admisión/HCE (D-04).
+
 ## Límites de la línea base
 
 Las decisiones anteriores son una propuesta inicial para revisión del equipo. No constituyen aprobación de requisitos clínicos ni sustituyen las decisiones humanas que se deben justificar en la memoria. Las funcionalidades existentes en el código deben evaluarse frente a los casos de uso y sus contratos antes de considerarse completas.
