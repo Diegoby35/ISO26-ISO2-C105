@@ -1,4 +1,4 @@
-package es.uclm.esi.iso2.servidor.cu11;
+package es.uclm.esi.iso2.servidor.medico.solicitudes;
 
 import java.util.List;
 

@@ -29,12 +29,14 @@ Ubicados en `es.uclm.esi.iso2.servidor.<concepto>`:
 - `es.uclm.esi.iso2.servidor.cita`: `Cita`, `TipoCita`, `EstadoCita`, `ICitaRepository`, `CitaRepositoryEnMemoria`.
 - `es.uclm.esi.iso2.servidor.solicitud`: `SolicitudPruebaDiagnostica`, `EstadoSolicitud`, `Prioridad`, repositorio.
 - `es.uclm.esi.iso2.servidor.catalogo`: `TipoPrueba`, `Modalidad`, `RequisitosPrueba`, `ICatalogoPruebas`.
+- `es.uclm.esi.iso2.servidor.paciente`: `IRegistroPacientes`, `RegistroPacientesEnMemoria`.
 
 ### B. Paquetes Específicos de Caso de Uso / Subsistema
 Ubicados en `es.uclm.esi.iso2.servidor.<actor_o_modulo>.<funcionalidad>`:
 - Ejemplos:
   - `es.uclm.esi.iso2.servidor.administracion.citas` (CU25 - Personal Administrativo)
-  - `es.uclm.esi.iso2.servidor.medico.solicitudes` o `cu11` (Médicos)
+  - `es.uclm.esi.iso2.servidor.medico.solicitudes` (CU11 - Médicos)
+- **No se crean paquetes con el nombre de un caso de uso** (`cu11`, `cu25`...): el paquete se nombra por actor y funcionalidad, y el CU se cita en el Javadoc y en los `@DisplayName`.
 - **Contenido estándar por paquete de servicio**:
   1. `I<Servicio>Service.java`: Interfaz pública con el contrato del caso de uso.
   2. `<Servicio>ServiceImpl.java`: Implementación con la lógica y validaciones.

@@ -4,7 +4,11 @@
 skinparam classAttributeIconSize 0
 hide empty members
 
-package "cliente-web :: es.uclm.esi.iso2.cliente.web.cu11" as cliente {
+package "cliente-web :: es.uclm.esi.iso2.cliente.web" as clienteweb {
+  class AplicacionClienteWeb <<main>>
+}
+
+package "cliente-web :: es.uclm.esi.iso2.cliente.web.medico.solicitudes" as cliente {
   class SolicitudPruebaControlador {
     +tiposDisponibles() : List<TipoPrueba>
     +enviar(idMedico : String, formulario : FormularioSolicitud) : RespuestaSolicitud
@@ -17,10 +21,9 @@ package "cliente-web :: es.uclm.esi.iso2.cliente.web.cu11" as cliente {
   class RespuestaSolicitud <<record>> {
     +esCorrecta() : boolean
   }
-  class AplicacionClienteWeb <<main>>
 }
 
-package "servidor :: es.uclm.esi.iso2.servidor.cu11" as cu11 {
+package "servidor :: es.uclm.esi.iso2.servidor.medico.solicitudes" as solicitudesmedico {
   interface ISolicitudPruebasService <<contrato>> {
     +solicitarPrueba(idMedico : String, datos : DatosSolicitud) : ResultadoSolicitud
     +consultarCatalogo() : List<TipoPrueba>
@@ -41,15 +44,18 @@ package "servidor :: es.uclm.esi.iso2.servidor.cu11" as cu11 {
   interface IControlAccesoMedico <<SSO, D-04>> {
     +esMedicoAutorizado(idUsuario) : boolean
   }
+  class ControlAccesoMedicoEnMemoria <<simulado>>
+  class FabricaSolicitudPruebas <<D-13>> {
+    +{static} crearConDatosDeEjemplo() : ISolicitudPruebasService
+  }
+}
+
+package "servidor :: es.uclm.esi.iso2.servidor.paciente (compartido)" as paciente {
   interface IRegistroPacientes <<admisión/HCE, D-04>> {
     +existePaciente(idPaciente) : boolean
     +esPacienteDelMedico(idPaciente, idMedico) : boolean
   }
-  class ControlAccesoMedicoEnMemoria <<simulado>>
   class RegistroPacientesEnMemoria <<simulado>>
-  class FabricaSolicitudPruebas <<D-13>> {
-    +{static} crearConDatosDeEjemplo() : ISolicitudPruebasService
-  }
 }
 
 package "servidor :: es.uclm.esi.iso2.servidor.solicitud (compartido, D-10)" as solicitud {

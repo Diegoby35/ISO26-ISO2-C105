@@ -1,13 +1,13 @@
-package es.uclm.esi.iso2.cliente.web.cu11;
+package es.uclm.esi.iso2.cliente.web.medico.solicitudes;
 
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-import es.uclm.esi.iso2.cliente.web.cu11.RespuestaSolicitud.TipoError;
+import es.uclm.esi.iso2.cliente.web.medico.solicitudes.RespuestaSolicitud.TipoError;
 import es.uclm.esi.iso2.servidor.catalogo.TipoPrueba;
-import es.uclm.esi.iso2.servidor.cu11.DatosSolicitud;
-import es.uclm.esi.iso2.servidor.cu11.ISolicitudPruebasService;
+import es.uclm.esi.iso2.servidor.medico.solicitudes.DatosSolicitud;
+import es.uclm.esi.iso2.servidor.medico.solicitudes.ISolicitudPruebasService;
 import es.uclm.esi.iso2.servidor.solicitud.Prioridad;
 
 /**

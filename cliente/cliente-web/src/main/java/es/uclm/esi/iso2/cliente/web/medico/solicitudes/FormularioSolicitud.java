@@ -1,4 +1,4 @@
-package es.uclm.esi.iso2.cliente.web.cu11;
+package es.uclm.esi.iso2.cliente.web.medico.solicitudes;
 
 /**
  * Datos tal y como los rellena el médico en el formulario (texto sin convertir).

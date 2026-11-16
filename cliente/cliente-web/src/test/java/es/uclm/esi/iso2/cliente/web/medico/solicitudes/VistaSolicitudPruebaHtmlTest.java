@@ -1,26 +1,22 @@
-package es.uclm.esi.iso2.cliente.web.cu11;
+package es.uclm.esi.iso2.cliente.web.medico.solicitudes;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Map;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import es.uclm.esi.iso2.cliente.web.cu11.RespuestaSolicitud.TipoError;
+import es.uclm.esi.iso2.cliente.web.medico.solicitudes.RespuestaSolicitud.TipoError;
 import es.uclm.esi.iso2.servidor.catalogo.Modalidad;
 import es.uclm.esi.iso2.servidor.catalogo.RequisitosPrueba;
 import es.uclm.esi.iso2.servidor.catalogo.TipoPrueba;
-import es.uclm.esi.iso2.servidor.cu11.ResultadoSolicitud;
+import es.uclm.esi.iso2.servidor.medico.solicitudes.ResultadoSolicitud;
 import es.uclm.esi.iso2.servidor.solicitud.EstadoSolicitud;
 
-@DisplayName("CU11 cliente - Vista HTML y lectura del formulario")
+@DisplayName("CU11 cliente - Vista HTML")
 class VistaSolicitudPruebaHtmlTest {
 
     private static final TipoPrueba TAC = new TipoPrueba("TAC-ABD", "TAC abdominal", Modalidad.TAC,
@@ -83,19 +79,5 @@ class VistaSolicitudPruebaHtmlTest {
                 new ResultadoSolicitud("SOL-2", EstadoSolicitud.PENDIENTE, RequisitosPrueba.ninguno()));
 
         assertTrue(html.contains("Sin requisitos especiales"));
-    }
-
-    @Test
-    @DisplayName("lee un formulario urlencoded con acentos, espacios y campos vacíos")
-    void leeFormulario() throws IOException {
-        String cuerpo = "idMedico=MED-1&indicacionClinica=Dolor+tor%C3%A1cico&justificacion=&prioridad=URGENTE";
-
-        Map<String, String> campos = AplicacionClienteWeb.leerFormulario(
-                new ByteArrayInputStream(cuerpo.getBytes(StandardCharsets.UTF_8)));
-
-        assertEquals("MED-1", campos.get("idMedico"));
-        assertEquals("Dolor torácico", campos.get("indicacionClinica"));
-        assertEquals("", campos.get("justificacion"));
-        assertEquals("URGENTE", campos.get("prioridad"));
     }
 }

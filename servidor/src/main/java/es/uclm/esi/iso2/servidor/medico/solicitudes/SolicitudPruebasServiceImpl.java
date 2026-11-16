@@ -1,4 +1,4 @@
-package es.uclm.esi.iso2.servidor.cu11;
+package es.uclm.esi.iso2.servidor.medico.solicitudes;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import es.uclm.esi.iso2.servidor.catalogo.ICatalogoPruebas;
 import es.uclm.esi.iso2.servidor.catalogo.TipoPrueba;
+import es.uclm.esi.iso2.servidor.paciente.IRegistroPacientes;
 import es.uclm.esi.iso2.servidor.solicitud.EstadoSolicitud;
 import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
 import es.uclm.esi.iso2.servidor.solicitud.SolicitudPruebaDiagnostica;

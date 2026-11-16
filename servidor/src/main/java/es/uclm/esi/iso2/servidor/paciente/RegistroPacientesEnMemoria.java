@@ -1,4 +1,4 @@
-package es.uclm.esi.iso2.servidor.cu11;
+package es.uclm.esi.iso2.servidor.paciente;
 
 import java.util.Map;
 import java.util.Set;

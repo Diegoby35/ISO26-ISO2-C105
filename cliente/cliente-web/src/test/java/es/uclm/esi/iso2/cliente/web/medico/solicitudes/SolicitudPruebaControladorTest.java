@@ -1,4 +1,4 @@
-package es.uclm.esi.iso2.cliente.web.cu11;
+package es.uclm.esi.iso2.cliente.web.medico.solicitudes;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -17,14 +17,14 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import es.uclm.esi.iso2.cliente.web.cu11.RespuestaSolicitud.TipoError;
+import es.uclm.esi.iso2.cliente.web.medico.solicitudes.RespuestaSolicitud.TipoError;
 import es.uclm.esi.iso2.servidor.catalogo.Modalidad;
 import es.uclm.esi.iso2.servidor.catalogo.RequisitosPrueba;
 import es.uclm.esi.iso2.servidor.catalogo.TipoPrueba;
-import es.uclm.esi.iso2.servidor.cu11.DatosSolicitud;
-import es.uclm.esi.iso2.servidor.cu11.FabricaSolicitudPruebas;
-import es.uclm.esi.iso2.servidor.cu11.ISolicitudPruebasService;
-import es.uclm.esi.iso2.servidor.cu11.ResultadoSolicitud;
+import es.uclm.esi.iso2.servidor.medico.solicitudes.DatosSolicitud;
+import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaSolicitudPruebas;
+import es.uclm.esi.iso2.servidor.medico.solicitudes.ISolicitudPruebasService;
+import es.uclm.esi.iso2.servidor.medico.solicitudes.ResultadoSolicitud;
 import es.uclm.esi.iso2.servidor.solicitud.EstadoSolicitud;
 import es.uclm.esi.iso2.servidor.solicitud.Prioridad;
 
