@@ -202,5 +202,38 @@ class CitaTest {
             // Ejecutar y Comprobar
             assertThrows(IllegalStateException.class, () -> cita.reprogramar(fechaBase.plusDays(1)));
         }
+
+        @Test
+        @DisplayName("Cancelar una cita la pone en CANCELADA y no permite cancelarla si ya fue REALIZADA")
+        void cancelarCitaComportamiento() {
+            // Preparar
+            Cita cita = new Cita("CITA-24", "PAC-1", TipoCita.PRUEBA_DIAGNOSTICA, null, "SALA-1", fechaBase);
+            cita.cancelar();
+            assertEquals(EstadoCita.CANCELADA, cita.getEstado());
+
+            Cita citaRealizada = new Cita("CITA-25", "PAC-1", TipoCita.PRUEBA_DIAGNOSTICA, null, "SALA-1", fechaBase);
+            citaRealizada.marcarRealizada();
+            assertThrows(IllegalStateException.class, citaRealizada::cancelar);
+        }
+
+        @Test
+        @DisplayName("Equals, HashCode y ToString de Cita")
+        void contratosEqualsYToString() {
+            // Preparar
+            Cita c1 = new Cita("CITA-30", "PAC-1", TipoCita.CONSULTA, "DOC-1", "SALA-1", fechaBase);
+            Cita c2 = new Cita("CITA-30", "PAC-1", TipoCita.CONSULTA, "DOC-1", "SALA-1", fechaBase);
+            Cita c3 = new Cita("CITA-31", "PAC-1", TipoCita.CONSULTA, "DOC-1", "SALA-1", fechaBase);
+
+            // Comprobar
+            assertAll(
+                    () -> assertEquals(c1, c1),
+                    () -> assertEquals(c1, c2),
+                    () -> assertNotEquals(c1, c3),
+                    () -> assertNotEquals(c1, null),
+                    () -> assertNotEquals(c1, "un string"),
+                    () -> assertEquals(c1.hashCode(), c2.hashCode()),
+                    () -> assertTrue(c1.toString().contains("CITA-30"))
+            );
+        }
     }
 }

@@ -301,4 +301,89 @@ class GestionCitasAdminServiceTest {
             );
         }
     }
+
+    @Nested
+    @DisplayName("Operaciones complementarias: cancelación, consulta y cobertura de límites")
+    class OperacionesComplementariasTest {
+
+        @Test
+        @DisplayName("Cancelar una cita programada actualiza su estado a CANCELADA")
+        void cancelarCitaExitoso() {
+            // Preparar
+            DatosCrearCita datos = new DatosCrearCita("PAC-80", TipoCita.PRUEBA_DIAGNOSTICA, null, "SALA-1", fechaFuturaBase);
+            ResultadoCita creada = service.programarCita(ADMIN_VALIDO, datos);
+
+            // Ejecutar
+            ResultadoCita cancelada = service.cancelarCita(ADMIN_VALIDO, creada.getIdCita());
+
+            // Comprobar
+            assertEquals(EstadoCita.CANCELADA, cancelada.getEstado());
+        }
+
+        @Test
+        @DisplayName("Consultar cita existente por ID devuelve sus datos")
+        void consultarCitaExistente() {
+            // Preparar
+            DatosCrearCita datos = new DatosCrearCita("PAC-81", TipoCita.CONSULTA, "DOC-1", "SALA-2", fechaFuturaBase);
+            ResultadoCita creada = service.programarCita(ADMIN_VALIDO, datos);
+
+            // Ejecutar
+            ResultadoCita consultada = service.consultarCita(ADMIN_VALIDO, creada.getIdCita());
+
+            // Comprobar
+            assertAll(
+                    () -> assertEquals(creada.getIdCita(), consultada.getIdCita()),
+                    () -> assertEquals("PAC-81", consultada.getIdPaciente()),
+                    () -> assertEquals("DOC-1", consultada.getIdDoctor())
+            );
+        }
+
+        @Test
+        @DisplayName("Validación de datos nulos o vacíos en creación lanza IllegalArgumentException")
+        void validacionDatosCreacionLimites() {
+            // Preparar y Ejecutar y Comprobar
+            assertThrows(IllegalArgumentException.class, () -> service.programarCita(ADMIN_VALIDO, null));
+            assertThrows(IllegalArgumentException.class, () -> service.programarCita(ADMIN_VALIDO, new DatosCrearCita(null, TipoCita.CONSULTA, "DOC-1", "SALA-1", fechaFuturaBase)));
+            assertThrows(IllegalArgumentException.class, () -> service.programarCita(ADMIN_VALIDO, new DatosCrearCita("   ", TipoCita.CONSULTA, "DOC-1", "SALA-1", fechaFuturaBase)));
+            assertThrows(IllegalArgumentException.class, () -> service.programarCita(ADMIN_VALIDO, new DatosCrearCita("PAC-1", null, "DOC-1", "SALA-1", fechaFuturaBase)));
+            assertThrows(IllegalArgumentException.class, () -> service.programarCita(ADMIN_VALIDO, new DatosCrearCita("PAC-1", TipoCita.CONSULTA, "DOC-1", "SALA-1", null)));
+            assertThrows(IllegalArgumentException.class, () -> service.programarCita(ADMIN_VALIDO, new DatosCrearCita("PAC-1", TipoCita.CONSULTA, "DOC-1", "SALA-1", LocalDateTime.now(fixedClock).minusDays(1))));
+        }
+
+        @Test
+        @DisplayName("Validación de identificadores inexistentes o inválidos en operaciones")
+        void operacionesConIdsInvalidosLanzanExcepcion() {
+            // Preparar y Ejecutar y Comprobar
+            assertThrows(IllegalArgumentException.class, () -> service.reprogramarCita(ADMIN_VALIDO, null, fechaFuturaBase));
+            assertThrows(IllegalArgumentException.class, () -> service.reprogramarCita(ADMIN_VALIDO, "   ", fechaFuturaBase));
+            assertThrows(IllegalArgumentException.class, () -> service.reprogramarCita(ADMIN_VALIDO, "CITA-NOEXISTE", fechaFuturaBase));
+            assertThrows(IllegalArgumentException.class, () -> service.reprogramarCita(ADMIN_VALIDO, "CITA-1", null));
+
+            assertThrows(IllegalArgumentException.class, () -> service.marcarCitaRealizada(ADMIN_VALIDO, null));
+            assertThrows(IllegalArgumentException.class, () -> service.marcarCitaRealizada(ADMIN_VALIDO, "   "));
+            assertThrows(IllegalArgumentException.class, () -> service.marcarCitaRealizada(ADMIN_VALIDO, "CITA-NOEXISTE"));
+
+            assertThrows(IllegalArgumentException.class, () -> service.cancelarCita(ADMIN_VALIDO, null));
+            assertThrows(IllegalArgumentException.class, () -> service.cancelarCita(ADMIN_VALIDO, "   "));
+            assertThrows(IllegalArgumentException.class, () -> service.cancelarCita(ADMIN_VALIDO, "CITA-NOEXISTE"));
+
+            assertThrows(IllegalArgumentException.class, () -> service.consultarCita(ADMIN_VALIDO, null));
+            assertThrows(IllegalArgumentException.class, () -> service.consultarCita(ADMIN_VALIDO, "   "));
+            assertThrows(IllegalArgumentException.class, () -> service.consultarCita(ADMIN_VALIDO, "CITA-NOEXISTE"));
+
+            assertThrows(IllegalArgumentException.class, () -> service.consultarHistorialPaciente(ADMIN_VALIDO, null));
+            assertThrows(IllegalArgumentException.class, () -> service.consultarHistorialPaciente(ADMIN_VALIDO, "   "));
+        }
+
+        @Test
+        @DisplayName("Constructor con reloj por defecto y resultado nulo con cita nula")
+        void constructorPorDefecto() {
+            // Preparar
+            GestionCitasAdminServiceImpl servicePorDefecto = new GestionCitasAdminServiceImpl(citaRepository, controlAcceso);
+
+            // Comprobar
+            assertNotNull(servicePorDefecto);
+            assertNull(ResultadoCita.fromCita(null, "mensaje"));
+        }
+    }
 }

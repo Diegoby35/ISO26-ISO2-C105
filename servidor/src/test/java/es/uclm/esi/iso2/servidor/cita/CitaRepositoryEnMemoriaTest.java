@@ -82,4 +82,54 @@ class CitaRepositoryEnMemoriaTest {
                 () -> assertEquals(EstadoCita.REALIZADA, historial.get(0).getEstado())
         );
     }
+
+    @Test
+    @DisplayName("Búsquedas por sala, doctor y todas las citas")
+    void consultasPorCriteriosDiversos() {
+        // Preparar
+        Cita c1 = new Cita("C-20", "PAC-1", TipoCita.CONSULTA, "DOC-1", "SALA-A", fechaBase);
+        Cita c2 = new Cita("C-21", "PAC-2", TipoCita.PRUEBA_DIAGNOSTICA, null, "SALA-A", fechaBase.plusDays(1));
+        repo.guardar(c1);
+        repo.guardar(c2);
+
+        // Ejecutar y Comprobar
+        assertAll(
+                () -> assertEquals(2, repo.buscarPorSalaOEquipo("SALA-A").size()),
+                () -> assertTrue(repo.buscarPorSalaOEquipo(null).isEmpty()),
+                () -> assertTrue(repo.buscarPorSalaOEquipo("   ").isEmpty()),
+                () -> assertEquals(1, repo.buscarPorDoctor("DOC-1").size()),
+                () -> assertTrue(repo.buscarPorDoctor(null).isEmpty()),
+                () -> assertTrue(repo.buscarPorDoctor("   ").isEmpty()),
+                () -> assertTrue(repo.buscarPorPaciente(null).isEmpty()),
+                () -> assertTrue(repo.buscarPorPaciente("   ").isEmpty()),
+                () -> assertTrue(repo.buscarPorId(null).isEmpty()),
+                () -> assertTrue(repo.buscarPorId("   ").isEmpty()),
+                () -> assertEquals(2, repo.obtenerTodas().size())
+        );
+
+        // Limpiar
+        repo.limpiar();
+        assertEquals(0, repo.obtenerTodas().size());
+    }
+
+    @Test
+    @DisplayName("Detección de conflictos con valores nulos o citas canceladas")
+    void conflictosConValoresNulosYEstados() {
+        // Preparar
+        Cita c = new Cita("C-30", "PAC-1", TipoCita.PRUEBA_DIAGNOSTICA, null, "SALA-X", fechaBase);
+        c.cancelar();
+        repo.guardar(c);
+
+        // Comprobar
+        assertAll(
+                () -> assertFalse(repo.existeConflictoPaciente(null, fechaBase, null)),
+                () -> assertFalse(repo.existeConflictoPaciente("PAC-1", null, null)),
+                () -> assertFalse(repo.existeConflictoPaciente("PAC-1", fechaBase, null), "Cita cancelada no genera conflicto"),
+                () -> assertFalse(repo.existeConflictoDoctor(null, fechaBase, null)),
+                () -> assertFalse(repo.existeConflictoDoctor("DOC-1", null, null)),
+                () -> assertFalse(repo.existeConflictoSala(null, fechaBase, null)),
+                () -> assertFalse(repo.existeConflictoSala("SALA-X", null, null)),
+                () -> assertFalse(repo.existeConflictoSala("SALA-X", fechaBase, null), "Cita cancelada no genera conflicto en sala")
+        );
+    }
 }
