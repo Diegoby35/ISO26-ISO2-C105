@@ -1,0 +1,62 @@
+@startuml CU11-secuencia
+' CU11 - Solicitud de pruebas diagnósticas: escenario principal y alternativos
+autonumber
+actor "Médico" as M
+participant "Vista HTML\n(cliente-web)" as V
+participant "SolicitudPrueba\nControlador" as C
+participant "ISolicitudPruebas\nService" as S
+participant "IControlAcceso\nMedico (SSO)" as A
+participant "IRegistro\nPacientes (HCE)" as R
+participant "ICatalogo\nPruebas" as K
+participant "ISolicitud\nRepository" as DB
+
+M -> V : abre el formulario
+V -> C : tiposDisponibles()
+C -> S : consultarCatalogo()
+S -> K : listarTipos()
+K --> S : tipos
+S --> C : tipos
+C --> V : tipos
+V --> M : formulario (paciente, tipo, indicación,\njustificación, prioridad)
+
+M -> V : envía el formulario
+V -> C : enviar(idMedico, formulario)
+C -> S : solicitarPrueba(idMedico, datos)
+
+S -> A : esMedicoAutorizado(idMedico)
+alt no es médico autorizado (CA4)
+  A --> S : false
+  S --> C : SecurityException
+  C --> V : error de permisos
+  V --> M : "No tiene permisos..."
+else médico autorizado
+  A --> S : true
+  S -> S : validar campos obligatorios
+  alt faltan datos (CA2)
+    S --> C : IllegalArgumentException
+    C --> V : error de validación
+    V --> M : formulario con el error
+  else datos completos
+    S -> R : existePaciente / esPacienteDelMedico
+    alt paciente inexistente o no a su cargo (D-11)
+      R --> S : false
+      S --> C : SecurityException (mismo mensaje en ambos casos)
+      C --> V : error de permisos
+      V --> M : "El paciente indicado no existe\no no está a su cargo"
+    else paciente a su cargo
+      S -> K : buscarPorCodigo(codigo)
+      alt tipo fuera del catálogo
+        K --> S : vacío
+        S --> C : IllegalArgumentException
+        C --> V : error de validación
+      else tipo válido
+        K --> S : TipoPrueba
+        S -> DB : guardar(solicitud PENDIENTE) (CA1, CA3)
+        S --> C : ResultadoSolicitud(id, PENDIENTE, requisitos)
+        C --> V : confirmación
+        V --> M : id, estado y requisitos de la prueba\n(preparación, contraste, consentimiento, seguridad)
+      end
+    end
+  end
+end
+@enduml
