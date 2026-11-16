@@ -1,0 +1,40 @@
+package es.uclm.esi.iso2.servidor.cu11;
+
+import java.time.Clock;
+import java.util.Map;
+import java.util.Set;
+
+import es.uclm.esi.iso2.servidor.catalogo.CatalogoPruebasEnMemoria;
+import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
+import es.uclm.esi.iso2.servidor.solicitud.SolicitudRepositoryEnMemoria;
+
+/**
+ * Monta el servicio del CU11 con las implementaciones en memoria y datos de ejemplo ficticios (D-08).
+ * Es el punto de entrada que usan los clientes mientras la comunicación cliente-servidor sea
+ * simulada (D-13).
+ */
+public final class FabricaSolicitudPruebas {
+
+    public static final String MEDICO_EJEMPLO = "MED-1";
+    public static final String OTRO_MEDICO_EJEMPLO = "MED-2";
+
+    private FabricaSolicitudPruebas() {
+    }
+
+    public static ISolicitudPruebasService crearConDatosDeEjemplo() {
+        return crearConDatosDeEjemplo(new SolicitudRepositoryEnMemoria());
+    }
+
+    /** Variante que recibe el repositorio, para que otros casos de uso compartan las mismas solicitudes. */
+    public static ISolicitudPruebasService crearConDatosDeEjemplo(ISolicitudRepository repositorio) {
+        return new SolicitudPruebasServiceImpl(
+                new ControlAccesoMedicoEnMemoria(Set.of(MEDICO_EJEMPLO, OTRO_MEDICO_EJEMPLO)),
+                new RegistroPacientesEnMemoria(Map.of(
+                        "PAC-1", Set.of(MEDICO_EJEMPLO),
+                        "PAC-2", Set.of(OTRO_MEDICO_EJEMPLO),
+                        "PAC-3", Set.of(MEDICO_EJEMPLO, OTRO_MEDICO_EJEMPLO))),
+                CatalogoPruebasEnMemoria.conDatosDeEjemplo(),
+                repositorio,
+                Clock.systemDefaultZone());
+    }
+}
