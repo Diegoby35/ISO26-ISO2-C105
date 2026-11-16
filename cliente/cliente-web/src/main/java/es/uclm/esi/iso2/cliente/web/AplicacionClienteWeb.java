@@ -12,10 +12,13 @@ import java.util.Map;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
+import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasControlador;
+import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.FormularioSolicitud;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.RespuestaSolicitud;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudPruebaControlador;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.VistaSolicitudPruebaHtml;
+import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaSolicitudPruebas;
 
 /**
@@ -25,6 +28,7 @@ import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaSolicitudPruebas;
  * <p>Uso: {@code mvn -pl cliente/cliente-web -am install} y después ejecutar esta clase
  * (opcionalmente con el puerto como primer argumento); abrir http://localhost:8080/solicitudes.
  * Médicos de ejemplo: MED-1 (pacientes PAC-1 y PAC-3) y MED-2 (pacientes PAC-2 y PAC-3).
+ * La gestión de agendas (CU16) está en http://localhost:8080/agendas.
  */
 public final class AplicacionClienteWeb {
 
@@ -40,6 +44,9 @@ public final class AplicacionClienteWeb {
         SolicitudPruebaControlador controlador =
                 new SolicitudPruebaControlador(FabricaSolicitudPruebas.crearConDatosDeEjemplo());
         servidorEnMarcha = iniciar(puerto(args), controlador);
+        // CU16 - Gestión de agendas de realización disponibles
+        AgendasControlador agendas = new AgendasControlador(FabricaGestionAgendas.crearConDatosDeEjemplo());
+        servidorEnMarcha.createContext(AgendasHttp.RUTA_AGENDAS, intercambio -> AgendasHttp.atender(intercambio, agendas));
         System.out.println("Cliente web en http://localhost:" + servidorEnMarcha.getAddress().getPort()
                 + RUTA_SOLICITUDES);
     }
