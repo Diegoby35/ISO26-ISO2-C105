@@ -18,16 +18,27 @@
   <properties>
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- Cobertura mínima de líneas exigida por módulo (Entrega 2 Testing: al menos 75 %) -->
     <jacoco.cobertura.minima>0.75</jacoco.cobertura.minima>
   </properties>
 
+  <!-- JaCoCo mide la cobertura de los tests de JUnit. No es una librería de test:
+       instrumenta el código al ejecutar Surefire y genera el informe en
+       <módulo>/target/site/jacoco/index.html. mvn verify falla si un módulo
+       baja de jacoco.cobertura.minima. -->
   <build>
     <plugins>
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
-        <version>0.8.12</version>
+        <version>0.8.16</version>
         <configuration>
+          <!-- Clases de relleno de la estructura inicial, sin lógica. Quitad esta
+               exclusión cuando se borren. -->
+          <excludes>
+            <exclude>**/exampleClass.class</exclude>
+            <exclude>**/clientExampleClass.class</exclude>
+          </excludes>
         </configuration>
         <executions>
           <execution>
