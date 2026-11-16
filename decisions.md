@@ -66,6 +66,16 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Versionado:** usar Semantic Versioning para componentes y construcciones, con ramas y releases coherentes con el plan de configuración que acuerde el equipo.
 - **Documentación:** enlazar desde la wiki del repositorio la planificación, casos de uso, actas, decisiones y demás entregables requeridos.
 
+### D-12 — Gestión de citas, restricciones de reprogramación y preservación del historial (CU25)
+
+- **Decisión:** el modelo y repositorio de citas se sitúa en el paquete compartido `es.uclm.esi.iso2.servidor.cita` (`Cita`, `TipoCita`, `EstadoCita`, `ICitaRepository`, `CitaRepositoryEnMemoria`), mientras que la lógica de aplicación del personal administrativo se ubica en `es.uclm.esi.iso2.servidor.administracion.citas` (`IGestionCitasAdminService`, `GestionCitasAdminServiceImpl`).
+- **Control de acceso:** solo los usuarios con rol o credencial de `ADMINISTRATIVO` pueden programar, reprogramar o registrar la realización de citas. Cualquier acceso no autorizado lanza una excepción de seguridad (`SecurityException`).
+- **Variabilidad de campos según tipo de cita:**
+  - Una cita de tipo `CONSULTA` requiere obligatoriamente un médico/doctor asignado (`idDoctor`), paciente y fecha/hora.
+  - Una cita de tipo `PRUEBA_DIAGNOSTICA` no requiere doctor asignado, pero sí sala/equipo o tipo de prueba, paciente y fecha/hora.
+- **Restricciones de reprogramación:** únicamente se permite modificar los campos de `fechaHora` (día y hora). El identificador del paciente, el tipo de cita y el médico/sala permanecen inmutables. No se permite reprogramar citas ya realizadas o canceladas.
+- **Preservación del historial clínico:** las citas cumplidas (`REALIZADA`) nunca se eliminan físicamente del sistema, garantizando la trazabilidad y la integridad del historial clínico del paciente.
+- **Persistencia en memoria:** simulación concurrente mediante repositorio en memoria (`ConcurrentHashMap`), garantizando hilo-seguridad y desacoplamiento de la base de datos física.
 ### D-10 — Modelo común de solicitud de prueba
 
 - **Decisión:** la solicitud de prueba (`SolicitudPruebaDiagnostica`, `EstadoSolicitud`, `Prioridad`, `ISolicitudRepository`) vive en el paquete compartido `es.uclm.esi.iso2.servidor.solicitud`, y el catálogo de tipos de prueba en `es.uclm.esi.iso2.servidor.catalogo`. Ningún caso de uso define su propia copia.

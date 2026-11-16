@@ -1,0 +1,202 @@
+package es.uclm.esi.iso2.servidor.administracion.citas;
+
+import es.uclm.esi.iso2.servidor.cita.Cita;
+import es.uclm.esi.iso2.servidor.cita.EstadoCita;
+import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
+import es.uclm.esi.iso2.servidor.cita.TipoCita;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+/**
+ * Implementación de la lógica de negocio para la gestión de citas por parte del personal administrativo (CU25).
+ * Implementa el contrato IGestionCitasAdminService asegurando:
+ * - CA1: Validación de campos según tipo de cita (CONSULTA requiere doctor; PRUEBA requiere sala/equipo).
+ * - CA2: Marcado de citas como REALIZADA y preservación inmutable en el repositorio para historial.
+ * - CA3: Restricción de reprogramación exclusivamente a fecha y hora (otros datos inmutables).
+ * - CA4: Autorización obligatoria para rol ADMINISTRATIVO.
+ */
+public class GestionCitasAdminServiceImpl implements IGestionCitasAdminService {
+
+    private final ICitaRepository citaRepository;
+    private final IControlAccesoAdministrativo controlAcceso;
+    private final Clock clock;
+
+    public GestionCitasAdminServiceImpl(ICitaRepository citaRepository, IControlAccesoAdministrativo controlAcceso) {
+        this(citaRepository, controlAcceso, Clock.systemDefaultZone());
+    }
+
+    public GestionCitasAdminServiceImpl(ICitaRepository citaRepository, IControlAccesoAdministrativo controlAcceso, Clock clock) {
+        this.citaRepository = Objects.requireNonNull(citaRepository, "El repositorio de citas no puede ser nulo");
+        this.controlAcceso = Objects.requireNonNull(controlAcceso, "El control de acceso no puede ser nulo");
+        this.clock = Objects.requireNonNull(clock, "El reloj no puede ser nulo");
+    }
+
+    @Override
+    public ResultadoCita programarCita(String idUsuarioAdmin, DatosCrearCita datos) {
+        validarPermisosAdministrativo(idUsuarioAdmin);
+        validarDatosCreacion(datos);
+
+        // Comprobación de conflictos de agenda
+        if (citaRepository.existeConflictoPaciente(datos.getIdPaciente(), datos.getFechaHora(), null)) {
+            throw new IllegalStateException("El paciente ya tiene una cita activa asignada en ese horario");
+        }
+        if (datos.getIdDoctor() != null && citaRepository.existeConflictoDoctor(datos.getIdDoctor(), datos.getFechaHora(), null)) {
+            throw new IllegalStateException("El doctor ya tiene una cita activa asignada en ese horario");
+        }
+        if (datos.getIdSalaOEquipo() != null && citaRepository.existeConflictoSala(datos.getIdSalaOEquipo(), datos.getFechaHora(), null)) {
+            throw new IllegalStateException("La sala o equipo ya se encuentra ocupada en ese horario");
+        }
+
+        String idCita = "CITA-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        Cita nuevaCita = new Cita(
+                idCita,
+                datos.getIdPaciente(),
+                datos.getTipoCita(),
+                datos.getIdDoctor(),
+                datos.getIdSalaOEquipo(),
+                datos.getFechaHora(),
+                EstadoCita.PROGRAMADA
+        );
+
+        citaRepository.guardar(nuevaCita);
+        return ResultadoCita.fromCita(nuevaCita, "Cita programada correctamente");
+    }
+
+    @Override
+    public ResultadoCita reprogramarCita(String idUsuarioAdmin, String idCita, LocalDateTime nuevaFechaHora) {
+        validarPermisosAdministrativo(idUsuarioAdmin);
+
+        if (idCita == null || idCita.trim().isEmpty()) {
+            throw new IllegalArgumentException("El identificador de la cita es obligatorio");
+        }
+        if (nuevaFechaHora == null) {
+            throw new IllegalArgumentException("La nueva fecha y hora no puede ser nula");
+        }
+        if (nuevaFechaHora.isBefore(LocalDateTime.now(clock))) {
+            throw new IllegalArgumentException("La nueva fecha y hora no puede pertenecer al pasado");
+        }
+
+        Cita cita = citaRepository.buscarPorId(idCita.trim())
+                .orElseThrow(() -> new IllegalArgumentException("Cita no encontrada con identificador: " + idCita));
+
+        // Validar que no existan conflictos en el nuevo horario para el mismo paciente, doctor o sala
+        if (citaRepository.existeConflictoPaciente(cita.getIdPaciente(), nuevaFechaHora, cita.getId())) {
+            throw new IllegalStateException("El paciente ya tiene otra cita en el nuevo horario seleccionado");
+        }
+        if (cita.getIdDoctor() != null && citaRepository.existeConflictoDoctor(cita.getIdDoctor(), nuevaFechaHora, cita.getId())) {
+            throw new IllegalStateException("El doctor ya tiene otra cita en el nuevo horario seleccionado");
+        }
+        if (cita.getIdSalaOEquipo() != null && citaRepository.existeConflictoSala(cita.getIdSalaOEquipo(), nuevaFechaHora, cita.getId())) {
+            throw new IllegalStateException("La sala o equipo ya se encuentra ocupada en el nuevo horario seleccionado");
+        }
+
+        // Modifica solo fecha y hora; si la cita ya estaba REALIZADA o CANCELADA, el modelo lanza IllegalStateException (CA3)
+        cita.reprogramar(nuevaFechaHora);
+        citaRepository.guardar(cita);
+
+        return ResultadoCita.fromCita(cita, "Cita reprogramada correctamente");
+    }
+
+    @Override
+    public ResultadoCita marcarCitaRealizada(String idUsuarioAdmin, String idCita) {
+        validarPermisosAdministrativo(idUsuarioAdmin);
+
+        if (idCita == null || idCita.trim().isEmpty()) {
+            throw new IllegalArgumentException("El identificador de la cita es obligatorio");
+        }
+
+        Cita cita = citaRepository.buscarPorId(idCita.trim())
+                .orElseThrow(() -> new IllegalArgumentException("Cita no encontrada con identificador: " + idCita));
+
+        cita.marcarRealizada();
+        // D-12: Se guarda con estado REALIZADA y nunca se borra físicamente
+        citaRepository.guardar(cita);
+
+        return ResultadoCita.fromCita(cita, "Cita marcada como realizada con éxito");
+    }
+
+    @Override
+    public ResultadoCita cancelarCita(String idUsuarioAdmin, String idCita) {
+        validarPermisosAdministrativo(idUsuarioAdmin);
+
+        if (idCita == null || idCita.trim().isEmpty()) {
+            throw new IllegalArgumentException("El identificador de la cita es obligatorio");
+        }
+
+        Cita cita = citaRepository.buscarPorId(idCita.trim())
+                .orElseThrow(() -> new IllegalArgumentException("Cita no encontrada con identificador: " + idCita));
+
+        cita.cancelar();
+        citaRepository.guardar(cita);
+
+        return ResultadoCita.fromCita(cita, "Cita cancelada correctamente");
+    }
+
+    @Override
+    public ResultadoCita consultarCita(String idUsuarioAdmin, String idCita) {
+        validarPermisosAdministrativo(idUsuarioAdmin);
+
+        if (idCita == null || idCita.trim().isEmpty()) {
+            throw new IllegalArgumentException("El identificador de la cita es obligatorio");
+        }
+
+        Cita cita = citaRepository.buscarPorId(idCita.trim())
+                .orElseThrow(() -> new IllegalArgumentException("Cita no encontrada con identificador: " + idCita));
+
+        return ResultadoCita.fromCita(cita, "Consulta realizada con éxito");
+    }
+
+    @Override
+    public List<ResultadoCita> consultarHistorialPaciente(String idUsuarioAdmin, String idPaciente) {
+        validarPermisosAdministrativo(idUsuarioAdmin);
+
+        if (idPaciente == null || idPaciente.trim().isEmpty()) {
+            throw new IllegalArgumentException("El identificador del paciente es obligatorio");
+        }
+
+        // D-12: Devuelve todas las citas (incluyendo REALIZADA) para preservar el historial clínico
+        return citaRepository.buscarPorPaciente(idPaciente.trim()).stream()
+                .map(c -> ResultadoCita.fromCita(c, "Historial de citas"))
+                .collect(Collectors.toList());
+    }
+
+    private void validarPermisosAdministrativo(String idUsuarioAdmin) {
+        if (idUsuarioAdmin == null || idUsuarioAdmin.trim().isEmpty() || !controlAcceso.esAdministrativo(idUsuarioAdmin.trim())) {
+            throw new SecurityException("Acceso denegado: solo personal con rol administrativo puede realizar esta operación");
+        }
+    }
+
+    private void validarDatosCreacion(DatosCrearCita datos) {
+        if (datos == null) {
+            throw new IllegalArgumentException("Los datos de la cita no pueden ser nulos");
+        }
+        if (datos.getIdPaciente() == null || datos.getIdPaciente().trim().isEmpty()) {
+            throw new IllegalArgumentException("El identificador del paciente es obligatorio");
+        }
+        if (datos.getTipoCita() == null) {
+            throw new IllegalArgumentException("El tipo de cita es obligatorio");
+        }
+        if (datos.getFechaHora() == null) {
+            throw new IllegalArgumentException("La fecha y hora de la cita es obligatoria");
+        }
+        if (datos.getFechaHora().isBefore(LocalDateTime.now(clock))) {
+            throw new IllegalArgumentException("La fecha y hora de la cita no puede pertenecer al pasado");
+        }
+
+        // Criterio CA1: Variación según el tipo de cita
+        if (datos.getTipoCita() == TipoCita.CONSULTA) {
+            if (datos.getIdDoctor() == null || datos.getIdDoctor().trim().isEmpty()) {
+                throw new IllegalArgumentException("Las citas de tipo CONSULTA requieren asignar obligatoriamente un doctor");
+            }
+        } else if (datos.getTipoCita() == TipoCita.PRUEBA_DIAGNOSTICA) {
+            if (datos.getIdSalaOEquipo() == null || datos.getIdSalaOEquipo().trim().isEmpty()) {
+                throw new IllegalArgumentException("Las citas de tipo PRUEBA_DIAGNOSTICA requieren asignar obligatoriamente sala o equipo");
+            }
+        }
+    }
+}

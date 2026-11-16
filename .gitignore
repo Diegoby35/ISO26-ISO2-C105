@@ -1,1 +1,6 @@
+# Carpetas a ignorar
 target/
+.github/
+
+# Archivos a ignorar
+Especificacion_CU.md
