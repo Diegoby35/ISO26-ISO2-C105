@@ -1,10 +1,10 @@
-package es.uclm.esi.iso2.cliente.web.cu11;
+package es.uclm.esi.iso2.cliente.web.medico.solicitudes;
 
 import java.util.List;
 
 import es.uclm.esi.iso2.servidor.catalogo.RequisitosPrueba;
 import es.uclm.esi.iso2.servidor.catalogo.TipoPrueba;
-import es.uclm.esi.iso2.servidor.cu11.ResultadoSolicitud;
+import es.uclm.esi.iso2.servidor.medico.solicitudes.ResultadoSolicitud;
 import es.uclm.esi.iso2.servidor.solicitud.Prioridad;
 
 /**
@@ -30,7 +30,7 @@ public final class VistaSolicitudPruebaHtml {
             html.append("<p class=\"error\" role=\"alert\"><strong>").append(titulo).append(":</strong> ")
                     .append(escapar(respuesta.mensaje())).append("</p>\n");
         }
-        html.append("<form method=\"post\" action=\"/cu11/solicitudes\">\n")
+        html.append("<form method=\"post\" action=\"/solicitudes\">\n")
                 .append(campo("idMedico", "Médico (identificador del SSO simulado)"))
                 .append(campo("idPaciente", "Paciente"))
                 .append("<label for=\"codigoTipoPrueba\">Tipo de prueba</label>\n")
@@ -80,7 +80,7 @@ public final class VistaSolicitudPruebaHtml {
         if (!hayRequisitos) {
             html.append("<li>Sin requisitos especiales.</li>\n");
         }
-        return html.append("</ul>\n<p><a href=\"/cu11\">Nueva solicitud</a></p>\n").append(pie()).toString();
+        return html.append("</ul>\n<p><a href=\"/solicitudes\">Nueva solicitud</a></p>\n").append(pie()).toString();
     }
 
     static String escapar(String texto) {

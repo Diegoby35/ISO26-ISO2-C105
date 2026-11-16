@@ -1,8 +1,8 @@
-package es.uclm.esi.iso2.cliente.web.cu11;
+package es.uclm.esi.iso2.cliente.web.medico.solicitudes;
 
 import java.util.Objects;
 
-import es.uclm.esi.iso2.servidor.cu11.ResultadoSolicitud;
+import es.uclm.esi.iso2.servidor.medico.solicitudes.ResultadoSolicitud;
 
 /**
  * Lo que el controlador devuelve a la vista: la confirmación del servidor o un error comprensible.

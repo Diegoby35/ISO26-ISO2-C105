@@ -1,4 +1,4 @@
-package es.uclm.esi.iso2.servidor.cu11;
+package es.uclm.esi.iso2.servidor.medico.solicitudes;
 
 import es.uclm.esi.iso2.servidor.catalogo.RequisitosPrueba;
 import es.uclm.esi.iso2.servidor.solicitud.EstadoSolicitud;

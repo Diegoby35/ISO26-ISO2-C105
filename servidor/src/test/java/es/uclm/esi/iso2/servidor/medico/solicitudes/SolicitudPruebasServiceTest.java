@@ -1,4 +1,4 @@
-package es.uclm.esi.iso2.servidor.cu11;
+package es.uclm.esi.iso2.servidor.medico.solicitudes;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -29,6 +29,7 @@ import es.uclm.esi.iso2.servidor.catalogo.ICatalogoPruebas;
 import es.uclm.esi.iso2.servidor.catalogo.Modalidad;
 import es.uclm.esi.iso2.servidor.catalogo.RequisitosPrueba;
 import es.uclm.esi.iso2.servidor.catalogo.TipoPrueba;
+import es.uclm.esi.iso2.servidor.paciente.IRegistroPacientes;
 import es.uclm.esi.iso2.servidor.solicitud.EstadoSolicitud;
 import es.uclm.esi.iso2.servidor.solicitud.Prioridad;
 import es.uclm.esi.iso2.servidor.solicitud.SolicitudPruebaDiagnostica;

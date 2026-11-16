@@ -1,10 +1,11 @@
-package es.uclm.esi.iso2.servidor.cu11;
+package es.uclm.esi.iso2.servidor.medico.solicitudes;
 
 import java.time.Clock;
 import java.util.Map;
 import java.util.Set;
 
 import es.uclm.esi.iso2.servidor.catalogo.CatalogoPruebasEnMemoria;
+import es.uclm.esi.iso2.servidor.paciente.RegistroPacientesEnMemoria;
 import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
 import es.uclm.esi.iso2.servidor.solicitud.SolicitudRepositoryEnMemoria;
 

@@ -4,7 +4,7 @@ Cliente web del Sistema Integral de Gestión de Radiodiagnóstico (SESCAM).
 
 ## CU11 - Solicitud de pruebas diagnósticas
 
-Está organizado como MVC en el paquete `es.uclm.esi.iso2.cliente.web.cu11`:
+Está organizado como MVC en el paquete `es.uclm.esi.iso2.cliente.web.medico.solicitudes` (actor médico, funcionalidad solicitudes: los paquetes no se nombran por caso de uso). El arranque, `AplicacionClienteWeb`, está en `es.uclm.esi.iso2.cliente.web`:
 
 - **Vista:** `VistaSolicitudPruebaHtml` genera el formulario y la confirmación.
 - **Controlador:** `SolicitudPruebaControlador` llama al contrato del servidor (`ISolicitudPruebasService`).
@@ -16,10 +16,10 @@ La validación y los permisos los hace siempre el servidor. El cliente solo reco
 
 ```bash
 mvn -pl cliente/cliente-web -am install
-mvn -pl cliente/cliente-web exec:java -Dexec.mainClass=es.uclm.esi.iso2.cliente.web.cu11.AplicacionClienteWeb
+mvn -pl cliente/cliente-web exec:java -Dexec.mainClass=es.uclm.esi.iso2.cliente.web.AplicacionClienteWeb
 ```
 
-También se puede ejecutar `AplicacionClienteWeb` desde el IDE. Después hay que abrir <http://localhost:8080/cu11>.
+También se puede ejecutar `AplicacionClienteWeb` desde el IDE. Después hay que abrir <http://localhost:8080/solicitudes>.
 
 Datos de ejemplo (ficticios):
 
