@@ -1,4 +1,4 @@
-﻿package es.uclm.esi.iso2.servidor.cu15;
+package es.uclm.esi.iso2.servidor;
 
 import java.time.LocalDate;
 
@@ -11,9 +11,8 @@ public class SolicitudPrueba {
     private final LocalDate fechaSolicitud;
     private final EstadoSolicitud estado;
 
-    public SolicitudPrueba(String idSolicitud, String idMedico, String idPaciente,
-                           String nombrePaciente, String tipoPrueba,
-                           LocalDate fechaSolicitud, EstadoSolicitud estado) {
+    public SolicitudPrueba(String idSolicitud, String idMedico, String idPaciente, String nombrePaciente,
+                           String tipoPrueba, LocalDate fechaSolicitud, EstadoSolicitud estado) {
         this.idSolicitud = idSolicitud;
         this.idMedico = idMedico;
         this.idPaciente = idPaciente;
