@@ -99,6 +99,35 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Motivo:** la guía de la Iteración 0 indica que hay que diseñar la interfaz entre cliente y servidor, pero que la comunicación real se puede simular. Llamar a la interfaz mantiene el contrato explícito: si más adelante se usa REST/HTTP, solo cambia la implementación que recibe el cliente, no su controlador ni su vista.
 - **Reglas:** el cliente no valida reglas de negocio ni permisos por su cuenta (lo hace el servidor); solo recoge datos, llama al contrato y presenta el resultado o el error.
 
+### D-14 — Agendas de realización y su gestión por el médico (CU16)
+
+- **Decisión:** la agenda de realización (`AgendaRealizacion`, `EstadoAgenda`, `EstadoHueco`, `IAgendaRepository`, `AgendaRepositoryEnMemoria`) vive en el paquete compartido `es.uclm.esi.iso2.servidor.agenda`, porque la usan también el CU17 y los casos de uso de admisión que citan en ella. La lógica del CU16 está en `es.uclm.esi.iso2.servidor.medico.agendas` (`IGestionAgendasService`, `GestionAgendasServiceImpl`, `DatosHueco`, `ResultadoAgenda`, `HuecoAgenda`, `FabricaGestionAgendas`), siguiendo la organización por actor y funcionalidad de `GUIA_DESARROLLO_CU.md`.
+- **Modelo:** una agenda es la jornada de una sala o equipo (con su modalidad) en una fecha, con un médico responsable. Se divide en huecos de duración fija entre la hora de inicio y la de fin; un hueco incompleto al final de la jornada no se ofrece.
+- **Operaciones del médico:** ver el detalle de una agenda con el estado de cada hueco y **bloquear** (con motivo obligatorio) o **desbloquear** huecos. Bloquear sirve para reservar huecos para urgencias o cerrarlos por mantenimiento o avería. Crear agendas, listarlas con filtros (CU17, D-16) y citar pacientes quedan fuera de este caso de uso.
+- **Permisos:** cualquier médico autorizado puede ver una agenda no realizada, pero solo su **médico responsable** puede cambiar su disponibilidad. Cualquier otro intento lanza `SecurityException`. Los permisos se comprueban antes que los datos, para no revelar qué agendas existen.
+- **Estado:** solo se modifican agendas `DISPONIBLE` de hoy en adelante. Modificar una agenda `REALIZADA` es una transición no válida (`IllegalStateException`) y una agenda de un día pasado es una fecha no válida (`IllegalArgumentException`), como indica la guía de desarrollo.
+- **Conflictos de planificación:** el estado `OCUPADO` de un hueco no se guarda en la agenda, sino que se calcula con el repositorio de citas del CU25 (`ICitaRepository.existeConflictoSala`): hay una cita activa (`PROGRAMADA` o `REPROGRAMADA`) en esa sala y a esa hora. No se puede bloquear un hueco ocupado. Así no hay dos fuentes de verdad sobre las citas.
+- **Privacidad (D-05):** la vista de la agenda que recibe el cliente no incluye datos de pacientes: para gestionar la disponibilidad basta con saber que un hueco está ocupado, no por quién.
+- **Control de acceso:** se reutiliza `IControlAccesoMedico` (`medico.solicitudes`) en lugar de crear otra interfaz igual.
+- **Cliente web:** el CU16 se registra en `AplicacionClienteWeb` con la ruta `/agendas`; su código HTTP está en `AgendasHttp`, para que el arranque común solo cambie en esa línea.
+- **Versión:** el módulo `servidor` pasa a `1.2.0-SNAPSHOT` (nueva funcionalidad, MINOR) y `cliente-web` a `1.2.0-SNAPSHOT`, que depende de esa versión.
+- **Pendiente del equipo:** decidir quién crea las agendas (administrador o admisión), si admisión debe ver el motivo de los bloqueos y si los bloqueos deben quedar en la auditoría del CU35.
+
+### D-15 — Casos de uso que dependen de otros
+
+- **Regla general:** cuando dos casos de uso trabajan sobre los mismos datos, el modelo compartido vive en un paquete común del servidor (como `solicitud`, `cita` o `agenda`). Ningún caso de uso define su propia copia.
+- **Quién lo crea:** el primer caso de uso que lo necesita crea el modelo y su interfaz de repositorio y lo documenta en este fichero. Los demás lo usan a través de la interfaz.
+- **Cambios en lo compartido:** cualquier cambio en un modelo o interfaz compartida se hace en un PR propio y lo revisan los responsables de los casos de uso que lo usan.
+- **Trazabilidad:** en GitHub, la issue dependiente se marca como "blocked by" la issue de la que depende, y se integra en `develop` después de ella.
+
+### D-16 — Reparto entre el CU16 (gestión) y el CU17 (consulta) de agendas
+
+- **Modelo común:** el CU16 crea el paquete `es.uclm.esi.iso2.servidor.agenda` (D-14). El CU17 lo usa (por ejemplo, `IAgendaRepository.buscarNoRealizadas()`) y no crea otro.
+- **CU17 (consulta):** lista las agendas no realizadas con sus filtros (fecha, modalidad, tipo de prueba, recurso) y muestra su disponibilidad. Es solo de lectura: nunca modifica la agenda. Para abrir una agenda enlaza con el CU16 (`VistaAgendasHtml.enlaceAgenda`, ruta `/agendas?idMedico=…&idAgenda=…`).
+- **CU16 (gestión):** a partir de una agenda concreta, su médico responsable bloquea o desbloquea huecos. No incluye listado ni filtros.
+- **Dependencia con el CU25:** un hueco está OCUPADO si hay una cita activa en esa sala a esa hora (`ICitaRepository`, D-12). Ni el CU16 ni el CU17 guardan citas. El modelo de citas ya está en `develop`.
+- **Orden de integración:** CU16 antes que CU17, porque crea el modelo de agenda.
+
 ## Límites de la línea base
 
 Las decisiones anteriores son una propuesta inicial para revisión del equipo. No constituyen aprobación de requisitos clínicos ni sustituyen las decisiones humanas que se deben justificar en la memoria. Las funcionalidades existentes en el código deben evaluarse frente a los casos de uso y sus contratos antes de considerarse completas.
