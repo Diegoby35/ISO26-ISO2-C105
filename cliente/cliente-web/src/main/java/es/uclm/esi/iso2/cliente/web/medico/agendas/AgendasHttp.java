@@ -1,13 +1,13 @@
 package es.uclm.esi.iso2.cliente.web.medico.agendas;
 
+import static es.uclm.esi.iso2.cliente.web.comun.UtilidadesHttp.estaVacio;
+
 import java.io.IOException;
-import java.io.OutputStream;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
 import java.util.Map;
 
 import com.sun.net.httpserver.HttpExchange;
+
+import es.uclm.esi.iso2.cliente.web.comun.UtilidadesHttp;
 
 /**
  * Atiende las peticiones HTTP del CU16. {@code AplicacionClienteWeb} registra esta ruta junto a las de
@@ -28,10 +28,8 @@ public final class AgendasHttp {
      */
     public static void atender(HttpExchange intercambio, AgendasControlador controlador) throws IOException {
         String ruta = intercambio.getRequestURI().getPath();
-        boolean post = "POST".equals(intercambio.getRequestMethod());
-        Map<String, String> campos = post
-                ? leerCampos(new String(intercambio.getRequestBody().readAllBytes(), StandardCharsets.UTF_8))
-                : leerCampos(intercambio.getRequestURI().getRawQuery());
+        boolean post = UtilidadesHttp.esPost(intercambio);
+        Map<String, String> campos = UtilidadesHttp.leerCampos(intercambio);
         String idMedico = campos.get("idMedico");
         String idAgenda = campos.get("idAgenda");
         String html;
@@ -46,37 +44,6 @@ public final class AgendasHttp {
         } else {
             html = VistaAgendasHtml.detalle(idMedico, controlador.verAgenda(idMedico, idAgenda), idAgenda);
         }
-        responder(intercambio, html);
-    }
-
-    /** Lee pares clave=valor de una query o de un cuerpo application/x-www-form-urlencoded. */
-    static Map<String, String> leerCampos(String texto) {
-        Map<String, String> campos = new HashMap<>();
-        if (texto == null) {
-            return campos;
-        }
-        for (String par : texto.split("&")) {
-            if (par.isEmpty()) {
-                continue;
-            }
-            String[] claveValor = par.split("=", 2);
-            String clave = URLDecoder.decode(claveValor[0], StandardCharsets.UTF_8);
-            String valor = claveValor.length > 1 ? URLDecoder.decode(claveValor[1], StandardCharsets.UTF_8) : "";
-            campos.put(clave, valor);
-        }
-        return campos;
-    }
-
-    private static boolean estaVacio(String valor) {
-        return valor == null || valor.isBlank();
-    }
-
-    private static void responder(HttpExchange intercambio, String html) throws IOException {
-        byte[] bytes = html.getBytes(StandardCharsets.UTF_8);
-        intercambio.getResponseHeaders().set("Content-Type", "text/html; charset=utf-8");
-        intercambio.sendResponseHeaders(200, bytes.length);
-        try (OutputStream salida = intercambio.getResponseBody()) {
-            salida.write(bytes);
-        }
+        UtilidadesHttp.responder(intercambio, html);
     }
 }

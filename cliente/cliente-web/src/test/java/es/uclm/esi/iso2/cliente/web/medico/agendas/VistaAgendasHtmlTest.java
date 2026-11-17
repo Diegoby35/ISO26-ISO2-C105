@@ -99,13 +99,4 @@ class VistaAgendasHtmlTest {
         // Comprobar
         assertEquals("/agendas?idMedico=MED+1&amp;idAgenda=AG-1", enlace);
     }
-
-    @Test
-    @DisplayName("ERR: escapa los caracteres especiales de HTML y trata null como vacío")
-    void escapar() {
-        // Ejecutar y comprobar
-        assertAll(
-                () -> assertEquals("&amp;&lt;&gt;&quot;&#39;a", VistaAgendasHtml.escapar("&<>\"'a")),
-                () -> assertEquals("", VistaAgendasHtml.escapar(null)));
-    }
 }

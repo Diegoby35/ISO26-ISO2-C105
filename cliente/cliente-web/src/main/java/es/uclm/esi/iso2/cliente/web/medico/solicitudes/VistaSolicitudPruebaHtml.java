@@ -1,7 +1,13 @@
 package es.uclm.esi.iso2.cliente.web.medico.solicitudes;
 
+import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.cabecera;
+import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.campo;
+import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.escapar;
+import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.pie;
+
 import java.util.List;
 
+import es.uclm.esi.iso2.cliente.web.comun.PaginaHtml;
 import es.uclm.esi.iso2.servidor.catalogo.RequisitosPrueba;
 import es.uclm.esi.iso2.servidor.catalogo.TipoPrueba;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.ResultadoSolicitud;
@@ -17,37 +23,55 @@ public final class VistaSolicitudPruebaHtml {
     }
 
     /**
-     * Formulario de solicitud.
+     * Formulario de solicitud vacío o con el error del último envío.
      *
      * @param tipos     tipos de prueba del catálogo
      * @param respuesta respuesta con error del último envío, o null si es la primera vez
      */
     public static String formulario(List<TipoPrueba> tipos, RespuestaSolicitud respuesta) {
+        return formulario(tipos, respuesta, null, null);
+    }
+
+    /**
+     * Formulario de solicitud que conserva lo que el médico ya había escrito, para que corrija el error
+     * sin volver a rellenarlo todo.
+     *
+     * @param tipos      tipos de prueba del catálogo
+     * @param respuesta  respuesta con error del último envío, o null si es la primera vez
+     * @param idMedico   médico del último envío, o null
+     * @param anterior   datos del último envío, o null
+     */
+    public static String formulario(List<TipoPrueba> tipos, RespuestaSolicitud respuesta, String idMedico,
+                                    FormularioSolicitud anterior) {
+        FormularioSolicitud datos = anterior != null ? anterior : new FormularioSolicitud(null, null, null, null, null);
         StringBuilder html = new StringBuilder(cabecera("Solicitar prueba diagnóstica"));
         if (respuesta != null && !respuesta.esCorrecta()) {
             String titulo = respuesta.tipoError() == RespuestaSolicitud.TipoError.PERMISOS
                     ? "Sin permisos" : "Revise los datos";
-            html.append("<p class=\"error\" role=\"alert\"><strong>").append(titulo).append(":</strong> ")
-                    .append(escapar(respuesta.mensaje())).append("</p>\n");
+            html.append(PaginaHtml.error(titulo, respuesta.mensaje()));
         }
-        html.append("<form method=\"post\" action=\"/solicitudes\">\n")
-                .append(campo("idMedico", "Médico (identificador del SSO simulado)"))
-                .append(campo("idPaciente", "Paciente"))
+        html.append("<form method=\"post\" action=\"").append(SolicitudesHttp.RUTA_SOLICITUDES).append("\">\n")
+                .append(campo("idMedico", "Médico (identificador del SSO simulado)", idMedico))
+                .append(campo("idPaciente", "Paciente", datos.idPaciente()))
                 .append("<label for=\"codigoTipoPrueba\">Tipo de prueba</label>\n")
                 .append("<select id=\"codigoTipoPrueba\" name=\"codigoTipoPrueba\">\n");
         for (TipoPrueba tipo : tipos) {
-            html.append("<option value=\"").append(escapar(tipo.codigo())).append("\">")
+            html.append("<option value=\"").append(escapar(tipo.codigo())).append('"')
+                    .append(tipo.codigo().equals(datos.codigoTipoPrueba()) ? " selected" : "").append('>')
                     .append(escapar(tipo.nombre())).append(" (").append(tipo.modalidad()).append(")</option>\n");
         }
         html.append("</select>\n")
                 .append("<label for=\"indicacionClinica\">Indicación clínica</label>\n")
-                .append("<textarea id=\"indicacionClinica\" name=\"indicacionClinica\"></textarea>\n")
+                .append("<textarea id=\"indicacionClinica\" name=\"indicacionClinica\">")
+                .append(escapar(datos.indicacionClinica())).append("</textarea>\n")
                 .append("<label for=\"justificacion\">Justificación</label>\n")
-                .append("<textarea id=\"justificacion\" name=\"justificacion\"></textarea>\n")
+                .append("<textarea id=\"justificacion\" name=\"justificacion\">")
+                .append(escapar(datos.justificacion())).append("</textarea>\n")
                 .append("<fieldset><legend>Prioridad</legend>\n");
         for (Prioridad prioridad : Prioridad.values()) {
-            html.append("<label><input type=\"radio\" name=\"prioridad\" value=\"").append(prioridad)
-                    .append("\"> ").append(prioridad).append("</label>\n");
+            html.append("<label><input type=\"radio\" name=\"prioridad\" value=\"").append(prioridad).append('"')
+                    .append(prioridad.name().equals(datos.prioridad()) ? " checked" : "").append("> ")
+                    .append(prioridad).append("</label>\n");
         }
         html.append("</fieldset>\n<button type=\"submit\">Enviar solicitud</button>\n</form>\n");
         return html.append(pie()).toString();
@@ -80,43 +104,7 @@ public final class VistaSolicitudPruebaHtml {
         if (!hayRequisitos) {
             html.append("<li>Sin requisitos especiales.</li>\n");
         }
-        return html.append("</ul>\n<p><a href=\"/solicitudes\">Nueva solicitud</a></p>\n").append(pie()).toString();
-    }
-
-    static String escapar(String texto) {
-        if (texto == null) {
-            return "";
-        }
-        StringBuilder sb = new StringBuilder(texto.length());
-        for (char c : texto.toCharArray()) {
-            switch (c) {
-                case '&' -> sb.append("&amp;");
-                case '<' -> sb.append("&lt;");
-                case '>' -> sb.append("&gt;");
-                case '"' -> sb.append("&quot;");
-                case '\'' -> sb.append("&#39;");
-                default -> sb.append(c);
-            }
-        }
-        return sb.toString();
-    }
-
-    private static String campo(String nombre, String etiqueta) {
-        return "<label for=\"" + nombre + "\">" + etiqueta + "</label>\n"
-                + "<input id=\"" + nombre + "\" name=\"" + nombre + "\" type=\"text\">\n";
-    }
-
-    private static String cabecera(String titulo) {
-        return "<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n"
-                + "<title>" + titulo + "</title>\n"
-                + "<style>body{font-family:sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem}"
-                + "label,legend{display:block;margin-top:1rem}input,select,textarea{width:100%}"
-                + "fieldset label{display:inline;margin-right:1rem}fieldset input{width:auto}"
-                + ".error{color:#a00}button{margin-top:1rem}</style>\n"
-                + "</head>\n<body>\n<h1>" + titulo + "</h1>\n";
-    }
-
-    private static String pie() {
-        return "</body>\n</html>\n";
+        return html.append("</ul>\n<p><a href=\"").append(SolicitudesHttp.RUTA_SOLICITUDES)
+                .append("\">Nueva solicitud</a></p>\n").append(pie()).toString();
     }
 }
