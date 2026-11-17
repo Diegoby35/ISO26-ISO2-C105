@@ -164,15 +164,26 @@ En `cliente/cliente-web/src/main/java/es/uclm/esi/iso2/cliente/web/<actor>/<func
 
 Y en `src/test/java/...` con el mismo paquete: `<Xxx>ControladorTest`, `<Xxx>HttpTest` y `Vista<Xxx>HtmlTest`.
 
-Además, **una sola línea** en `AplicacionClienteWeb.main` para registrar la ruta:
+Además, **un solo registro** en `AplicacionClienteWeb.registrarRutas` y **un enlace** en el menú de `VistaInicioHtml` (paquete `cliente.web.inicio`), en el apartado de su actor:
 
 ```java
 // CUxx - <nombre del caso de uso>
-servidorEnMarcha.createContext(XxxHttp.RUTA_XXX,
-        intercambio -> XxxHttp.atender(intercambio, new XxxControlador(FabricaXxx.crearConDatosDeEjemplo())));
+registrar(servidor, XxxHttp.RUTA_XXX,
+        new XxxControlador(FabricaXxx.crearConDatosDeEjemplo()), XxxHttp::atender);
 ```
 
-No se toca nada más del arranque. Si dos casos de uso necesitan compartir datos (por ejemplo, una cita creada en uno que se ve en otro), sus servicios tienen que montarse con **los mismos repositorios**; eso lo resuelve la fábrica común de la D-17 (fase 1, punto 2), no cada caso de uso por su cuenta.
+No se toca nada más del arranque. Si dos casos de uso necesitan compartir datos (por ejemplo, una cita creada en uno que se ve en otro), sus servicios se montan con **los mismos repositorios**, creados una vez en `registrarRutas` y pasados a la variante de la fábrica que los recibe (así comparten las citas el CU16 y el CU25: `FabricaGestionAgendas.crearConDatosDeEjemplo(agendas, citas, reloj)`). Por eso cada `FabricaXxx` ofrece también una variante que recibe sus repositorios y el `Clock`.
+
+**Piezas comunes** (paquete `cliente.web.comun`), que se usan en lugar de copiar código:
+
+| Clase | Para qué |
+|---|---|
+| `UtilidadesHttp` | `esPost`, `leerCampos(intercambio)` (cuerpo si es POST, query si es GET), `estaVacio`, `responder(intercambio, html)` y `responder(intercambio, codigo, html)`. |
+| `PaginaHtml` | `cabecera(titulo)` (con estilos y enlace al inicio), `pie()`, `campo(...)`, `campoConId(...)` (para repetir un campo en varios formularios de la misma página), `oculto(...)`, `error(titulo, mensaje)`, `aviso(mensaje)`, `escapar(...)` y `url(...)`. |
+| `AtencionHttp<C>` | Forma del método `XxxHttp::atender`, para registrar cada caso de uso en una línea. |
+| `IntercambioFalso` (en `src/test`) | Doble de `HttpExchange` para los `<Xxx>HttpTest`: `IntercambioFalso.get(uri)` e `IntercambioFalso.post(uri, cuerpo)`. |
+
+Referencias completas de los cuatro casos de uso integrados: `medico.solicitudes` (CU11), `medico.agendas` (CU16), `administracion.citas` (CU25) y `administrador.roles` (CU33).
 
 ### 7.3. Reglas de cada clase
 
@@ -192,7 +203,8 @@ No se toca nada más del arranque. Si dos casos de uso necesitan compartir datos
 **Http**
 - `GET` muestra pantallas; `POST` ejecuta acciones que cambian datos y, después, vuelve a mostrar el estado actualizado.
 - Las rutas cuelgan de una raíz propia del caso de uso (`/agendas`, `/agendas/bloquear`...). Antes de elegirla, comprobar en `AplicacionClienteWeb` que no está usada.
-- Mientras no exista la clase común de utilidades HTTP (D-17, fase 1), se copian `leerCampos` y `responder` de `AgendasHttp`. Cuando exista, se usa esa y no se copia nada.
+- Se usan `UtilidadesHttp.leerCampos` y `UtilidadesHttp.responder`; no se copia código de lectura ni de respuesta HTTP.
+- Si una acción falla al crear algo, se vuelve al formulario con el error **y con lo que el usuario había escrito** (como el CU11 y el CU25), para que no tenga que rellenarlo de nuevo.
 
 **Vista**
 - Todo dato que venga del usuario o del servidor pasa por `escapar(...)` antes de ir al HTML (evita inyección de HTML/JS; se prueba con un valor como `<script>alert(1)</script>`).
@@ -210,7 +222,7 @@ No se toca nada más del arranque. Si dos casos de uso necesitan compartir datos
 |---|---|---|
 | `<Xxx>ControladorTest` | Que cada acción pasa los datos correctos al servicio, devuelve el resultado y traduce **cada** excepción a su `TipoError`. Conversiones de texto válidas, vacías y no válidas (CE, VL, ERR). | Doble del servicio escrito a mano que implementa `I*Service`, guarda la última llamada y devuelve o lanza lo que se le indique (`ServicioFalso` en `AgendasControladorTest`). |
 | `Vista<Xxx>HtmlTest` | Que cada pantalla contiene lo esperado (formulario con su `action`, valores rellenados, botones según el DTO) y que **escapa** el texto peligroso. | Llamada directa a los métodos `static` con DTO construidos en el test. |
-| `<Xxx>HttpTest` | Que cada combinación método + ruta llama a la acción correcta y responde HTML con `200`. | `HttpExchange` falso escrito a mano (`IntercambioFalso` en `AgendasHttpTest`) y el servicio real de la fábrica con un `Clock` fijo. |
+| `<Xxx>HttpTest` | Que cada combinación método + ruta llama a la acción correcta y responde HTML con `200`. | `HttpExchange` falso común (`es.uclm.esi.iso2.cliente.web.comun.IntercambioFalso`, en `src/test`) y el servicio real de la fábrica con un `Clock` fijo. |
 
 Se agrupan los criterios de aceptación con `@Nested`, `@DisplayName` en español empezando por `"CUxx cliente - ..."`, y estructura `// Preparar`, `// Ejecutar`, `// Comprobar`, igual que en el servidor (sección 5).
 

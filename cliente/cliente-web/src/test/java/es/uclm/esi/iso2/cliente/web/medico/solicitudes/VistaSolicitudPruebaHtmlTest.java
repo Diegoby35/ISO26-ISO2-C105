@@ -9,6 +9,7 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import es.uclm.esi.iso2.cliente.web.comun.PaginaHtml;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.RespuestaSolicitud.TipoError;
 import es.uclm.esi.iso2.servidor.catalogo.Modalidad;
 import es.uclm.esi.iso2.servidor.catalogo.RequisitosPrueba;
@@ -54,8 +55,8 @@ class VistaSolicitudPruebaHtmlTest {
 
         assertFalse(html.contains("<script>"));
         assertTrue(html.contains("&lt;script&gt;"));
-        assertEquals("&amp;&quot;&#39;", VistaSolicitudPruebaHtml.escapar("&\"'"));
-        assertEquals("", VistaSolicitudPruebaHtml.escapar(null));
+        assertEquals("&amp;&quot;&#39;", PaginaHtml.escapar("&\"'"));
+        assertEquals("", PaginaHtml.escapar(null));
     }
 
     @Test

@@ -1,9 +1,15 @@
 package es.uclm.esi.iso2.cliente.web.medico.agendas;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
+import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.cabecera;
+import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.campo;
+import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.escapar;
+import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.oculto;
+import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.pie;
+import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.url;
+
 import java.util.Locale;
 
+import es.uclm.esi.iso2.cliente.web.comun.PaginaHtml;
 import es.uclm.esi.iso2.servidor.agenda.EstadoHueco;
 import es.uclm.esi.iso2.servidor.medico.agendas.HuecoAgenda;
 import es.uclm.esi.iso2.servidor.medico.agendas.ResultadoAgenda;
@@ -94,55 +100,6 @@ public final class VistaAgendasHtml {
             case VALIDACION -> "Revise los datos";
             case CONFLICTO -> "No se puede realizar la operación";
         };
-        return "<p class=\"error\" role=\"alert\"><strong>" + titulo + ":</strong> "
-                + escapar(respuesta.mensaje()) + "</p>\n";
-    }
-
-    static String escapar(String texto) {
-        if (texto == null) {
-            return "";
-        }
-        StringBuilder sb = new StringBuilder(texto.length());
-        for (char c : texto.toCharArray()) {
-            switch (c) {
-                case '&' -> sb.append("&amp;");
-                case '<' -> sb.append("&lt;");
-                case '>' -> sb.append("&gt;");
-                case '"' -> sb.append("&quot;");
-                case '\'' -> sb.append("&#39;");
-                default -> sb.append(c);
-            }
-        }
-        return sb.toString();
-    }
-
-    private static String url(String texto) {
-        return escapar(URLEncoder.encode(texto == null ? "" : texto, StandardCharsets.UTF_8));
-    }
-
-    private static String campo(String nombre, String etiqueta, String valor) {
-        return "<label for=\"" + nombre + "\">" + etiqueta + "</label>\n"
-                + "<input id=\"" + nombre + "\" name=\"" + nombre + "\" type=\"text\" value=\"" + escapar(valor) + "\">\n";
-    }
-
-    private static String oculto(String nombre, String valor) {
-        return "<input type=\"hidden\" name=\"" + nombre + "\" value=\"" + escapar(valor) + "\">";
-    }
-
-    private static String cabecera(String titulo) {
-        return "<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n"
-                + "<title>" + titulo + "</title>\n"
-                + "<style>body{font-family:sans-serif;max-width:48rem;margin:2rem auto;padding:0 1rem}"
-                + "label{display:block;margin-top:1rem}input{width:100%}"
-                + "table{border-collapse:collapse;width:100%;margin-top:1rem}td,th{border:1px solid #ccc;padding:.3rem}"
-                + "td form{display:flex;gap:.3rem}td input{width:auto}"
-                + "tr.libre td:nth-child(2){color:#060}tr.bloqueado td:nth-child(2){color:#a60}"
-                + "tr.ocupado td:nth-child(2){color:#666}"
-                + ".error{color:#a00}button{margin-top:1rem}td button{margin-top:0}</style>\n"
-                + "</head>\n<body>\n<h1>" + titulo + "</h1>\n";
-    }
-
-    private static String pie() {
-        return "</body>\n</html>\n";
+        return PaginaHtml.error(titulo, respuesta.mensaje());
     }
 }

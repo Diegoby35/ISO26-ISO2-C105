@@ -15,7 +15,6 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.Map;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -135,19 +134,5 @@ class AgendasHttpTest {
                 () -> assertTrue(atender("POST", "/agendas/bloquear",
                         "idMedico=MED-1&idAgenda=AG-RX-1&hora=09:30&motivo=x").html()
                         .contains("No se puede realizar la operación")));
-    }
-
-    @Test
-    @DisplayName("Lee los campos de una query o de un formulario codificado")
-    void leerCampos() {
-        // Ejecutar
-        Map<String, String> campos = AgendasHttp.leerCampos("idMedico=MED-1&motivo=Aver%C3%ADa+equipo&vacio=&&solo");
-        // Comprobar
-        assertAll(
-                () -> assertEquals("MED-1", campos.get("idMedico")),
-                () -> assertEquals("Avería equipo", campos.get("motivo")),
-                () -> assertEquals("", campos.get("vacio")),
-                () -> assertEquals("", campos.get("solo")),
-                () -> assertTrue(AgendasHttp.leerCampos(null).isEmpty()));
     }
 }

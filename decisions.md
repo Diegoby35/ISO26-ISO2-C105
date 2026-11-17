@@ -167,7 +167,11 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Motivo:** el código del cliente queda dentro de Maven, se prueba con JUnit y cuenta para la cobertura mínima de JaCoCo (D-08). No añade otra cadena de herramientas que tenga que aprender todo el equipo. El objetivo de la asignatura es la arquitectura, los contratos y la trazabilidad, no el diseño visual.
 - **Revisión:** si las vistas crecen mucho, se puede adoptar un motor de plantillas sin cambiar los controladores.
 
-- **Pendiente del equipo:** aprobar esta propuesta y la D-13; decidir la tecnología de la API REST (fase 2); repartir las issues de la fase 1 (fábrica común, esqueleto del cliente, pantalla del CU25).
+- **Estado de la fase 1 (rama `feature/actualizacion_front`):**
+  - Hecho: todos los casos de uso integrados tienen pantalla (CU11, CU16, CU25 y CU33) con la estructura del CU16; página de inicio con un menú por actor; utilidades HTTP y piezas de HTML comunes en `cliente.web.comun`; registro de cada caso de uso en una línea; fábricas del servidor para el CU25 (`FabricaGestionCitasAdmin`, con `ControlAccesoAdministrativoEnMemoria`) y el CU33 (`FabricaGestionRoles`).
+  - Datos compartidos: en lugar de una fábrica de aplicación en el servidor (punto 2), el arranque del cliente (`AplicacionClienteWeb.registrarRutas`) crea una vez el repositorio de citas y se lo pasa a las fábricas del CU16 y del CU25, que ya aceptaban recibirlo. Así una cita programada por el administrativo ocupa el hueco de la agenda del médico. Si más casos de uso comparten datos, se valorará mover este montaje a una fábrica común del servidor.
+  - Pendiente: el inicio de sesión simulado (el usuario sigue indicándose en cada formulario).
+- **Pendiente del equipo:** aprobar esta propuesta y la D-13; decidir la tecnología de la API REST (fase 2).
 
 ## Límites de la línea base
 

@@ -1,0 +1,59 @@
+package es.uclm.esi.iso2.cliente.web.inicio;
+
+import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.cabecera;
+import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.escapar;
+import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.pie;
+import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.url;
+
+import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
+import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
+import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
+import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
+import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
+import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
+import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
+
+/**
+ * Página de inicio del cliente web (D-17): un menú por actor con los casos de uso que ya tienen pantalla
+ * y los usuarios de ejemplo de cada uno. Cada caso de uso nuevo añade aquí su enlace.
+ */
+public final class VistaInicioHtml {
+
+    private VistaInicioHtml() {
+    }
+
+    public static String inicio() {
+        String medico = FabricaGestionAgendas.MEDICO_EJEMPLO;
+        String administrativo = FabricaGestionCitasAdmin.ADMINISTRATIVO_EJEMPLO;
+        String administrador = FabricaGestionRoles.ADMINISTRADOR_EJEMPLO;
+        return cabecera("Radiodiagnóstico SESCAM")
+                + "<p>Cliente web con comunicación simulada con el servidor (D-13). El usuario se indica en cada "
+                + "formulario mientras no exista el inicio de sesión (SSO simulado).</p>\n"
+                + seccion("Paciente", "<li>Todavía no hay casos de uso del paciente integrados.</li>\n")
+                + seccion("Médico (" + medico + ", " + FabricaGestionAgendas.OTRO_MEDICO_EJEMPLO + ")",
+                        enlace(SolicitudesHttp.RUTA_SOLICITUDES, "CU11 - Solicitar una prueba diagnóstica")
+                                + enlace(AgendasHttp.RUTA_AGENDAS + "?idMedico=" + url(medico) + "&amp;idAgenda=AG-RX-1",
+                                        "CU16 - Gestionar la disponibilidad de una agenda"))
+                + seccion("Administrativo (" + administrativo + ")",
+                        enlace(CitasHttp.RUTA_CITAS + "?idAdministrativo=" + url(administrativo),
+                                "CU25 - Programar, reprogramar y consultar citas"))
+                + seccion("Administrador (" + administrador + ")",
+                        enlace(RolesHttp.RUTA_ROLES + "?idAdministrador=" + url(administrador),
+                                "CU33 - Gestionar roles y permisos"))
+                + pie();
+    }
+
+    /** Página para una ruta que no existe. */
+    public static String noEncontrada(String ruta) {
+        return cabecera("Página no encontrada")
+                + "<p>No existe la página <code>" + escapar(ruta) + "</code>. Vuelva al inicio.</p>\n" + pie();
+    }
+
+    private static String seccion(String actor, String elementos) {
+        return "<section>\n<h2>" + escapar(actor) + "</h2>\n<ul>\n" + elementos + "</ul>\n</section>\n";
+    }
+
+    private static String enlace(String href, String texto) {
+        return "<li><a href=\"" + href + "\">" + texto + "</a></li>\n";
+    }
+}

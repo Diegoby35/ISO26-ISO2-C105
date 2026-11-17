@@ -1,39 +1,40 @@
 package es.uclm.esi.iso2.cliente.web;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.InetSocketAddress;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.Map;
+import java.time.Clock;
 
-import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
+import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasControlador;
+import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
+import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesControlador;
+import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
+import es.uclm.esi.iso2.cliente.web.comun.AtencionHttp;
+import es.uclm.esi.iso2.cliente.web.comun.PaginaHtml;
+import es.uclm.esi.iso2.cliente.web.inicio.InicioHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasControlador;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
-import es.uclm.esi.iso2.cliente.web.medico.solicitudes.FormularioSolicitud;
-import es.uclm.esi.iso2.cliente.web.medico.solicitudes.RespuestaSolicitud;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudPruebaControlador;
-import es.uclm.esi.iso2.cliente.web.medico.solicitudes.VistaSolicitudPruebaHtml;
+import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
+import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
+import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
+import es.uclm.esi.iso2.servidor.agenda.AgendaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.cita.CitaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaSolicitudPruebas;
 
 /**
- * Arranca el cliente web con el servidor HTTP que trae el JDK (sin dependencias).
- * El servicio se obtiene de la fábrica del servidor: la comunicación es simulada (D-13).
+ * Arranca el cliente web con el servidor HTTP que trae el JDK (sin dependencias) y registra la ruta de
+ * cada caso de uso. Los servicios se obtienen de las fábricas del servidor: la comunicación es simulada (D-13).
  *
- * <p>Uso: {@code mvn -pl cliente/cliente-web -am install} y después ejecutar esta clase
- * (opcionalmente con el puerto como primer argumento); abrir http://localhost:8080/solicitudes.
- * Médicos de ejemplo: MED-1 (pacientes PAC-1 y PAC-3) y MED-2 (pacientes PAC-2 y PAC-3).
- * La gestión de agendas (CU16) está en http://localhost:8080/agendas.
+ * <p>Uso: {@code mvn -pl cliente/cliente-web -am install} y después ejecutar esta clase (opcionalmente con
+ * el puerto como primer argumento); abrir http://localhost:8080/ para ver el menú por actor.
  */
 public final class AplicacionClienteWeb {
 
     static final int PUERTO_POR_DEFECTO = 8080;
-    static final String RUTA_SOLICITUDES = "/solicitudes";
 
     private static HttpServer servidorEnMarcha;
 
@@ -41,14 +42,9 @@ public final class AplicacionClienteWeb {
     }
 
     public static void main(String[] args) throws IOException {
-        SolicitudPruebaControlador controlador =
-                new SolicitudPruebaControlador(FabricaSolicitudPruebas.crearConDatosDeEjemplo());
-        servidorEnMarcha = iniciar(puerto(args), controlador);
-        // CU16 - Gestión de agendas de realización disponibles
-        AgendasControlador agendas = new AgendasControlador(FabricaGestionAgendas.crearConDatosDeEjemplo());
-        servidorEnMarcha.createContext(AgendasHttp.RUTA_AGENDAS, intercambio -> AgendasHttp.atender(intercambio, agendas));
+        servidorEnMarcha = iniciar(puerto(args), Clock.systemDefaultZone());
         System.out.println("Cliente web en http://localhost:" + servidorEnMarcha.getAddress().getPort()
-                + RUTA_SOLICITUDES);
+                + PaginaHtml.RUTA_INICIO);
     }
 
     /** Para el servidor arrancado por {@link #main(String[])}, si lo hay. */
@@ -64,53 +60,39 @@ public final class AplicacionClienteWeb {
         return args.length > 0 ? Integer.parseInt(args[0]) : PUERTO_POR_DEFECTO;
     }
 
-    /** Crea y arranca el servidor HTTP en localhost. Con el puerto 0 el sistema elige uno libre. */
-    static HttpServer iniciar(int puerto, SolicitudPruebaControlador controlador) throws IOException {
+    /**
+     * Crea el servidor HTTP en localhost, registra todas las rutas y lo arranca. Con el puerto 0 el
+     * sistema elige uno libre; el reloj fija el "hoy" de los datos de ejemplo.
+     */
+    static HttpServer iniciar(int puerto, Clock reloj) throws IOException {
         HttpServer servidor = HttpServer.create(new InetSocketAddress("localhost", puerto), 0);
-        servidor.createContext(RUTA_SOLICITUDES, intercambio -> atender(intercambio, controlador));
+        registrarRutas(servidor, reloj);
         servidor.start();
         return servidor;
     }
 
-    /** GET muestra el formulario; POST registra la solicitud y muestra la confirmación o los errores. */
-    static void atender(HttpExchange intercambio, SolicitudPruebaControlador controlador) throws IOException {
-        String html;
-        if ("POST".equals(intercambio.getRequestMethod())) {
-            Map<String, String> campos = leerFormulario(intercambio.getRequestBody());
-            RespuestaSolicitud respuesta = controlador.enviar(campos.get("idMedico"), new FormularioSolicitud(
-                    campos.get("idPaciente"), campos.get("codigoTipoPrueba"),
-                    campos.get("indicacionClinica"), campos.get("justificacion"), campos.get("prioridad")));
-            html = respuesta.esCorrecta()
-                    ? VistaSolicitudPruebaHtml.confirmacion(respuesta.resultado())
-                    : VistaSolicitudPruebaHtml.formulario(controlador.tiposDisponibles(), respuesta);
-        } else {
-            html = VistaSolicitudPruebaHtml.formulario(controlador.tiposDisponibles(), null);
-        }
-        responder(intercambio, html);
+    /**
+     * Registra la ruta de cada caso de uso: una línea por caso de uso (D-17). Las citas se comparten entre
+     * el CU16 y el CU25, para que una cita programada por el administrativo ocupe el hueco de la agenda.
+     */
+    static void registrarRutas(HttpServer servidor, Clock reloj) {
+        ICitaRepository citas = new CitaRepositoryEnMemoria();
+        servidor.createContext(PaginaHtml.RUTA_INICIO, InicioHttp::atender);
+        // CU11 - Solicitud de pruebas diagnósticas
+        registrar(servidor, SolicitudesHttp.RUTA_SOLICITUDES,
+                new SolicitudPruebaControlador(FabricaSolicitudPruebas.crearConDatosDeEjemplo()), SolicitudesHttp::atender);
+        // CU16 - Gestión de agendas de realización disponibles
+        registrar(servidor, AgendasHttp.RUTA_AGENDAS, new AgendasControlador(FabricaGestionAgendas
+                .crearConDatosDeEjemplo(new AgendaRepositoryEnMemoria(), citas, reloj)), AgendasHttp::atender);
+        // CU25 - Creación y reprogramación de citas por el administrativo
+        registrar(servidor, CitasHttp.RUTA_CITAS, new CitasControlador(FabricaGestionCitasAdmin
+                .crearConDatosDeEjemplo(citas, reloj)), CitasHttp::atender);
+        // CU33 - Gestión de roles y permisos
+        registrar(servidor, RolesHttp.RUTA_ROLES,
+                new RolesControlador(FabricaGestionRoles.crearConDatosDeEjemplo()), RolesHttp::atender);
     }
 
-    /** Lee un cuerpo application/x-www-form-urlencoded. */
-    static Map<String, String> leerFormulario(InputStream cuerpo) throws IOException {
-        Map<String, String> campos = new HashMap<>();
-        String texto = new String(cuerpo.readAllBytes(), StandardCharsets.UTF_8);
-        for (String par : texto.split("&")) {
-            if (par.isEmpty()) {
-                continue;
-            }
-            String[] claveValor = par.split("=", 2);
-            String clave = URLDecoder.decode(claveValor[0], StandardCharsets.UTF_8);
-            String valor = claveValor.length > 1 ? URLDecoder.decode(claveValor[1], StandardCharsets.UTF_8) : "";
-            campos.put(clave, valor);
-        }
-        return campos;
-    }
-
-    private static void responder(HttpExchange intercambio, String html) throws IOException {
-        byte[] bytes = html.getBytes(StandardCharsets.UTF_8);
-        intercambio.getResponseHeaders().set("Content-Type", "text/html; charset=utf-8");
-        intercambio.sendResponseHeaders(200, bytes.length);
-        try (OutputStream salida = intercambio.getResponseBody()) {
-            salida.write(bytes);
-        }
+    private static <C> void registrar(HttpServer servidor, String ruta, C controlador, AtencionHttp<C> atencion) {
+        servidor.createContext(ruta, intercambio -> atencion.atender(intercambio, controlador));
     }
 }
