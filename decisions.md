@@ -128,6 +128,47 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Dependencia con el CU25:** un hueco está OCUPADO si hay una cita activa en esa sala a esa hora (`ICitaRepository`, D-12). Ni el CU16 ni el CU17 guardan citas. El modelo de citas ya está en `develop`.
 - **Orden de integración:** CU16 antes que CU17, porque crea el modelo de agenda.
 
+### D-17 — Estrategia de desarrollo del cliente (frontend)
+
+- **Propuesta (pendiente de aprobar por el equipo):** el cliente se desarrolla **a la vez que el servidor, dentro de cada caso de uso**, y no en una fase aparte al final. Un caso de uso solo está terminado cuando su funcionalidad se puede usar desde `cliente-web`.
+- **Motivo:** con el PUD (D-01, D-02) cada iteración debe dar un incremento usable y demostrable. Si el cliente se deja para después de las iteraciones P0, la release 1 tendría lógica que nadie puede usar ni validar. Además, hacer la pantalla en la misma iteración saca a la luz enseguida los fallos del contrato `I*Service`.
+- **Situación de partida:** `cliente-web` ya arranca con el `HttpServer` del JDK y tiene las pantallas del CU11 (`/solicitudes`) y del CU16 (`/agendas`). La comunicación es simulada (D-13): el cliente llama a las interfaces del servidor dentro del mismo proceso. Cada fábrica del servidor (`FabricaSolicitudPruebas`, `FabricaGestionAgendas`) crea sus propios repositorios en memoria, así que los casos de uso no comparten datos. El CU25 todavía no tiene pantalla. El servidor no expone ninguna API HTTP, aunque el apartado 4 de `GUIA_DESARROLLO_CU.md` elige REST/JSON.
+
+#### Fase 1 — Hasta la release 1 (iteraciones P0): cliente web con comunicación simulada
+
+1. **Se mantiene la D-13** (llamada directa a las interfaces) hasta la release 1. Así se resuelve la aparente contradicción con la guía: REST es el destino y la simulación es el paso intermedio que la guía de la Iteración 0 permite.
+2. **Una fábrica de aplicación única en el servidor** crea cada repositorio en memoria una sola vez y monta con ellos todos los servicios. Las fábricas de cada caso de uso se siguen usando en sus tests, pero el cliente arranca desde la fábrica común, para que los datos de un caso de uso se vean en los demás (por ejemplo, una solicitud del CU11 que luego se cita).
+3. **Un esqueleto común en `cliente-web`**, hecho en un PR propio (D-15):
+   - Una página de inicio con un menú por actor (paciente, médico, administrativo, administrador).
+   - Un inicio de sesión simulado que elige usuario y rol y lo guarda en la sesión, para no escribir el identificador en cada formulario. Los permisos los sigue comprobando el servidor mediante las interfaces `IControlAcceso<Rol>` (D-05, D-13).
+   - Las utilidades HTTP comunes (leer campos, responder con HTML) se sacan a una clase compartida, porque ahora están duplicadas entre `AplicacionClienteWeb` y `AgendasHttp`.
+4. **Un patrón fijo por caso de uso**, en el paquete `cliente.web.<actor>.<funcionalidad>`, igual que en el servidor:
+   - `XxxControlador`: depende solo de la interfaz `I*Service`, recoge los datos y devuelve el resultado o el error. No valida reglas de negocio (D-13).
+   - `XxxHttp`: rutas y lectura de la petición.
+   - `VistaXxxHtml`: generación del HTML.
+   - Una sola línea de registro en `AplicacionClienteWeb`.
+   - Tests unitarios del controlador y de la vista con dobles hechos a mano, como el resto del proyecto.
+   - El procedimiento detallado, con la instrucción para la IA y el checklist, está en la sección 7 de `GUIA_DESARROLLO_CU.md`.
+5. **Los casos de uso ya integrados sin pantalla** (como el CU25) la reciben en una issue propia, enlazada a su caso de uso.
+
+#### Fase 2 — Antes de la release 1 (tras la iteración 13): comunicación REST real
+
+- El servidor expone los `I*Service` como una API HTTP/JSON en un paquete o módulo `api`. La tecnología (Spring Boot Web, o el `HttpServer` del JDK con una librería JSON) la decide el equipo.
+- El cliente recibe una implementación `XxxServiceRest implements IXxxService` por servicio, que hace las peticiones HTTP. **Los controladores y las vistas no cambian**: solo cambia la implementación que monta el arranque. Esto demuestra el valor de los contratos de la D-03.
+- `cliente-web` deja de depender del jar `servidor` y pasa a depender solo de los contratos (interfaces y objetos de datos), que se pueden separar en un módulo `contratos` si hace falta.
+
+#### Fase 3 — Iteraciones P1/P2: otros clientes
+
+- `cliente-movil` (y un posible cliente de escritorio) no se empieza hasta tener la API REST. Consume la misma API y se centra en los casos de uso del paciente (RF01-RF10), que son los que tienen sentido en el móvil.
+
+#### Tecnología del cliente web
+
+- **Decisión:** HTML generado en Java, en el servidor, sin framework de JavaScript ni SPA.
+- **Motivo:** el código del cliente queda dentro de Maven, se prueba con JUnit y cuenta para la cobertura mínima de JaCoCo (D-08). No añade otra cadena de herramientas que tenga que aprender todo el equipo. El objetivo de la asignatura es la arquitectura, los contratos y la trazabilidad, no el diseño visual.
+- **Revisión:** si las vistas crecen mucho, se puede adoptar un motor de plantillas sin cambiar los controladores.
+
+- **Pendiente del equipo:** aprobar esta propuesta y la D-13; decidir la tecnología de la API REST (fase 2); repartir las issues de la fase 1 (fábrica común, esqueleto del cliente, pantalla del CU25).
+
 ## Límites de la línea base
 
 Las decisiones anteriores son una propuesta inicial para revisión del equipo. No constituyen aprobación de requisitos clínicos ni sustituyen las decisiones humanas que se deben justificar en la memoria. Las funcionalidades existentes en el código deben evaluarse frente a los casos de uso y sus contratos antes de considerarse completas.
