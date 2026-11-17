@@ -71,8 +71,8 @@ Ubicados en `es.uclm.esi.iso2.servidor.<actor_o_modulo>.<funcionalidad>`:
 
 ---
 
-## 5. Directrices Estrictas de Testing (JUnit 6 / Jupiter)
-*(Basadas en el documento docente `S.04.01-JUnitESP-v1.15.pdf`)*
+## 5. Directrices Estrictas de Testing y Calidad (JUnit 6 / JaCoCo)
+*(Basadas en los documentos docentes `S.04.01-JUnitESP-v1.15.pdf` y `S.04.02 Informes de pruebas`)*
 
 1. **Tecnología e Imports**:
    - Solo JUnit Jupiter:
@@ -91,7 +91,7 @@ Ubicados en `es.uclm.esi.iso2.servidor.<actor_o_modulo>.<funcionalidad>`:
        // Ejecutar
        ...
        // Comprobar
-       assertEquals(esperado, real);
+       assertEquals(esperado, real, "Mensaje explicativo de fallo al final");
    }
    ```
 3. **Diseño Formal de Pruebas (Tema T.04.04)**:
@@ -100,7 +100,26 @@ Ubicados en `es.uclm.esi.iso2.servidor.<actor_o_modulo>.<funcionalidad>`:
      - **Clases de Equivalencia (CE)**: Particiones válidas y no válidas de cada parámetro.
      - **Valores Límite (VL)**: Fronteras temporales (`ahora - 1h`, `ahora`, `ahora + 1d`) o rangos numéricos.
      - **Conjetura de Errores (ERR)**: Nulos, cadenas vacías/espacios, solapamientos e identificadores inexistentes.
-4. **Aislamiento**:
+4. **Buenas Prácticas de Aserciones**:
+   - **`assertAll(...)`**: Agrupa comprobaciones de múltiples campos para que el fallo del primero no impida evaluar los restantes.
+   - **`assertThrows(...)`**: Obligatorio para verificar las excepciones de negocio (`SecurityException`, `IllegalArgumentException`, `IllegalStateException`).
+   - **Mensaje al final**: En JUnit 6 el mensaje explicativo va siempre al final: `assertEquals(esperado, real, "mensaje")`.
+   - **Rigor en los oráculos**: *"100 % de cobertura sin asserts no evalúa nada"*. Prohibido usar `-DskipTests` para que el CI salga verde artificialmente.
+5. **Umbral Obligatorio de Cobertura (Al menos 75 %)**:
+   - Exigencia de la Entrega 2 de Testing: **mínimo un 75 % de cobertura de líneas** (`LINE COVEREDRATIO >= 0.75`).
+   - Comprobar la cobertura en local con:
+     ```bash
+     mvn verify -pl servidor
+     ```
+   - Visualizar el informe HTML detallado por clase y línea:
+     `<modulo>/target/site/jacoco/index.html`
+6. **Generación del Sitio e Informes de Pruebas (Práctica S.04.02)**:
+   - Para consolidar los informes de pruebas de Surefire y la cobertura de JaCoCo en el portal web del proyecto:
+     ```bash
+     mvn clean install site site:stage
+     ```
+   - **⚠️ Advertencia de clase**: Abrir siempre el portal unificado en **`target/staging/index.html`**. Nunca abrir `target/site/index.html`, ya que ahí los enlaces relativos entre los módulos salen rotos.
+7. **Aislamiento**:
    - Dobles de prueba escritos a mano (fakes, lambdas) sin introducir Mockito u otras dependencias que añadan fricción con Java 21.
 
 ---
@@ -113,7 +132,7 @@ flowchart TD
     B --> C["3. Registrar Decisión en decisions.md (D-XX)"]
     C --> D["4. Diseñar Casos de Prueba (CE, VL, ERR)"]
     D --> E["5. Implementar Servicio y Entidades de Dominio"]
-    E --> F["6. Escribir Tests en JUnit 5 y Ejecutar Maven (mvn test)"]
+    E --> F["6. Escribir Tests en JUnit 5 y Verificar Cobertura >= 75%"]
     F --> G["7. Commit Semántico y Pull Request a develop"]
 ```
 
@@ -123,5 +142,7 @@ flowchart TD
 - [ ] ¿El servicio valida primero la autorización del usuario (`SecurityException`)?
 - [ ] ¿Los tests usan la estructura `// Preparar`, `// Ejecutar`, `// Comprobar` y `@DisplayName` en español?
 - [ ] ¿Compila y pasan todos los tests limpios con `mvn test -pl servidor`?
+- [ ] ¿La cobertura de líneas supera el 75 % (`mvn verify -pl servidor`)?
+- [ ] ¿Se genera correctamente el sitio de informes con `mvn clean install site site:stage`?
 - [ ] ¿Se ha incrementado la versión MINOR de `servidor/pom.xml` (`1.X.0-SNAPSHOT`)?
 - [ ] ¿Se ha actualizado `decisions.md` y `Especificacion_CU.md` con sus checkboxes RADIT marcados?
