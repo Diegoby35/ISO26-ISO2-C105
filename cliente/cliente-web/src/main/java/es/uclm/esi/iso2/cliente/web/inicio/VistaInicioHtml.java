@@ -8,6 +8,7 @@ import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.url;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
+import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
@@ -33,7 +34,9 @@ public final class VistaInicioHtml {
                 + seccion("Médico (" + medico + ", " + FabricaGestionAgendas.OTRO_MEDICO_EJEMPLO + ")",
                         enlace(SolicitudesHttp.RUTA_SOLICITUDES, "CU11 - Solicitar una prueba diagnóstica")
                                 + enlace(AgendasHttp.RUTA_AGENDAS + "?idMedico=" + url(medico) + "&amp;idAgenda=AG-RX-1",
-                                        "CU16 - Gestionar la disponibilidad de una agenda"))
+                                        "CU16 - Gestionar la disponibilidad de una agenda")
+                                + enlace(ConsultaAgendasHttp.RUTA_CONSULTA_AGENDAS + "?idMedico=" + url(medico),
+                                        "CU17 - Consultar las agendas de realización disponibles"))
                 + seccion("Administrativo (" + administrativo + ")",
                         enlace(CitasHttp.RUTA_CITAS + "?idAdministrativo=" + url(administrativo),
                                 "CU25 - Programar, reprogramar y consultar citas"))
