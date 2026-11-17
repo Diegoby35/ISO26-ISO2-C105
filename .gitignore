@@ -1,6 +1,7 @@
 # Carpetas a ignorar
 target/
 .github/
+.vscode/
 
 # Archivos a ignorar
 Especificacion_CU.md
