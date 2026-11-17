@@ -169,6 +169,14 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 
 - **Pendiente del equipo:** aprobar esta propuesta y la D-13; decidir la tecnología de la API REST (fase 2); repartir las issues de la fase 1 (fábrica común, esqueleto del cliente, pantalla del CU25).
 
+### D-18 — Ficha administrativa compartida de paciente (CU23)
+
+- **Campos de análisis:** la ficha contiene un identificador interno generado por el servidor, DNI/NIE único, nombre, apellidos y fecha de nacimiento obligatorios; teléfono y correo electrónico son opcionales. Se valida el dígito de control del DNI/NIE, se normaliza el documento y no se admite una fecha de nacimiento futura.
+- **Modelo compartido:** `FichaPaciente` e `IPacienteRepository` viven en `es.uclm.esi.iso2.servidor.paciente`. El repositorio conserva también las relaciones médico-paciente de `IRegistroPacientes`, para que el alta/modificación de una ficha no rompa los permisos del CU11.
+- **Persistencia y consistencia:** se usa `PacienteRepositoryEnMemoria` conforme al alcance actual del proyecto; el mismo objeto se inyecta en el CU23 y en el servicio de solicitudes del CU11 mediante `FabricaAplicacion`. No se añade una base de datos física.
+- **Permisos y cliente:** el servidor comprueba la credencial administrativa antes de leer o modificar datos. El cliente web usa el identificador de acceso simulado `ADM-1`, llama a `IGestionPacientesAdminService` y solo presenta resultados o errores.
+- **Fuera de alcance:** eliminar pacientes, asignarles médicos y recopilar datos clínicos. La asignación asistencial permanece bajo el contrato existente `IRegistroPacientes`.
+
 ## Límites de la línea base
 
 Las decisiones anteriores son una propuesta inicial para revisión del equipo. No constituyen aprobación de requisitos clínicos ni sustituyen las decisiones humanas que se deben justificar en la memoria. Las funcionalidades existentes en el código deben evaluarse frente a los casos de uso y sus contratos antes de considerarse completas.

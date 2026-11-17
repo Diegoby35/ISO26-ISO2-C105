@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Set;
 
 import es.uclm.esi.iso2.servidor.catalogo.CatalogoPruebasEnMemoria;
+import es.uclm.esi.iso2.servidor.paciente.IRegistroPacientes;
 import es.uclm.esi.iso2.servidor.paciente.RegistroPacientesEnMemoria;
 import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
 import es.uclm.esi.iso2.servidor.solicitud.SolicitudRepositoryEnMemoria;
@@ -28,12 +29,19 @@ public final class FabricaSolicitudPruebas {
 
     /** Variante que recibe el repositorio, para que otros casos de uso compartan las mismas solicitudes. */
     public static ISolicitudPruebasService crearConDatosDeEjemplo(ISolicitudRepository repositorio) {
+        return crearConDatosDeEjemplo(repositorio, new RegistroPacientesEnMemoria(Map.of(
+                "PAC-1", Set.of(MEDICO_EJEMPLO),
+                "PAC-2", Set.of(OTRO_MEDICO_EJEMPLO),
+                "PAC-3", Set.of(MEDICO_EJEMPLO, OTRO_MEDICO_EJEMPLO))));
+    }
+
+    /** Variante que comparte el registro de pacientes con otros casos de uso. */
+    public static ISolicitudPruebasService crearConDatosDeEjemplo(
+            ISolicitudRepository repositorio,
+            IRegistroPacientes registroPacientes) {
         return new SolicitudPruebasServiceImpl(
                 new ControlAccesoMedicoEnMemoria(Set.of(MEDICO_EJEMPLO, OTRO_MEDICO_EJEMPLO)),
-                new RegistroPacientesEnMemoria(Map.of(
-                        "PAC-1", Set.of(MEDICO_EJEMPLO),
-                        "PAC-2", Set.of(OTRO_MEDICO_EJEMPLO),
-                        "PAC-3", Set.of(MEDICO_EJEMPLO, OTRO_MEDICO_EJEMPLO))),
+                registroPacientes,
                 CatalogoPruebasEnMemoria.conDatosDeEjemplo(),
                 repositorio,
                 Clock.systemDefaultZone());

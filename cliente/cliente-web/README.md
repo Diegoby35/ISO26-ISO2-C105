@@ -28,7 +28,7 @@ Datos de ejemplo (ficticios):
 | `MED-1` | `PAC-1`, `PAC-3` |
 | `MED-2` | `PAC-2`, `PAC-3` |
 
-Cualquier otro identificador de usuario (por ejemplo `ADM-1`) se rechaza por permisos. El campo "Médico" del formulario simula la identidad que daría el SSO.
+En el CU11, cualquier otro identificador de usuario se rechaza por permisos. El campo "Médico" del formulario simula la identidad que daría el SSO.
 
 ## CU16 - Gestión de agendas de realización disponibles
 
@@ -47,3 +47,14 @@ Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/agendas>. Dat
 | `AG-RX-1` | `SALA-RX-1` (radiografía, hueco de las 9:30 ocupado) | `MED-1` | mañana |
 | `AG-TAC-1` | `TAC-1` | `MED-1` | pasado mañana |
 | `AG-RM-1` | `RM-1` (resonancia) | `MED-2` | mañana |
+
+## CU23 - Alta y modificación de fichas de paciente
+
+La gestión administrativa de pacientes está en el paquete
+`es.uclm.esi.iso2.cliente.web.administracion.pacientes` y sigue el patrón MVC + HTTP del CU16.
+Abre <http://localhost:8080/pacientes> con el usuario administrativo simulado `ADM-1`.
+
+El formulario requiere DNI/NIE, nombre, apellidos y fecha de nacimiento; teléfono y correo son
+opcionales. La validación y la autorización se realizan en el servidor. Las fichas de ejemplo y
+las creadas durante la ejecución se almacenan en memoria, compartidas con el registro usado por
+el CU11.
