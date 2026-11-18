@@ -173,6 +173,18 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
   - Pendiente: el inicio de sesión simulado (el usuario sigue indicándose en cada formulario).
 - **Pendiente del equipo:** aprobar esta propuesta y la D-13; decidir la tecnología de la API REST (fase 2).
 
+### D-18 — Consulta de agendas de realización por el médico (CU17)
+
+- **Decisión:** la lógica del CU17 está en `es.uclm.esi.iso2.servidor.medico.agendas`, junto a la del CU16, porque es la misma funcionalidad del mismo actor (D-16): `IConsultaAgendasService`, `ConsultaAgendasServiceImpl`, `DatosConsultaAgendas`, `ResultadoConsultaAgendas` y `FabricaConsultaAgendas`. Usa el modelo compartido `agenda` (D-14) y no crea otro.
+- **Reutilización:** el estado de cada hueco (libre, bloqueado u ocupado) y la vista de una agenda (`ResultadoAgenda`, `HuecoAgenda`) ya los calcula el CU16 en `IGestionAgendasService.consultarAgenda`. El CU17 llama a esa operación para cada agenda que pasa los filtros, en lugar de repetir el cálculo, para que no haya dos versiones de la misma regla.
+- **Filtros (todos opcionales):** fecha desde, fecha hasta, modalidad, tipo de prueba y sala o equipo. Como la agenda no guarda el tipo de prueba, el filtro por tipo se traduce a su modalidad con el catálogo (`ICatalogoPruebas`). Un tipo que no está en el catálogo es un dato no válido.
+- **Fechas:** sin fecha desde, se consulta a partir de hoy. Una fecha desde anterior a hoy, o posterior a la fecha hasta, es un dato no válido (`IllegalArgumentException`). Sin fecha hasta, no hay límite.
+- **Solo lectura:** el CU17 nunca guarda ni modifica agendas ni citas. Las agendas realizadas no aparecen (`IAgendaRepository.buscarNoRealizadas()`).
+- **Permisos:** solo un médico autorizado puede consultar (`SecurityException`), y se comprueba antes que los filtros. Como en la D-14, cualquier médico autorizado ve todas las agendas no realizadas; si el equipo decide limitarlas por servicio o centro, se cambia aquí.
+- **Resultado:** la lista de agendas ordenada por fecha y hora, cada una con sus huecos y su número de huecos libres. Si no hay ninguna, se devuelve una lista vacía, no un error. Sin datos de pacientes (D-05).
+- **Cliente web:** la consulta se registra en `AplicacionClienteWeb` con su propia ruta. Cada agenda enlaza con su detalle del CU16 (`VistaAgendasHtml.enlaceAgenda`), que es donde el médico responsable puede bloquear huecos.
+- **Dependencia y versión:** se integra en `develop` después del CU16 (D-15, D-16). El módulo `servidor` y `cliente-web` pasan a `1.4.0-SNAPSHOT`.
+
 ## Límites de la línea base
 
 Las decisiones anteriores son una propuesta inicial para revisión del equipo. No constituyen aprobación de requisitos clínicos ni sustituyen las decisiones humanas que se deben justificar en la memoria. Las funcionalidades existentes en el código deben evaluarse frente a los casos de uso y sus contratos antes de considerarse completas.

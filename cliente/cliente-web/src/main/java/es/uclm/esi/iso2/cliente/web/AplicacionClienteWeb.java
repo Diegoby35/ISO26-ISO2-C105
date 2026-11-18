@@ -15,13 +15,17 @@ import es.uclm.esi.iso2.cliente.web.comun.PaginaHtml;
 import es.uclm.esi.iso2.cliente.web.inicio.InicioHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasControlador;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
+import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasControlador;
+import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudPruebaControlador;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
 import es.uclm.esi.iso2.servidor.agenda.AgendaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.agenda.IAgendaRepository;
 import es.uclm.esi.iso2.servidor.cita.CitaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
+import es.uclm.esi.iso2.servidor.medico.agendas.FabricaConsultaAgendas;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaSolicitudPruebas;
 
@@ -73,17 +77,22 @@ public final class AplicacionClienteWeb {
 
     /**
      * Registra la ruta de cada caso de uso: una línea por caso de uso (D-17). Las citas se comparten entre
-     * el CU16 y el CU25, para que una cita programada por el administrativo ocupe el hueco de la agenda.
+     * el CU16 y el CU25, para que una cita programada por el administrativo ocupe el hueco de la agenda, y
+     * las agendas entre el CU16 y el CU17, para que la consulta muestre los huecos que bloquea el médico.
      */
     static void registrarRutas(HttpServer servidor, Clock reloj) {
         ICitaRepository citas = new CitaRepositoryEnMemoria();
+        IAgendaRepository agendas = new AgendaRepositoryEnMemoria();
         servidor.createContext(PaginaHtml.RUTA_INICIO, InicioHttp::atender);
         // CU11 - Solicitud de pruebas diagnósticas
         registrar(servidor, SolicitudesHttp.RUTA_SOLICITUDES,
                 new SolicitudPruebaControlador(FabricaSolicitudPruebas.crearConDatosDeEjemplo()), SolicitudesHttp::atender);
         // CU16 - Gestión de agendas de realización disponibles
         registrar(servidor, AgendasHttp.RUTA_AGENDAS, new AgendasControlador(FabricaGestionAgendas
-                .crearConDatosDeEjemplo(new AgendaRepositoryEnMemoria(), citas, reloj)), AgendasHttp::atender);
+                .crearConDatosDeEjemplo(agendas, citas, reloj)), AgendasHttp::atender);
+        // CU17 - Consulta de agendas de realización disponibles
+        registrar(servidor, ConsultaAgendasHttp.RUTA_CONSULTA_AGENDAS, new ConsultaAgendasControlador(
+                FabricaConsultaAgendas.crearConDatosDeEjemplo(agendas, citas, reloj)), ConsultaAgendasHttp::atender);
         // CU25 - Creación y reprogramación de citas por el administrativo
         registrar(servidor, CitasHttp.RUTA_CITAS, new CitasControlador(FabricaGestionCitasAdmin
                 .crearConDatosDeEjemplo(citas, reloj)), CitasHttp::atender);

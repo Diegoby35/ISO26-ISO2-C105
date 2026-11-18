@@ -93,6 +93,7 @@ class AplicacionClienteWebTest {
             HttpResponse<String> inicio = get("/");
             HttpResponse<String> cu11 = get("/solicitudes");
             HttpResponse<String> cu16 = get("/agendas");
+            HttpResponse<String> cu17 = get("/consulta-agendas");
             HttpResponse<String> cu25 = get("/citas");
             HttpResponse<String> cu33 = get("/roles");
             HttpResponse<String> desconocida = get("/desconocida");
@@ -101,6 +102,7 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(inicio.body().contains("Radiodiagnóstico SESCAM")),
                     () -> assertTrue(cu11.body().contains("Solicitar prueba diagnóstica")),
                     () -> assertTrue(cu16.body().contains("Gestionar agenda de realización")),
+                    () -> assertTrue(cu17.body().contains("Consultar agendas de realización")),
                     () -> assertTrue(cu25.body().contains("Gestión de citas")),
                     () -> assertTrue(cu33.body().contains("Roles y permisos")),
                     () -> assertEquals(200, cu33.statusCode()),
@@ -122,6 +124,21 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(programada.body().contains("Cita programada correctamente")),
                     () -> assertTrue(antes.contains("Huecos libres: 7 / 8")),
                     () -> assertTrue(despues.contains("Huecos libres: 6 / 8")));
+        }
+
+        @Test
+        @DisplayName("un hueco que bloquea el médico en su agenda (CU16) deja de contar en la consulta (CU17)")
+        void agendasCompartidasEntreCasosDeUso() throws IOException, InterruptedException {
+            // Preparar: AG-RX-1 tiene 7 huecos libres de 8 (el de las 9:30 tiene una cita)
+            String consulta = "/consulta-agendas?idMedico=MED-1&idSalaOEquipo=SALA-RX-1";
+            String antes = get(consulta).body();
+            // Ejecutar
+            post("/agendas/bloquear", "idMedico=MED-1&idAgenda=AG-RX-1&hora=09%3A00&motivo=Revisi%C3%B3n");
+            String despues = get(consulta).body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(antes.contains("<td>7 / 8</td>")),
+                    () -> assertTrue(despues.contains("<td>6 / 8</td>")));
         }
     }
 
