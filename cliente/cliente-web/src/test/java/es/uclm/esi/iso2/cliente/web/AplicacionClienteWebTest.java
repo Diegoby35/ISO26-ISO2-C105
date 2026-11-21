@@ -92,6 +92,7 @@ class AplicacionClienteWebTest {
             // Ejecutar
             HttpResponse<String> inicio = get("/");
             HttpResponse<String> cu11 = get("/solicitudes");
+            HttpResponse<String> cu14 = get("/mis-solicitudes?idMedico=MED-1");
             HttpResponse<String> cu16 = get("/agendas");
             HttpResponse<String> cu17 = get("/consulta-agendas");
             HttpResponse<String> cu25 = get("/citas");
@@ -101,12 +102,29 @@ class AplicacionClienteWebTest {
             assertAll(
                     () -> assertTrue(inicio.body().contains("Radiodiagnóstico SESCAM")),
                     () -> assertTrue(cu11.body().contains("Solicitar prueba diagnóstica")),
+                    () -> assertTrue(cu14.body().contains("Mis solicitudes de pruebas")),
                     () -> assertTrue(cu16.body().contains("Gestionar agenda de realización")),
                     () -> assertTrue(cu17.body().contains("Consultar agendas de realización")),
                     () -> assertTrue(cu25.body().contains("Gestión de citas")),
                     () -> assertTrue(cu33.body().contains("Roles y permisos")),
                     () -> assertEquals(200, cu33.statusCode()),
                     () -> assertEquals(404, desconocida.statusCode()));
+        }
+
+        @Test
+        @DisplayName("una solicitud creada por el médico (CU11) aparece en su gestión de solicitudes (CU14)")
+        void solicitudesCompartidasEntreCasosDeUso() throws IOException, InterruptedException {
+            // Preparar: MED-1 tiene tres solicitudes de ejemplo
+            String misSolicitudes = "/mis-solicitudes?idMedico=MED-1";
+            int antes = get(misSolicitudes).body().split("<tr>").length;
+            // Ejecutar
+            HttpResponse<String> creada = post("/solicitudes", "idMedico=MED-1&idPaciente=PAC-1&codigoTipoPrueba=MAMO"
+                    + "&indicacionClinica=Cribado&justificacion=Control&prioridad=ORDINARIA");
+            String despues = get(misSolicitudes).body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(creada.body().contains("Solicitud registrada")),
+                    () -> assertEquals(antes + 1, despues.split("<tr>").length));
         }
 
         @Test
