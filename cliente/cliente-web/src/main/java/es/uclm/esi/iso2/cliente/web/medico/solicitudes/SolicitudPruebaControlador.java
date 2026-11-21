@@ -49,9 +49,10 @@ public class SolicitudPruebaControlador {
 
     /**
      * Convierte el texto del formulario en la prioridad. Si no se reconoce se envía null y es el
-     * servidor quien la rechaza como obligatoria, para que la regla viva en un único sitio.
+     * servidor quien la rechaza como obligatoria, para que la regla viva en un único sitio. La reutiliza
+     * el formulario de modificación del CU14.
      */
-    private static Prioridad aPrioridad(String texto) {
+    static Prioridad aPrioridad(String texto) {
         if (texto == null || texto.isBlank()) {
             return null;
         }

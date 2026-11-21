@@ -10,6 +10,7 @@ import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
+import es.uclm.esi.iso2.cliente.web.medico.solicitudes.VistaGestionSolicitudesHtml;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
@@ -33,6 +34,8 @@ public final class VistaInicioHtml {
                 + seccion("Paciente", "<li>Todavía no hay casos de uso del paciente integrados.</li>\n")
                 + seccion("Médico (" + medico + ", " + FabricaGestionAgendas.OTRO_MEDICO_EJEMPLO + ")",
                         enlace(SolicitudesHttp.RUTA_SOLICITUDES, "CU11 - Solicitar una prueba diagnóstica")
+                                + enlace(VistaGestionSolicitudesHtml.enlaceMisSolicitudes(medico),
+                                        "CU14 - Gestionar mis solicitudes de pruebas")
                                 + enlace(AgendasHttp.RUTA_AGENDAS + "?idMedico=" + url(medico) + "&amp;idAgenda=AG-RX-1",
                                         "CU16 - Gestionar la disponibilidad de una agenda")
                                 + enlace(ConsultaAgendasHttp.RUTA_CONSULTA_AGENDAS + "?idMedico=" + url(medico),
