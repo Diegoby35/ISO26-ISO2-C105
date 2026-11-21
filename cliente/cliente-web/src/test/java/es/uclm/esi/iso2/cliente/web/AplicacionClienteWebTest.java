@@ -95,6 +95,7 @@ class AplicacionClienteWebTest {
             HttpResponse<String> cu14 = get("/mis-solicitudes?idMedico=MED-1");
             HttpResponse<String> cu16 = get("/agendas");
             HttpResponse<String> cu17 = get("/consulta-agendas");
+            HttpResponse<String> cu20 = get("/realizacion");
             HttpResponse<String> cu25 = get("/citas");
             HttpResponse<String> cu33 = get("/roles");
             HttpResponse<String> desconocida = get("/desconocida");
@@ -105,6 +106,7 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(cu14.body().contains("Mis solicitudes de pruebas")),
                     () -> assertTrue(cu16.body().contains("Gestionar agenda de realización")),
                     () -> assertTrue(cu17.body().contains("Consultar agendas de realización")),
+                    () -> assertTrue(cu20.body().contains("Registrar la realización de una prueba")),
                     () -> assertTrue(cu25.body().contains("Gestión de citas")),
                     () -> assertTrue(cu33.body().contains("Roles y permisos")),
                     () -> assertEquals(200, cu33.statusCode()),
@@ -157,6 +159,33 @@ class AplicacionClienteWebTest {
             assertAll(
                     () -> assertTrue(antes.contains("<td>7 / 8</td>")),
                     () -> assertTrue(despues.contains("<td>6 / 8</td>")));
+        }
+
+        @Test
+        @DisplayName("una prueba que registra el médico (CU20) aparece realizada en las citas (CU25) y en sus solicitudes (CU14)")
+        void citasYSolicitudesCompartidasConLaRealizacion() throws IOException, InterruptedException {
+            // Preparar: CITA-EJ-4 es una radiografía de PAC-1 citada ayer (15/11) por la solicitud SOL-EJ-5
+            String detalle = "/citas/detalle?idAdministrativo=ADMVO-1&idCita=CITA-EJ-4";
+            String antes = get(detalle).body();
+            String solicitudesAntes = get("/mis-solicitudes?idMedico=MED-1").body();
+            // Ejecutar
+            HttpResponse<String> registrada = post("/realizacion/registrar",
+                    "idMedico=MED-1&idCita=CITA-EJ-4&fechaHora=2026-11-15T09%3A20&observaciones=Sin+incidencias");
+            String despues = get(detalle).body();
+            String solicitudesDespues = get("/mis-solicitudes?idMedico=MED-1").body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(registrada.body().contains("Realización registrada correctamente")),
+                    () -> assertTrue(antes.contains("PROGRAMADA")),
+                    () -> assertTrue(despues.contains("REALIZADA")),
+                    () -> assertTrue(filaDe("SOL-EJ-5", solicitudesAntes).contains("CITADA")),
+                    () -> assertTrue(filaDe("SOL-EJ-5", solicitudesDespues).contains("REALIZADA")));
+        }
+
+        /** Fila de la tabla de solicitudes del CU14 que empieza por el identificador indicado. */
+        private String filaDe(String idSolicitud, String html) {
+            int inicio = html.indexOf("<td>" + idSolicitud + "</td>");
+            return html.substring(inicio, html.indexOf("</tr>", inicio));
         }
     }
 

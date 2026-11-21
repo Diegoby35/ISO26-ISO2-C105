@@ -39,10 +39,6 @@ public class CitasControlador {
                 servicio.reprogramarCita(idAdministrativo, idCita, aFechaHora(nuevaFechaHora))));
     }
 
-    public RespuestaCitas marcarRealizada(String idAdministrativo, String idCita) {
-        return llamar(() -> RespuestaCitas.correcta(servicio.marcarCitaRealizada(idAdministrativo, idCita)));
-    }
-
     public RespuestaCitas cancelar(String idAdministrativo, String idCita) {
         return llamar(() -> RespuestaCitas.correcta(servicio.cancelarCita(idAdministrativo, idCita)));
     }

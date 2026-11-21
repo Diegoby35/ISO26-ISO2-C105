@@ -71,7 +71,7 @@ class VistaCitasHtmlTest {
                 () -> assertTrue(html.contains("18/11/2026 09:30")),
                 () -> assertTrue(html.contains("PROGRAMADA")),
                 () -> assertTrue(html.contains("action=\"/citas/reprogramar\"")),
-                () -> assertTrue(html.contains("action=\"/citas/realizada\"")),
+                () -> assertFalse(html.contains("action=\"/citas/realizada\"")),
                 () -> assertTrue(html.contains("action=\"/citas/cancelar\"")),
                 () -> assertTrue(html.contains("<input type=\"hidden\" name=\"idCita\" value=\"CITA-1\">")),
                 () -> assertTrue(html.contains("href=\"/citas/historial?idAdministrativo=ADMVO-1&amp;idPaciente=PAC%3C1%3E\"")));
