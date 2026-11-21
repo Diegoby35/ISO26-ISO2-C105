@@ -47,6 +47,16 @@ class GestionCitasAdminServiceTest {
         fechaFuturaBase = LocalDateTime.now(fixedClock).plusDays(5);
     }
 
+    /**
+     * La realización la registra el médico en el CU20 (D-20); aquí se simula directamente sobre el
+     * repositorio compartido para preparar los casos que parten de una cita realizada.
+     */
+    private void marcarRealizada(String idCita) {
+        Cita cita = citaRepository.buscarPorId(idCita).orElseThrow();
+        cita.marcarRealizada();
+        citaRepository.guardar(cita);
+    }
+
     @Nested
     @DisplayName("Criterio CA4: Control de acceso para personal administrativo")
     class ControlAccesoTest {
@@ -69,15 +79,6 @@ class GestionCitasAdminServiceTest {
             // Preparar y Ejecutar y Comprobar
             assertThrows(SecurityException.class, () ->
                     service.reprogramarCita(USUARIO_NO_ADMIN, "CITA-X", fechaFuturaBase.plusDays(1))
-            );
-        }
-
-        @Test
-        @DisplayName("Usuario no administrativo es rechazado al marcar cita realizada")
-        void noAdminNoPuedeMarcarRealizada() {
-            // Preparar y Ejecutar y Comprobar
-            assertThrows(SecurityException.class, () ->
-                    service.marcarCitaRealizada(USUARIO_NO_ADMIN, "CITA-X")
             );
         }
 
@@ -208,7 +209,7 @@ class GestionCitasAdminServiceTest {
             // Preparar
             DatosCrearCita datos = new DatosCrearCita("PAC-52", TipoCita.PRUEBA_DIAGNOSTICA, null, "SALA-B", fechaFuturaBase);
             ResultadoCita original = service.programarCita(ADMIN_VALIDO, datos);
-            service.marcarCitaRealizada(ADMIN_VALIDO, original.getIdCita());
+            marcarRealizada(original.getIdCita());
 
             // Ejecutar y Comprobar
             assertThrows(IllegalStateException.class, () ->
@@ -239,14 +240,29 @@ class GestionCitasAdminServiceTest {
     class HistorialYCitaRealizadaTest {
 
         @Test
-        @DisplayName("Marcar cita como realizada actualiza su estado a REALIZADA")
-        void marcarComoRealizada() {
+        @DisplayName("D-20: una cita programada desde una solicitud guarda el vínculo con ella")
+        void programarConSolicitud() {
+            // Preparar
+            DatosCrearCita datos = new DatosCrearCita("PAC-72", TipoCita.PRUEBA_DIAGNOSTICA, null, "SALA-TAC",
+                    fechaFuturaBase, "SOL-9");
+
+            // Ejecutar
+            ResultadoCita creada = service.programarCita(ADMIN_VALIDO, datos);
+
+            // Comprobar
+            assertEquals("SOL-9", citaRepository.buscarPorId(creada.getIdCita()).orElseThrow().getIdSolicitud());
+        }
+
+        @Test
+        @DisplayName("Una cita realizada se consulta con su estado REALIZADA")
+        void citaRealizadaSeConsulta() {
             // Preparar
             DatosCrearCita datos = new DatosCrearCita("PAC-70", TipoCita.PRUEBA_DIAGNOSTICA, null, "SALA-ECO", fechaFuturaBase);
             ResultadoCita creada = service.programarCita(ADMIN_VALIDO, datos);
+            marcarRealizada(creada.getIdCita());
 
             // Ejecutar
-            ResultadoCita realizada = service.marcarCitaRealizada(ADMIN_VALIDO, creada.getIdCita());
+            ResultadoCita realizada = service.consultarCita(ADMIN_VALIDO, creada.getIdCita());
 
             // Comprobar
             assertEquals(EstadoCita.REALIZADA, realizada.getEstado());
@@ -258,7 +274,7 @@ class GestionCitasAdminServiceTest {
             // Preparar
             DatosCrearCita datos = new DatosCrearCita("PAC-71", TipoCita.CONSULTA, "DOC-9", "CONS-3", fechaFuturaBase);
             ResultadoCita creada = service.programarCita(ADMIN_VALIDO, datos);
-            service.marcarCitaRealizada(ADMIN_VALIDO, creada.getIdCita());
+            marcarRealizada(creada.getIdCita());
 
             // Ejecutar
             List<ResultadoCita> historial = service.consultarHistorialPaciente(ADMIN_VALIDO, "PAC-71");

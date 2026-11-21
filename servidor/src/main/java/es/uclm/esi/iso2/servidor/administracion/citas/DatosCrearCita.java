@@ -14,8 +14,19 @@ public class DatosCrearCita {
     private final String idDoctor;
     private final String idSalaOEquipo;
     private final LocalDateTime fechaHora;
+    private final String idSolicitud;
 
     public DatosCrearCita(String idPaciente, TipoCita tipoCita, String idDoctor, String idSalaOEquipo, LocalDateTime fechaHora) {
+        this(idPaciente, tipoCita, idDoctor, idSalaOEquipo, fechaHora, null);
+    }
+
+    /**
+     * Datos de una cita que procede de una solicitud de prueba (D-20); el identificador de la solicitud es
+     * opcional y se guarda en la cita para que el CU20 pueda registrar su realización.
+     */
+    public DatosCrearCita(String idPaciente, TipoCita tipoCita, String idDoctor, String idSalaOEquipo, LocalDateTime fechaHora,
+                          String idSolicitud) {
+        this.idSolicitud = idSolicitud;
         this.idPaciente = idPaciente;
         this.tipoCita = tipoCita;
         this.idDoctor = idDoctor;
@@ -41,5 +52,9 @@ public class DatosCrearCita {
 
     public LocalDateTime getFechaHora() {
         return fechaHora;
+    }
+
+    public String getIdSolicitud() {
+        return idSolicitud;
     }
 }
