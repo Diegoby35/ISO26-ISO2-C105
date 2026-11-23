@@ -12,11 +12,18 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import es.uclm.esi.iso2.servidor.catalogo.CatalogoPruebasEnMemoria;
 import es.uclm.esi.iso2.servidor.catalogo.ICatalogoPruebas;
@@ -257,6 +264,80 @@ class RegistroRealizacionServiceTest {
                     () -> assertThrows(IllegalStateException.class,
                             () -> servicio.registrarRealizacion(MEDICO, datos("CITA-SOL-CANCELADA"))),
                     () -> assertEquals(EstadoCita.PROGRAMADA, estadoCita("CITA-SOL-CANCELADA")));
+        }
+
+        @ParameterizedTest(name = "solicitud {0} con la cita programada: se rechaza")
+        @EnumSource(value = EstadoSolicitud.class, names = {"REALIZADA", "INFORMADA", "CANCELADA"})
+        @DisplayName("C22: solo se realiza una solicitud PENDIENTE o CITADA (D-20); con otro estado se rechaza y nada cambia")
+        void estadoDeLaSolicitud(EstadoSolicitud estado) {
+            // Preparar
+            solicitud("SOL-" + estado, "RX", estado);
+            cita("CITA-" + estado, EstadoCita.PROGRAMADA, "SOL-" + estado);
+            // Ejecutar
+            IllegalStateException error = assertThrows(IllegalStateException.class,
+                    () -> servicio.registrarRealizacion(MEDICO, datos("CITA-" + estado)));
+            // Comprobar
+            assertAll(
+                    () -> assertEquals("La solicitud de la prueba no se puede realizar; está " + estado, error.getMessage()),
+                    () -> assertEquals(EstadoCita.PROGRAMADA, estadoCita("CITA-" + estado)),
+                    () -> assertEquals(estado, estadoSolicitud("SOL-" + estado)),
+                    () -> assertTrue(realizaciones.buscarPorCita("CITA-" + estado).isEmpty()));
+        }
+
+        @Test
+        @DisplayName("C23: una cita cuya solicitud es de otro paciente es incoherente: no se abre ni se registra")
+        void solicitudDeOtroPaciente() {
+            // Preparar
+            solicitudes.guardar(new SolicitudPruebaDiagnostica("SOL-OTRO", "PAC-2", MEDICO, "RX", "Indicación",
+                    "Justificación", Prioridad.ORDINARIA, AYER.minusDays(5).atTime(9, 0), EstadoSolicitud.CITADA));
+            cita("CITA-CRUZADA", EstadoCita.PROGRAMADA, "SOL-OTRO");
+            // Ejecutar
+            IllegalStateException error = assertThrows(IllegalStateException.class,
+                    () -> servicio.registrarRealizacion(MEDICO, datos("CITA-CRUZADA")));
+            // Comprobar
+            assertAll(
+                    () -> assertEquals("La solicitud vinculada a la cita es de otro paciente", error.getMessage()),
+                    () -> assertThrows(IllegalStateException.class, () -> servicio.consultarCita(MEDICO, "CITA-CRUZADA")),
+                    () -> assertEquals(EstadoCita.PROGRAMADA, estadoCita("CITA-CRUZADA")),
+                    () -> assertEquals(EstadoSolicitud.CITADA, estadoSolicitud("SOL-OTRO")));
+        }
+
+        @Test
+        @DisplayName("C24: varias peticiones a la vez sobre la misma cita (y por dos instancias del servicio): solo una registra")
+        void registrosALaVez() throws InterruptedException {
+            // Preparar
+            RegistroRealizacionServiceImpl otraInstancia = new RegistroRealizacionServiceImpl(controlAcceso, citas,
+                    solicitudes, CATALOGO, realizaciones, RELOJ);
+            int hilos = 8;
+            ExecutorService ejecutor = Executors.newFixedThreadPool(hilos);
+            CountDownLatch salida = new CountDownLatch(1);
+            AtomicInteger correctas = new AtomicInteger();
+            AtomicInteger rechazadas = new AtomicInteger();
+            for (int i = 0; i < hilos; i++) {
+                RegistroRealizacionServiceImpl instancia = i % 2 == 0 ? servicio : otraInstancia;
+                String observaciones = "Hilo " + i;
+                ejecutor.execute(() -> {
+                    try {
+                        salida.await();
+                        instancia.registrarRealizacion(MEDICO, datos("CITA-RX", AHORA.minusHours(1), observaciones));
+                        correctas.incrementAndGet();
+                    } catch (IllegalStateException e) {
+                        rechazadas.incrementAndGet();
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                });
+            }
+            // Ejecutar
+            salida.countDown();
+            ejecutor.shutdown();
+            assertTrue(ejecutor.awaitTermination(10, TimeUnit.SECONDS));
+            // Comprobar
+            assertAll(
+                    () -> assertEquals(1, correctas.get()),
+                    () -> assertEquals(hilos - 1, rechazadas.get()),
+                    () -> assertEquals(EstadoCita.REALIZADA, estadoCita("CITA-RX")),
+                    () -> assertEquals(EstadoSolicitud.REALIZADA, estadoSolicitud("SOL-RX")));
         }
     }
 

@@ -49,21 +49,28 @@ public class RegistroRealizacionServiceImpl implements IRegistroRealizacionServi
         return resultado(prueba);
     }
 
+    /**
+     * Comprobar el estado y guardar la cita, la solicitud y la realización se hace como una unidad, bloqueando
+     * el repositorio de citas compartido: dos peticiones a la vez sobre la misma cita no pueden registrarla dos
+     * veces, aunque lleguen por instancias distintas del servicio (D-20).
+     */
     @Override
     public ResultadoRealizacion registrarRealizacion(String idMedico, DatosRealizacion datos) {
         comprobarPermisos(idMedico);
         String observaciones = validarDatos(datos);
-        CitaDePrueba prueba = cargar(datos.idCita());
-        comprobarEstado(prueba);
-        comprobarRequisitos(prueba, datos);
+        synchronized (citas) {
+            CitaDePrueba prueba = cargar(datos.idCita());
+            comprobarEstado(prueba);
+            comprobarRequisitos(prueba, datos);
 
-        prueba.cita().marcarRealizada();
-        citas.guardar(prueba.cita());
-        solicitudes.guardar(prueba.solicitud().conEstado(EstadoSolicitud.REALIZADA));
-        realizaciones.guardar(new RegistroRealizacion(prueba.cita().getId(), prueba.solicitud().idSolicitud(),
-                idMedico.strip(), datos.fechaHora(), observaciones, datos.preparacionConfirmada(),
-                datos.consentimientoConfirmado()));
-        return resultado(cargar(prueba.cita().getId()));
+            prueba.cita().marcarRealizada();
+            citas.guardar(prueba.cita());
+            solicitudes.guardar(prueba.solicitud().conEstado(EstadoSolicitud.REALIZADA));
+            realizaciones.guardar(new RegistroRealizacion(prueba.cita().getId(), prueba.solicitud().idSolicitud(),
+                    idMedico.strip(), datos.fechaHora(), observaciones, datos.preparacionConfirmada(),
+                    datos.consentimientoConfirmado()));
+            return resultado(cargar(prueba.cita().getId()));
+        }
     }
 
     private void comprobarPermisos(String idMedico) {
@@ -106,6 +113,9 @@ public class RegistroRealizacionServiceImpl implements IRegistroRealizacionServi
         }
         SolicitudPruebaDiagnostica solicitud = solicitudes.buscarPorId(cita.getIdSolicitud())
                 .orElseThrow(() -> new IllegalStateException("La cita no está vinculada a una solicitud de prueba"));
+        if (!solicitud.idPaciente().equals(cita.getIdPaciente())) {
+            throw new IllegalStateException("La solicitud vinculada a la cita es de otro paciente");
+        }
         TipoPrueba tipo = catalogo.buscarPorCodigo(solicitud.codigoTipoPrueba())
                 .orElseThrow(() -> new IllegalStateException("El tipo de prueba de la solicitud no está en el catálogo"));
         return new CitaDePrueba(cita, solicitud, tipo);
@@ -119,8 +129,9 @@ public class RegistroRealizacionServiceImpl implements IRegistroRealizacionServi
         if (estado == EstadoCita.CANCELADA) {
             throw new IllegalStateException("La cita está cancelada");
         }
-        if (prueba.solicitud().estado() == EstadoSolicitud.CANCELADA) {
-            throw new IllegalStateException("La solicitud de la prueba está cancelada");
+        EstadoSolicitud estadoSolicitud = prueba.solicitud().estado();
+        if (estadoSolicitud != EstadoSolicitud.PENDIENTE && estadoSolicitud != EstadoSolicitud.CITADA) {
+            throw new IllegalStateException("La solicitud de la prueba no se puede realizar; está " + estadoSolicitud);
         }
     }
 
