@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.cliente.web.administracion.citas;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -86,7 +87,7 @@ class CitasHttpTest {
     }
 
     @Test
-    @DisplayName("POST a /reprogramar, /realizada y /cancelar cambian la cita")
+    @DisplayName("POST a /reprogramar cambia la cita; el administrativo ya no tiene /realizada (D-20)")
     void operaciones() throws IOException {
         // Ejecutar
         String reprogramada = atender(IntercambioFalso.post("/citas/reprogramar",
@@ -95,7 +96,7 @@ class CitasHttpTest {
         // Comprobar
         assertAll(
                 () -> assertTrue(reprogramada.contains("REPROGRAMADA") && reprogramada.contains("19/11/2026 08:15")),
-                () -> assertTrue(realizada.contains("Cita marcada como realizada")));
+                () -> assertFalse(realizada.contains("REALIZADA")));
     }
 
     @Test

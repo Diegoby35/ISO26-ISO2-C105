@@ -5,7 +5,7 @@ package es.uclm.esi.iso2.servidor.administrador.auditoria;
  *
  * <p>El administrador del sistema consulta quién ha visto, descargado, creado o modificado datos clínicos
  * de un paciente, para resolver reclamaciones de privacidad. Es solo de lectura: las trazas no se pueden
- * modificar ni borrar (D-20).
+ * modificar ni borrar (D-22).
  */
 public interface IAuditoriaAccesosService {
 

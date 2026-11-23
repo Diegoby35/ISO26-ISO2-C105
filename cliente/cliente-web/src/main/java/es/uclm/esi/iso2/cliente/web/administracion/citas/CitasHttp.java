@@ -18,7 +18,6 @@ public final class CitasHttp {
     public static final String RUTA_CITAS = "/citas";
     public static final String RUTA_PROGRAMAR = RUTA_CITAS + "/programar";
     public static final String RUTA_REPROGRAMAR = RUTA_CITAS + "/reprogramar";
-    public static final String RUTA_REALIZADA = RUTA_CITAS + "/realizada";
     public static final String RUTA_CANCELAR = RUTA_CITAS + "/cancelar";
     public static final String RUTA_HISTORIAL = RUTA_CITAS + "/historial";
     public static final String RUTA_DETALLE = RUTA_CITAS + "/detalle";
@@ -27,7 +26,7 @@ public final class CitasHttp {
     }
 
     /**
-     * POST a /programar, /reprogramar, /realizada o /cancelar ejecuta la operación y muestra la cita;
+     * POST a /programar, /reprogramar o /cancelar ejecuta la operación y muestra la cita;
      * GET a /historial o /detalle consulta las citas; cualquier otra petición muestra el panel.
      */
     public static void atender(HttpExchange intercambio, CitasControlador controlador) throws IOException {
@@ -47,9 +46,6 @@ public final class CitasHttp {
         } else if (post && RUTA_REPROGRAMAR.equals(ruta)) {
             html = VistaCitasHtml.citas(idAdministrativo, "Cita reprogramada",
                     controlador.reprogramar(idAdministrativo, idCita, campos.get("fechaHora")));
-        } else if (post && RUTA_REALIZADA.equals(ruta)) {
-            html = VistaCitasHtml.citas(idAdministrativo, "Cita realizada",
-                    controlador.marcarRealizada(idAdministrativo, idCita));
         } else if (post && RUTA_CANCELAR.equals(ruta)) {
             html = VistaCitasHtml.citas(idAdministrativo, "Cita cancelada",
                     controlador.cancelar(idAdministrativo, idCita));

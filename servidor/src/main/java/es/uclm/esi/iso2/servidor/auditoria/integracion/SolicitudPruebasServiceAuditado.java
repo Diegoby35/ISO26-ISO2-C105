@@ -13,7 +13,7 @@ import es.uclm.esi.iso2.servidor.medico.solicitudes.ISolicitudPruebasService;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.ResultadoSolicitud;
 
 /**
- * Decorador del CU11 que audita cada solicitud de prueba (CU35, D-20). Implementa el mismo contrato y
+ * Decorador del CU11 que audita cada solicitud de prueba (CU35, D-22). Implementa el mismo contrato y
  * delega en el servicio real, así que el CU11 no cambia: solo se monta este en su lugar.
  *
  * <p>Registra la creación como PERMITIDA si el servicio la acepta y como DENEGADA si la rechaza por

@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests del modelo compartido de auditoría (CU35, D-20): la traza inmutable, el registro en memoria solo
+ * Tests del modelo compartido de auditoría (CU35, D-22): la traza inmutable, el registro en memoria solo
  * de añadir y el punto único de registro {@link AuditoriaClinica}.
  */
 @DisplayName("CU35 - Registro de accesos a datos clínicos")

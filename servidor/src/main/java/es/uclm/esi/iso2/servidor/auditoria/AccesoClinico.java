@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 /**
- * Traza inmutable de un acceso a datos clínicos de un paciente (CU35, D-20). Es un {@code record}: una
+ * Traza inmutable de un acceso a datos clínicos de un paciente (CU35, D-22). Es un {@code record}: una
  * vez creada no se puede modificar, y el repositorio no ofrece forma de borrarla.
  *
  * @param id          identificador de la traza

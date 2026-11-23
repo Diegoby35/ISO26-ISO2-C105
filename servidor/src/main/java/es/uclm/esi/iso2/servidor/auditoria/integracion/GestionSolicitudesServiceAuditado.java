@@ -16,7 +16,7 @@ import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
 import es.uclm.esi.iso2.servidor.solicitud.SolicitudPruebaDiagnostica;
 
 /**
- * Decorador del CU14 que audita cada consulta, modificación y eliminación de solicitudes (CU35, D-20).
+ * Decorador del CU14 que audita cada consulta, modificación y eliminación de solicitudes (CU35, D-22).
  * Implementa el mismo contrato y delega en el servicio real, así que el CU14 no cambia.
  *
  * <p>Si una operación se rechaza por permisos, se registra como DENEGADA. Para que la traza diga de qué

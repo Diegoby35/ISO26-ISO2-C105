@@ -1,7 +1,7 @@
 package es.uclm.esi.iso2.servidor.auditoria;
 
 /**
- * Punto único para registrar accesos a datos clínicos (CU35, D-20). Lo usan los decoradores de
+ * Punto único para registrar accesos a datos clínicos (CU35, D-22). Lo usan los decoradores de
  * {@code auditoria.integracion} y lo debe usar cualquier caso de uso nuevo que toque datos clínicos de un
  * paciente (por ejemplo, el registro de la realización de una prueba o los informes).
  */

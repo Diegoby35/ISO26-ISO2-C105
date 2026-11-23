@@ -34,6 +34,9 @@ import es.uclm.esi.iso2.servidor.cita.Cita;
 import es.uclm.esi.iso2.servidor.cita.CitaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.cita.EstadoCita;
 import es.uclm.esi.iso2.servidor.cita.TipoCita;
+import es.uclm.esi.iso2.servidor.medico.realizacion.DatosRealizacion;
+import es.uclm.esi.iso2.servidor.medico.realizacion.IRegistroRealizacionService;
+import es.uclm.esi.iso2.servidor.medico.realizacion.ResultadoRealizacion;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.DatosModificacionSolicitud;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.DatosSolicitud;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.IGestionSolicitudesService;
@@ -46,7 +49,7 @@ import es.uclm.esi.iso2.servidor.solicitud.SolicitudPruebaDiagnostica;
 import es.uclm.esi.iso2.servidor.solicitud.SolicitudRepositoryEnMemoria;
 
 /**
- * Tests de los decoradores que auditan el CU11, el CU14 y el CU25 sin cambiar su código (CU35, D-20).
+ * Tests de los decoradores que auditan el CU11, el CU14, el CU20 y el CU25 sin cambiar su código (CU35, D-22).
  * Los servicios auditados se sustituyen por dobles escritos a mano que devuelven o lanzan lo que se indique.
  */
 @DisplayName("CU35 - Decoradores de auditoría de los casos de uso clínicos")
@@ -295,11 +298,6 @@ class DecoradoresAuditoriaTest {
             }
 
             @Override
-            public ResultadoCita marcarCitaRealizada(String idUsuarioAdmin, String idCita) {
-                return responder(error, () -> cita(idCita, "PAC-1"));
-            }
-
-            @Override
             public ResultadoCita cancelarCita(String idUsuarioAdmin, String idCita) {
                 return responder(error, () -> cita(idCita, "PAC-1"));
             }
@@ -320,20 +318,19 @@ class DecoradoresAuditoriaTest {
         }
 
         @Test
-        @DisplayName("CE: programar es CREAR; reprogramar, realizar y cancelar son MODIFICAR; consultar es CONSULTAR")
+        @DisplayName("CE: programar es CREAR; reprogramar y cancelar son MODIFICAR; consultar es CONSULTAR")
         void operacionesTrazadas() {
             // Ejecutar
             auditado().programarCita("ADMVO-1",
                     new DatosCrearCita("PAC-1", TipoCita.CONSULTA, "MED-1", null, AHORA.plusDays(1)));
             auditado().reprogramarCita("ADMVO-1", "CITA-9", AHORA.plusDays(2));
-            auditado().marcarCitaRealizada("ADMVO-1", "CITA-9");
             auditado().cancelarCita("ADMVO-1", "CITA-9");
             auditado().consultarCita("ADMVO-1", "CITA-9");
             // Comprobar
             List<AccesoClinico> trazas = registro.obtenerTodas();
             assertAll(
                     () -> assertEquals(List.of(OperacionClinica.CREAR, OperacionClinica.MODIFICAR,
-                            OperacionClinica.MODIFICAR, OperacionClinica.MODIFICAR, OperacionClinica.CONSULTAR),
+                            OperacionClinica.MODIFICAR, OperacionClinica.CONSULTAR),
                             trazas.stream().map(AccesoClinico::operacion).toList()),
                     () -> assertTrue(trazas.stream().allMatch(t -> "CU25".equals(t.casoDeUso())
                             && t.recurso() == TipoRecursoClinico.CITA && "PAC-1".equals(t.idPaciente())
@@ -386,6 +383,90 @@ class DecoradoresAuditoriaTest {
                     () -> assertThrows(NullPointerException.class, () -> new SolicitudPruebasServiceAuditado(null, auditoria)),
                     () -> assertThrows(NullPointerException.class,
                             () -> new SolicitudPruebasServiceAuditado(new SolicitudDePruebas().real, null)));
+        }
+    }
+
+    @Nested
+    @DisplayName("CU20 - Registro de realización de la prueba")
+    class RegistroDeRealizacion {
+
+        private RuntimeException error;
+        private final CitaRepositoryEnMemoria citas = new CitaRepositoryEnMemoria();
+
+        private static ResultadoRealizacion realizacion(String idCita) {
+            return new ResultadoRealizacion(idCita, AHORA.minusDays(1), "SALA-RX-1", "RX-TORAX", "Radiografía de tórax",
+                    "", false, EstadoCita.PROGRAMADA, EstadoSolicitud.CITADA, null);
+        }
+
+        private final IRegistroRealizacionService real = new IRegistroRealizacionService() {
+            @Override
+            public ResultadoRealizacion consultarCita(String idMedico, String idCita) {
+                return responder(error, () -> realizacion(idCita));
+            }
+
+            @Override
+            public ResultadoRealizacion registrarRealizacion(String idMedico, DatosRealizacion datos) {
+                return responder(error, () -> realizacion(datos.idCita()));
+            }
+        };
+
+        private IRegistroRealizacionService auditado() {
+            return new RegistroRealizacionServiceAuditado(real, auditoria, citas);
+        }
+
+        @BeforeEach
+        void citaDePrueba() {
+            citas.guardar(new Cita("CITA-7", "PAC-3", TipoCita.PRUEBA_DIAGNOSTICA, null, "SALA-RX-1",
+                    AHORA.minusDays(1)));
+        }
+
+        @Test
+        @DisplayName("CE: abrir la cita es CONSULTAR y registrar la realización es MODIFICAR, con el paciente de la cita")
+        void operacionesTrazadas() {
+            // Ejecutar
+            auditado().consultarCita("MED-1", "CITA-7");
+            auditado().registrarRealizacion("MED-1",
+                    new DatosRealizacion("CITA-7", AHORA.minusHours(20), "Sin incidencias", false, false));
+            // Comprobar
+            List<AccesoClinico> trazas = registro.obtenerTodas();
+            assertAll(
+                    () -> assertEquals(List.of(OperacionClinica.CONSULTAR, OperacionClinica.MODIFICAR),
+                            trazas.stream().map(AccesoClinico::operacion).toList()),
+                    () -> assertTrue(trazas.stream().allMatch(t -> "CU20".equals(t.casoDeUso())
+                            && "MED-1".equals(t.idUsuario()) && "PAC-3".equals(t.idPaciente())
+                            && t.recurso() == TipoRecursoClinico.CITA && "CITA-7".equals(t.idRecurso())
+                            && !t.denegado())));
+        }
+
+        @Test
+        @DisplayName("ERR: los accesos denegados se trazan con el paciente de la cita, si existe")
+        void denegados() {
+            // Preparar
+            error = new SecurityException("No es médico");
+            // Ejecutar
+            assertThrows(SecurityException.class, () -> auditado().consultarCita("ADMVO-1", "CITA-7"));
+            assertThrows(SecurityException.class, () -> auditado().registrarRealizacion("ADMVO-1", null));
+            assertThrows(SecurityException.class, () -> auditado().consultarCita("ADMVO-1", "CITA-99"));
+            // Comprobar
+            List<AccesoClinico> trazas = registro.obtenerTodas();
+            assertAll(
+                    () -> assertTrue(trazas.stream().allMatch(AccesoClinico::denegado)),
+                    () -> assertEquals(java.util.Arrays.asList("PAC-3", null, null),
+                            trazas.stream().map(AccesoClinico::idPaciente).toList()));
+        }
+
+        @Test
+        @DisplayName("ERR: los errores de datos o de estado no se trazan y las dependencias son obligatorias")
+        void erroresNoSeTrazan() {
+            // Preparar
+            error = new IllegalStateException("La cita ya está realizada");
+            // Ejecutar y comprobar
+            assertAll(
+                    () -> assertThrows(IllegalStateException.class, () -> auditado().consultarCita("MED-1", "CITA-7")),
+                    () -> assertTrue(registro.obtenerTodas().isEmpty()),
+                    () -> assertThrows(NullPointerException.class, () -> new RegistroRealizacionServiceAuditado(null, auditoria, citas)),
+                    () -> assertThrows(NullPointerException.class, () -> new RegistroRealizacionServiceAuditado(real, null, citas)),
+                    () -> assertThrows(NullPointerException.class, () -> new RegistroRealizacionServiceAuditado(real, auditoria, null)));
         }
     }
 }

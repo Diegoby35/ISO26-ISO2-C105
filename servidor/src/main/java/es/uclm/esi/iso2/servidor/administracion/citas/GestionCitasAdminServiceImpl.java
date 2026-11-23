@@ -16,7 +16,8 @@ import java.util.stream.Collectors;
  * Implementación de la lógica de negocio para la gestión de citas por parte del personal administrativo (CU25).
  * Implementa el contrato IGestionCitasAdminService asegurando:
  * - CA1: Validación de campos según tipo de cita (CONSULTA requiere doctor; PRUEBA requiere sala/equipo).
- * - CA2: Marcado de citas como REALIZADA y preservación inmutable en el repositorio para historial.
+ * - CA2: Preservación en el repositorio de las citas REALIZADA para el historial. Las marca como
+ *   realizadas el médico en el CU20 (D-20), no el administrativo.
  * - CA3: Restricción de reprogramación exclusivamente a fecha y hora (otros datos inmutables).
  * - CA4: Autorización obligatoria para rol ADMINISTRATIVO.
  */
@@ -60,7 +61,8 @@ public class GestionCitasAdminServiceImpl implements IGestionCitasAdminService {
                 datos.getIdDoctor(),
                 datos.getIdSalaOEquipo(),
                 datos.getFechaHora(),
-                EstadoCita.PROGRAMADA
+                EstadoCita.PROGRAMADA,
+                datos.getIdSolicitud()
         );
 
         citaRepository.guardar(nuevaCita);
@@ -100,24 +102,6 @@ public class GestionCitasAdminServiceImpl implements IGestionCitasAdminService {
         citaRepository.guardar(cita);
 
         return ResultadoCita.fromCita(cita, "Cita reprogramada correctamente");
-    }
-
-    @Override
-    public ResultadoCita marcarCitaRealizada(String idUsuarioAdmin, String idCita) {
-        validarPermisosAdministrativo(idUsuarioAdmin);
-
-        if (idCita == null || idCita.trim().isEmpty()) {
-            throw new IllegalArgumentException("El identificador de la cita es obligatorio");
-        }
-
-        Cita cita = citaRepository.buscarPorId(idCita.trim())
-                .orElseThrow(() -> new IllegalArgumentException("Cita no encontrada con identificador: " + idCita));
-
-        cita.marcarRealizada();
-        // D-12: Se guarda con estado REALIZADA y nunca se borra físicamente
-        citaRepository.guardar(cita);
-
-        return ResultadoCita.fromCita(cita, "Cita marcada como realizada con éxito");
     }
 
     @Override

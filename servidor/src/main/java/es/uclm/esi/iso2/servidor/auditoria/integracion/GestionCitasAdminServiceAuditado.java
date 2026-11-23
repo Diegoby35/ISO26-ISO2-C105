@@ -17,10 +17,10 @@ import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
 
 /**
  * Decorador del CU25 que audita cada operación del administrativo sobre las citas de un paciente
- * (CU35, D-20). Implementa el mismo contrato y delega en el servicio real, así que el CU25 no cambia.
+ * (CU35, D-22). Implementa el mismo contrato y delega en el servicio real, así que el CU25 no cambia.
  *
- * <p>Programar es CREAR; reprogramar, marcar como realizada y cancelar son MODIFICAR (la cita no se borra,
- * D-12); consultar una cita o el historial es CONSULTAR. Si se rechaza por permisos se registra como
+ * <p>Programar es CREAR; reprogramar y cancelar son MODIFICAR (la cita no se borra, D-12); la realización
+ * ya no la marca el administrativo sino el médico en el CU20, que tiene su propio decorador; consultar una cita o el historial es CONSULTAR. Si se rechaza por permisos se registra como
  * DENEGADA, consultando (solo lectura) el repositorio compartido de citas para saber de qué paciente era.
  */
 public class GestionCitasAdminServiceAuditado implements IGestionCitasAdminService {
@@ -55,12 +55,6 @@ public class GestionCitasAdminServiceAuditado implements IGestionCitasAdminServi
     public ResultadoCita reprogramarCita(String idUsuarioAdmin, String idCita, LocalDateTime nuevaFechaHora) {
         return auditar(idUsuarioAdmin, idCita, OperacionClinica.MODIFICAR,
                 () -> servicio.reprogramarCita(idUsuarioAdmin, idCita, nuevaFechaHora));
-    }
-
-    @Override
-    public ResultadoCita marcarCitaRealizada(String idUsuarioAdmin, String idCita) {
-        return auditar(idUsuarioAdmin, idCita, OperacionClinica.MODIFICAR,
-                () -> servicio.marcarCitaRealizada(idUsuarioAdmin, idCita));
     }
 
     @Override

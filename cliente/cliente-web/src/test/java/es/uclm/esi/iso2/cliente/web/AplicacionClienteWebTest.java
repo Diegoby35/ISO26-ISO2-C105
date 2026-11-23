@@ -95,6 +95,7 @@ class AplicacionClienteWebTest {
             HttpResponse<String> cu14 = get("/mis-solicitudes?idMedico=MED-1");
             HttpResponse<String> cu16 = get("/agendas");
             HttpResponse<String> cu17 = get("/consulta-agendas");
+            HttpResponse<String> cu20 = get("/realizacion");
             HttpResponse<String> cu25 = get("/citas");
             HttpResponse<String> cu33 = get("/roles");
             HttpResponse<String> cu35 = get("/auditoria");
@@ -106,10 +107,11 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(cu14.body().contains("Mis solicitudes de pruebas")),
                     () -> assertTrue(cu16.body().contains("Gestionar agenda de realización")),
                     () -> assertTrue(cu17.body().contains("Consultar agendas de realización")),
+                    () -> assertTrue(cu20.body().contains("Registrar la realización de una prueba")),
                     () -> assertTrue(cu25.body().contains("Gestión de citas")),
                     () -> assertTrue(cu33.body().contains("Roles y permisos")),
-                    () -> assertEquals(200, cu33.statusCode()),
                     () -> assertTrue(cu35.body().contains("Auditoría de accesos a datos clínicos")),
+                    () -> assertEquals(200, cu33.statusCode()),
                     () -> assertEquals(404, desconocida.statusCode()));
         }
 
@@ -162,9 +164,30 @@ class AplicacionClienteWebTest {
         }
 
         @Test
+        @DisplayName("una prueba que registra el médico (CU20) aparece realizada en las citas (CU25) y en sus solicitudes (CU14)")
+        void citasYSolicitudesCompartidasConLaRealizacion() throws IOException, InterruptedException {
+            // Preparar: CITA-EJ-4 es una radiografía de PAC-1 citada ayer (15/11) por la solicitud SOL-EJ-5
+            String detalle = "/citas/detalle?idAdministrativo=ADMVO-1&idCita=CITA-EJ-4";
+            String antes = get(detalle).body();
+            String solicitudesAntes = get("/mis-solicitudes?idMedico=MED-1").body();
+            // Ejecutar
+            HttpResponse<String> registrada = post("/realizacion/registrar",
+                    "idMedico=MED-1&idCita=CITA-EJ-4&fechaHora=2026-11-15T09%3A20&observaciones=Sin+incidencias");
+            String despues = get(detalle).body();
+            String solicitudesDespues = get("/mis-solicitudes?idMedico=MED-1").body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(registrada.body().contains("Realización registrada correctamente")),
+                    () -> assertTrue(antes.contains("PROGRAMADA")),
+                    () -> assertTrue(despues.contains("REALIZADA")),
+                    () -> assertTrue(filaDe("SOL-EJ-5", solicitudesAntes).contains("CITADA")),
+                    () -> assertTrue(filaDe("SOL-EJ-5", solicitudesDespues).contains("REALIZADA")));
+        }
+
+        @Test
         @DisplayName("una solicitud creada por el médico (CU11) y un intento denegado quedan en la auditoría (CU35)")
         void accesosClinicosAuditados() throws IOException, InterruptedException {
-            // Preparar: PAC-2 no tiene accesos de ejemplo de MED-1; PAC-2 no está a cargo de MED-1
+            // Preparar: PAC-2 tiene un acceso de ejemplo; PAC-2 no está a cargo de MED-2
             String auditoria = "/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-2";
             String antes = get(auditoria).body();
             // Ejecutar
@@ -178,6 +201,30 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(antes.contains("1 accesos, de ellos 0 denegados.")),
                     () -> assertTrue(despues.contains("3 accesos, de ellos 1 denegados.")),
                     () -> assertTrue(despues.contains("<td>MED-1</td><td>CU11</td><td>CREAR</td>")));
+        }
+
+        @Test
+        @DisplayName("abrir una cita y registrar su realización (CU20) quedan en la auditoría del paciente (CU35)")
+        void realizacionAuditada() throws IOException, InterruptedException {
+            // Preparar: CITA-EJ-5 es el TAC de PAC-3, que no tiene accesos de ejemplo
+            String auditoria = "/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-3";
+            String antes = get(auditoria).body();
+            // Ejecutar
+            get("/realizacion?idMedico=MED-2&idCita=CITA-EJ-5");
+            post("/realizacion/registrar", "idMedico=MED-2&idCita=CITA-EJ-5&fechaHora=2026-11-15T10%3A30"
+                    + "&observaciones=Sin+incidencias&preparacion=on&consentimiento=on");
+            String despues = get(auditoria).body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(antes.contains("No hay accesos registrados con esos criterios.")),
+                    () -> assertTrue(despues.contains("<td>MED-2</td><td>CU20</td><td>CONSULTAR</td>")),
+                    () -> assertTrue(despues.contains("<td>MED-2</td><td>CU20</td><td>MODIFICAR</td>")));
+        }
+
+        /** Fila de la tabla de solicitudes del CU14 que empieza por el identificador indicado. */
+        private String filaDe(String idSolicitud, String html) {
+            int inicio = html.indexOf("<td>" + idSolicitud + "</td>");
+            return html.substring(inicio, html.indexOf("</tr>", inicio));
         }
     }
 
