@@ -9,6 +9,8 @@ import es.uclm.esi.iso2.servidor.cita.CitaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.cita.EstadoCita;
 import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
 import es.uclm.esi.iso2.servidor.cita.TipoCita;
+import es.uclm.esi.iso2.servidor.configuracion.HorarioCitacion;
+import es.uclm.esi.iso2.servidor.configuracion.IParametrosCitacion;
 
 /**
  * Monta el servicio del CU25 con las implementaciones en memoria y datos de ejemplo ficticios (D-08).
@@ -30,6 +32,15 @@ public final class FabricaGestionCitasAdmin {
      * uso (el CU16 marca como ocupados los huecos con cita) y para probarla con una fecha fija.
      */
     public static IGestionCitasAdminService crearConDatosDeEjemplo(ICitaRepository citas, Clock reloj) {
+        return crearConDatosDeEjemplo(citas, reloj, HorarioCitacion::sinRestricciones);
+    }
+
+    /**
+     * Variante que además recibe los parámetros de citación que configura el administrador (CU32, D-25),
+     * para que un cambio de horario se aplique al momento a las citas que se programen o reprogramen.
+     */
+    public static IGestionCitasAdminService crearConDatosDeEjemplo(ICitaRepository citas, Clock reloj,
+                                                                   IParametrosCitacion parametrosCitacion) {
         LocalDate hoy = LocalDate.now(reloj);
         // Una consulta futura y una prueba ya realizada (historial, D-12) del paciente PAC-1
         citas.guardar(new Cita("CITA-EJ-2", "PAC-1", TipoCita.CONSULTA, "MED-1", null,
@@ -37,6 +48,6 @@ public final class FabricaGestionCitasAdmin {
         citas.guardar(new Cita("CITA-EJ-3", "PAC-1", TipoCita.PRUEBA_DIAGNOSTICA, null, "SALA-RX-1",
                 hoy.minusDays(7).atTime(10, 0), EstadoCita.REALIZADA));
         return new GestionCitasAdminServiceImpl(citas,
-                new ControlAccesoAdministrativoEnMemoria(Set.of(ADMINISTRATIVO_EJEMPLO)), reloj);
+                new ControlAccesoAdministrativoEnMemoria(Set.of(ADMINISTRATIVO_EJEMPLO)), reloj, parametrosCitacion);
     }
 }

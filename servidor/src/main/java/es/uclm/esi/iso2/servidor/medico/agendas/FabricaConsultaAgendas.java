@@ -6,6 +6,7 @@ import java.util.Set;
 import es.uclm.esi.iso2.servidor.agenda.AgendaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.agenda.IAgendaRepository;
 import es.uclm.esi.iso2.servidor.catalogo.CatalogoPruebasEnMemoria;
+import es.uclm.esi.iso2.servidor.catalogo.ICatalogoPruebas;
 import es.uclm.esi.iso2.servidor.cita.CitaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.ControlAccesoMedicoEnMemoria;
@@ -31,12 +32,18 @@ public final class FabricaConsultaAgendas {
      */
     public static IConsultaAgendasService crearConDatosDeEjemplo(IAgendaRepository agendas, ICitaRepository citas,
                                                                  Clock reloj) {
+        return crearConDatosDeEjemplo(agendas, citas, reloj, CatalogoPruebasEnMemoria.conDatosDeEjemplo());
+    }
+
+    /** Variante que además recibe el catálogo que configura el administrador (CU32, D-25). */
+    public static IConsultaAgendasService crearConDatosDeEjemplo(IAgendaRepository agendas, ICitaRepository citas,
+                                                                 Clock reloj, ICatalogoPruebas catalogo) {
         IGestionAgendasService gestion = FabricaGestionAgendas.crearConDatosDeEjemplo(agendas, citas, reloj);
         return new ConsultaAgendasServiceImpl(
                 new ControlAccesoMedicoEnMemoria(
                         Set.of(FabricaGestionAgendas.MEDICO_EJEMPLO, FabricaGestionAgendas.OTRO_MEDICO_EJEMPLO)),
                 agendas,
-                CatalogoPruebasEnMemoria.conDatosDeEjemplo(),
+                catalogo,
                 gestion,
                 reloj);
     }
