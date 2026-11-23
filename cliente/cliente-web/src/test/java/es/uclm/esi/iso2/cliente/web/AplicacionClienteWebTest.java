@@ -98,6 +98,7 @@ class AplicacionClienteWebTest {
             HttpResponse<String> cu20 = get("/realizacion");
             HttpResponse<String> cu25 = get("/citas");
             HttpResponse<String> cu33 = get("/roles");
+            HttpResponse<String> cu35 = get("/auditoria");
             HttpResponse<String> desconocida = get("/desconocida");
             // Comprobar
             assertAll(
@@ -109,6 +110,7 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(cu20.body().contains("Registrar la realización de una prueba")),
                     () -> assertTrue(cu25.body().contains("Gestión de citas")),
                     () -> assertTrue(cu33.body().contains("Roles y permisos")),
+                    () -> assertTrue(cu35.body().contains("Auditoría de accesos a datos clínicos")),
                     () -> assertEquals(200, cu33.statusCode()),
                     () -> assertEquals(404, desconocida.statusCode()));
         }
@@ -180,6 +182,43 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(despues.contains("REALIZADA")),
                     () -> assertTrue(filaDe("SOL-EJ-5", solicitudesAntes).contains("CITADA")),
                     () -> assertTrue(filaDe("SOL-EJ-5", solicitudesDespues).contains("REALIZADA")));
+        }
+
+        @Test
+        @DisplayName("una solicitud creada por el médico (CU11) y un intento denegado quedan en la auditoría (CU35)")
+        void accesosClinicosAuditados() throws IOException, InterruptedException {
+            // Preparar: PAC-2 tiene un acceso de ejemplo; PAC-2 no está a cargo de MED-2
+            String auditoria = "/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-2";
+            String antes = get(auditoria).body();
+            // Ejecutar
+            post("/solicitudes", "idMedico=MED-2&idPaciente=PAC-2&codigoTipoPrueba=MAMO"
+                    + "&indicacionClinica=Cribado&justificacion=Control&prioridad=ORDINARIA");
+            post("/solicitudes", "idMedico=MED-1&idPaciente=PAC-2&codigoTipoPrueba=MAMO"
+                    + "&indicacionClinica=Cribado&justificacion=Control&prioridad=ORDINARIA");
+            String despues = get(auditoria).body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(antes.contains("1 accesos, de ellos 0 denegados.")),
+                    () -> assertTrue(despues.contains("3 accesos, de ellos 1 denegados.")),
+                    () -> assertTrue(despues.contains("<td>MED-1</td><td>CU11</td><td>CREAR</td>")));
+        }
+
+        @Test
+        @DisplayName("abrir una cita y registrar su realización (CU20) quedan en la auditoría del paciente (CU35)")
+        void realizacionAuditada() throws IOException, InterruptedException {
+            // Preparar: CITA-EJ-5 es el TAC de PAC-3, que no tiene accesos de ejemplo
+            String auditoria = "/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-3";
+            String antes = get(auditoria).body();
+            // Ejecutar
+            get("/realizacion?idMedico=MED-2&idCita=CITA-EJ-5");
+            post("/realizacion/registrar", "idMedico=MED-2&idCita=CITA-EJ-5&fechaHora=2026-11-15T10%3A30"
+                    + "&observaciones=Sin+incidencias&preparacion=on&consentimiento=on");
+            String despues = get(auditoria).body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(antes.contains("No hay accesos registrados con esos criterios.")),
+                    () -> assertTrue(despues.contains("<td>MED-2</td><td>CU20</td><td>CONSULTAR</td>")),
+                    () -> assertTrue(despues.contains("<td>MED-2</td><td>CU20</td><td>MODIFICAR</td>")));
         }
 
         /** Fila de la tabla de solicitudes del CU14 que empieza por el identificador indicado. */

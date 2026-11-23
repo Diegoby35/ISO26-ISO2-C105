@@ -8,6 +8,8 @@ import com.sun.net.httpserver.HttpServer;
 
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
+import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaControlador;
+import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesControlador;
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
 import es.uclm.esi.iso2.cliente.web.comun.AtencionHttp;
@@ -25,8 +27,17 @@ import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudPruebaControlado
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
+import es.uclm.esi.iso2.servidor.administrador.auditoria.FabricaAuditoriaAccesos;
 import es.uclm.esi.iso2.servidor.agenda.AgendaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.agenda.IAgendaRepository;
+import es.uclm.esi.iso2.servidor.auditoria.AccesoClinicoRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.auditoria.AuditoriaClinica;
+import es.uclm.esi.iso2.servidor.auditoria.IAccesoClinicoRepository;
+import es.uclm.esi.iso2.servidor.auditoria.IAuditoriaClinica;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionCitasAdminServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionSolicitudesServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.RegistroRealizacionServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.SolicitudPruebasServiceAuditado;
 import es.uclm.esi.iso2.servidor.cita.CitaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaConsultaAgendas;
@@ -90,19 +101,23 @@ public final class AplicacionClienteWeb {
      * las agendas entre el CU16 y el CU17, para que la consulta muestre los huecos que bloquea el médico, y
      * las solicitudes entre el CU11 y el CU14, para que el médico pueda gestionar las que acaba de crear. El
      * CU20 usa las mismas citas y solicitudes, así que una prueba que registra el médico aparece realizada
-     * en el CU25 y en el CU14.
+     * en el CU25 y en el CU14. Los servicios que tocan datos clínicos (CU11, CU14, CU20 y CU25) se montan
+     * envueltos en su decorador de auditoría, que deja la traza en el registro de accesos que consulta el
+     * administrador (CU35, D-22).
      */
     static void registrarRutas(HttpServer servidor, Clock reloj) {
         ICitaRepository citas = new CitaRepositoryEnMemoria();
         IAgendaRepository agendas = new AgendaRepositoryEnMemoria();
         ISolicitudRepository solicitudes = new SolicitudRepositoryEnMemoria();
+        IAccesoClinicoRepository accesos = new AccesoClinicoRepositoryEnMemoria();
+        IAuditoriaClinica auditoria = new AuditoriaClinica(accesos, reloj);
         servidor.createContext(PaginaHtml.RUTA_INICIO, InicioHttp::atender);
         // CU11 - Solicitud de pruebas diagnósticas
-        registrar(servidor, SolicitudesHttp.RUTA_SOLICITUDES, new SolicitudPruebaControlador(
-                FabricaSolicitudPruebas.crearConDatosDeEjemplo(solicitudes)), SolicitudesHttp::atender);
+        registrar(servidor, SolicitudesHttp.RUTA_SOLICITUDES, new SolicitudPruebaControlador(new SolicitudPruebasServiceAuditado(
+                FabricaSolicitudPruebas.crearConDatosDeEjemplo(solicitudes), auditoria)), SolicitudesHttp::atender);
         // CU14 - Gestión de solicitudes de pruebas
-        registrar(servidor, GestionSolicitudesHttp.RUTA_MIS_SOLICITUDES, new GestionSolicitudesControlador(
-                FabricaGestionSolicitudes.crearConDatosDeEjemplo(solicitudes, reloj)), GestionSolicitudesHttp::atender);
+        registrar(servidor, GestionSolicitudesHttp.RUTA_MIS_SOLICITUDES, new GestionSolicitudesControlador(new GestionSolicitudesServiceAuditado(
+                FabricaGestionSolicitudes.crearConDatosDeEjemplo(solicitudes, reloj), auditoria, solicitudes)), GestionSolicitudesHttp::atender);
         // CU16 - Gestión de agendas de realización disponibles
         registrar(servidor, AgendasHttp.RUTA_AGENDAS, new AgendasControlador(FabricaGestionAgendas
                 .crearConDatosDeEjemplo(agendas, citas, reloj)), AgendasHttp::atender);
@@ -110,15 +125,18 @@ public final class AplicacionClienteWeb {
         registrar(servidor, ConsultaAgendasHttp.RUTA_CONSULTA_AGENDAS, new ConsultaAgendasControlador(
                 FabricaConsultaAgendas.crearConDatosDeEjemplo(agendas, citas, reloj)), ConsultaAgendasHttp::atender);
         // CU20 - Registro de realización de la prueba
-        registrar(servidor, RealizacionHttp.RUTA_REALIZACION, new RealizacionControlador(FabricaRegistroRealizacion
-                .crearConDatosDeEjemplo(citas, solicitudes, new RealizacionRepositoryEnMemoria(), reloj)),
-                RealizacionHttp::atender);
+        registrar(servidor, RealizacionHttp.RUTA_REALIZACION, new RealizacionControlador(new RegistroRealizacionServiceAuditado(
+                FabricaRegistroRealizacion.crearConDatosDeEjemplo(citas, solicitudes, new RealizacionRepositoryEnMemoria(), reloj),
+                auditoria, citas)), RealizacionHttp::atender);
         // CU25 - Creación y reprogramación de citas por el administrativo
-        registrar(servidor, CitasHttp.RUTA_CITAS, new CitasControlador(FabricaGestionCitasAdmin
-                .crearConDatosDeEjemplo(citas, reloj)), CitasHttp::atender);
+        registrar(servidor, CitasHttp.RUTA_CITAS, new CitasControlador(new GestionCitasAdminServiceAuditado(FabricaGestionCitasAdmin
+                .crearConDatosDeEjemplo(citas, reloj), auditoria, citas)), CitasHttp::atender);
         // CU33 - Gestión de roles y permisos
         registrar(servidor, RolesHttp.RUTA_ROLES,
                 new RolesControlador(FabricaGestionRoles.crearConDatosDeEjemplo()), RolesHttp::atender);
+        // CU35 - Auditoría de accesos a datos clínicos
+        registrar(servidor, AuditoriaHttp.RUTA_AUDITORIA, new AuditoriaControlador(
+                FabricaAuditoriaAccesos.crearConDatosDeEjemplo(accesos, reloj)), AuditoriaHttp::atender);
     }
 
     private static <C> void registrar(HttpServer servidor, String ruta, C controlador, AtencionHttp<C> atencion) {

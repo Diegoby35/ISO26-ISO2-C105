@@ -6,6 +6,7 @@ import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.pie;
 import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.url;
 
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
+import es.uclm.esi.iso2.cliente.web.administrador.auditoria.VistaAuditoriaHtml;
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
@@ -49,7 +50,9 @@ public final class VistaInicioHtml {
                                 "CU25 - Programar, reprogramar y consultar citas"))
                 + seccion("Administrador (" + administrador + ")",
                         enlace(RolesHttp.RUTA_ROLES + "?idAdministrador=" + url(administrador),
-                                "CU33 - Gestionar roles y permisos"))
+                                "CU33 - Gestionar roles y permisos")
+                                + enlace(VistaAuditoriaHtml.enlaceAuditoria(administrador, "PAC-1"),
+                                        "CU35 - Auditar los accesos a los datos clínicos de un paciente"))
                 + pie();
     }
 
