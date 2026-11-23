@@ -234,6 +234,55 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Versión:** `servidor` y `cliente-web` pasan a `1.7.0-SNAPSHOT` (la `1.6.0` es la del CU20).
 - **Pendiente del equipo:** decidir si consultar la propia auditoría debe quedar registrado (auditoría de la auditoría, encaja mejor en el CU34); si el paciente debe poder ver quién ha accedido a sus datos; y que hoy la auditoría depende de montar los decoradores en `AplicacionClienteWeb.registrarRutas`: si aparece otra entrada al servidor (el cliente móvil, por ejemplo, o la API REST de la fase 2), también tendrá que montar los servicios clínicos con sus decoradores, o se perderán esas trazas.
 
+### D-23 — Creación de informes de las pruebas por el médico (CU18)
+
+- **Actor y "sus pacientes":** redacta y firma el informe un **médico** autorizado que tiene al paciente de la prueba a su cargo, con la misma relación asistencial que el CU11 (`IRegistroPacientes.esPacienteDelMedico`, D-11). El enunciado limita el acceso del médico a los informes "de sus pacientes" (RF18, RNF-02). Una prueba que no existe y una de un paciente ajeno dan el mismo `SecurityException`, sin identificadores en el mensaje.
+- **Solo pruebas realizadas, con datos coherentes:** la cita, su registro de realización y su solicitud deben cuadrar entre sí (D-10, D-20). En concreto:
+  - la cita es de una prueba diagnóstica y está `REALIZADA`;
+  - tiene su registro de realización del CU20, de la misma solicitud que la cita;
+  - la solicitud está `REALIZADA`, o `INFORMADA` si ya tiene un informe firmado;
+  - el tipo de prueba está en el catálogo.
+
+  Cualquier otro estado (por ejemplo, una solicitud `CITADA` o `CANCELADA` con la cita realizada) es incoherente y se rechaza con `IllegalStateException`.
+- **Paquetes:** la lógica está en `es.uclm.esi.iso2.servidor.medico.informes` (`ICreacionInformesService`, `CreacionInformesServiceImpl`, `DatosInforme`, `ResultadoInforme`, `FabricaCreacionInformes`). El modelo va en el paquete compartido `es.uclm.esi.iso2.servidor.informe` (`Informe`, `EstadoInforme`, `IInformeRepository`, `InformeRepositoryEnMemoria`), porque lo leerán el CU19 y el CU06.
+- **Contenido:** hallazgos, conclusión y recomendaciones, de hasta 4.000 caracteres cada uno.
+- **Borrador y firma:**
+  - El borrador se puede guardar incompleto, y guardarlo otra vez actualiza el mismo borrador.
+  - Para firmar hacen falta los tres apartados (`IllegalArgumentException`). La firma guarda la fecha y el médico.
+  - La primera firma pasa la solicitud de `REALIZADA` a `INFORMADA` (D-10). Firmar una versión de corrección la deja en `INFORMADA`: no repite la transición ni la hace retroceder.
+  - Firmar no se puede deshacer, así que el cliente pide confirmación mostrando lo que se va a firmar (RFD-06). Esa confirmación no sustituye las comprobaciones del servidor, que es el único que decide si el informe está completo.
+- **Versiones (informe firmado cerrado):** un informe firmado no se modifica ni se vuelve a firmar (`IllegalStateException`). Para corregirlo se crea una nueva versión: un borrador con número de versión + 1, el contenido del firmado y un enlace a él (`idInformeAnterior`). El firmado se conserva sin cambios. Las reglas de cada transición están en el propio `Informe`, que es inmutable, para que ningún caso de uso pueda saltárselas. El **informe vigente** de una prueba es su última versión firmada (`ResultadoInforme.vigente()`), y lo sigue siendo mientras la nueva versión está en borrador.
+- **Borradores del autor:** el contenido de un borrador solo lo ve, lo modifica y lo firma el médico que lo redacta. Lo comprueba el servidor, no la pantalla.
+  - Otro médico con el paciente a su cargo ve la prueba, el informe vigente y quién está redactando (`ResultadoInforme.autorBorradorAjeno()`), pero no el contenido del borrador.
+  - Si ese otro médico intenta guardar o firmar el borrador, recibe `SecurityException` y no cambia nada.
+  - Crear una nueva versión de un informe firmado lo puede hacer cualquier médico con el paciente a su cargo, siempre que no haya ya un borrador. El borrador nuevo queda a su nombre.
+- **Nunca dos borradores a la vez:** el modelo no basta para garantizarlo, porque depende de comprobar la versión actual y guardar la nueva sin que otra petición se cuele en medio. Por eso las operaciones que escriben (guardar, firmar y nueva versión) se hacen como una unidad dentro del servicio, después de comprobar el médico y la prueba, **bloqueando el repositorio de informes compartido**, no el servicio. Así el bloqueo sirve aunque haya varias instancias del servicio sobre el mismo repositorio. `AplicacionClienteWeb` crea un solo repositorio de informes y un solo servicio del CU18 para todas las peticiones. Hay tests con varias peticiones a la vez: varios primeros borradores repartidos entre dos instancias del servicio, dos firmas y dos nuevas versiones. Basta mientras los repositorios estén en memoria en un solo proceso. Con una base de datos haría falta una transacción o un bloqueo optimista, como pide el RNF-08 para las citas.
+- **Orden de las comprobaciones:** médico autorizado, prueba de un paciente a su cargo, datos, prueba realizada y estado del informe. Solo se guarda al final.
+- **Auditoría (D-22):** se monta con el decorador `CreacionInformesServiceAuditado`, sin crear otro mecanismo de auditoría:
+  - abrir una prueba que ya tiene informe es `CONSULTAR` del `INFORME` (su versión más reciente);
+  - abrir una prueba sin informe es `CONSULTAR` de la `CITA`, porque solo se leen la cita y su realización;
+  - guardar el primer borrador o crear una nueva versión es `CREAR` del `INFORME`;
+  - actualizar un borrador o firmarlo es `MODIFICAR` del `INFORME`;
+  - los accesos rechazados por permisos quedan como `DENEGADO`, con el paciente de la cita.
+
+  Para distinguir `CREAR` de `MODIFICAR` se usa el **resultado de la operación**: `ResultadoInforme.versionCreada()` dice si se acaba de crear una versión (el primer borrador o una nueva versión). El servicio lo decide dentro de su bloqueo y después de autorizar. El cliente lo usa también para su aviso ("Borrador creado" o "Borrador guardado").
+
+  El decorador **nunca lee el informe antes de que el servicio autorice la operación**, para respetar el orden de comprobaciones (primero el médico autorizado). Solo cuando una operación ya se ha denegado consulta (solo lectura) la cita y la versión actual, para que la traza diga de qué paciente e informe era, como los decoradores de la D-22.
+
+  Hay tests que lo comprueban:
+  - el decorador no hace ninguna lectura en las operaciones permitidas, y solo una tras una denegación;
+  - con 8 primeros borradores a la vez queda exactamente 1 `CREAR` y 7 `MODIFICAR`.
+
+  La traza no copia el contenido clínico del informe.
+- **Cliente web:** paquete `cliente.web.medico.informes`. Tiene su propia ruta `/informes` y un enlace en el menú del médico. Las acciones `/guardar`, `/firmar` y `/nueva-version` solo cambian datos por `POST`; un `GET` a esas rutas solo muestra la prueba. Si hay que escribir o crear una nueva versión lo decide el resultado del servidor (`editable()`, `versionable()`), no la vista.
+- **Datos compartidos:** en `AplicacionClienteWeb.registrarRutas` el CU18 recibe las mismas citas, solicitudes y realizaciones que el CU20, así que una prueba que registra el médico se puede informar enseguida. El repositorio de informes se crea una sola vez, para pasarlo al CU19 y al CU06. La fábrica tiene una variante que recibe `IRegistroPacientes`, para compartir el registro de pacientes del CU23 cuando se integre.
+- **Para el CU19 y el CU06 (todavía no hechos):** solo deben mostrar o notificar el informe **vigente**, es decir, la última versión firmada. Los borradores solo los ve el médico que informa.
+- **Versión:** `servidor` y `cliente-web` pasan a `1.8.0-SNAPSHOT`.
+- **Pendiente del equipo:**
+  - Qué hacer si falla el registro de auditoría. Hoy la traza se escribe después de la operación y, en memoria, no puede fallar. Con un almacén externo habrá que decidir si la operación se rechaza (más seguro) o se permite y se avisa. Afecta a todos los decoradores de la D-22.
+  - Si otro médico que no tiene al paciente a su cargo (por ejemplo, el radiólogo que hizo la prueba) debe poder informarla.
+  - Si un borrador abandonado (por ejemplo, de un médico que ya no trabaja en el servicio) debe poder reasignarse a otro médico.
+
 ## Límites de la línea base
 
 Las decisiones anteriores son una propuesta inicial para revisión del equipo. No constituyen aprobación de requisitos clínicos ni sustituyen las decisiones humanas que se deben justificar en la memoria. Las funcionalidades existentes en el código deben evaluarse frente a los casos de uso y sus contratos antes de considerarse completas.

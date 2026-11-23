@@ -19,6 +19,8 @@ import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasControlador;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasControlador;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
+import es.uclm.esi.iso2.cliente.web.medico.informes.InformesControlador;
+import es.uclm.esi.iso2.cliente.web.medico.informes.InformesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.realizacion.RealizacionControlador;
 import es.uclm.esi.iso2.cliente.web.medico.realizacion.RealizacionHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.GestionSolicitudesControlador;
@@ -34,17 +36,22 @@ import es.uclm.esi.iso2.servidor.auditoria.AccesoClinicoRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.auditoria.AuditoriaClinica;
 import es.uclm.esi.iso2.servidor.auditoria.IAccesoClinicoRepository;
 import es.uclm.esi.iso2.servidor.auditoria.IAuditoriaClinica;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.CreacionInformesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionCitasAdminServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionSolicitudesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.RegistroRealizacionServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.SolicitudPruebasServiceAuditado;
 import es.uclm.esi.iso2.servidor.cita.CitaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
+import es.uclm.esi.iso2.servidor.informe.IInformeRepository;
+import es.uclm.esi.iso2.servidor.informe.InformeRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaConsultaAgendas;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
+import es.uclm.esi.iso2.servidor.medico.informes.FabricaCreacionInformes;
 import es.uclm.esi.iso2.servidor.medico.realizacion.FabricaRegistroRealizacion;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaGestionSolicitudes;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaSolicitudPruebas;
+import es.uclm.esi.iso2.servidor.realizacion.IRealizacionRepository;
 import es.uclm.esi.iso2.servidor.realizacion.RealizacionRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
 import es.uclm.esi.iso2.servidor.solicitud.SolicitudRepositoryEnMemoria;
@@ -101,14 +108,18 @@ public final class AplicacionClienteWeb {
      * las agendas entre el CU16 y el CU17, para que la consulta muestre los huecos que bloquea el médico, y
      * las solicitudes entre el CU11 y el CU14, para que el médico pueda gestionar las que acaba de crear. El
      * CU20 usa las mismas citas y solicitudes, así que una prueba que registra el médico aparece realizada
-     * en el CU25 y en el CU14. Los servicios que tocan datos clínicos (CU11, CU14, CU20 y CU25) se montan
-     * envueltos en su decorador de auditoría, que deja la traza en el registro de accesos que consulta el
-     * administrador (CU35, D-22).
+     * en el CU25 y en el CU14. El CU18 informa las pruebas que registra el CU20, con las mismas citas,
+     * solicitudes y realizaciones; los informes se crean una sola vez para que los lean el CU19 y el CU06
+     * cuando se integren (D-23). Los servicios que tocan datos clínicos (CU11, CU14, CU18, CU20 y CU25) se
+     * montan envueltos en su decorador de auditoría, que deja la traza en el registro de accesos que consulta
+     * el administrador (CU35, D-22).
      */
     static void registrarRutas(HttpServer servidor, Clock reloj) {
         ICitaRepository citas = new CitaRepositoryEnMemoria();
         IAgendaRepository agendas = new AgendaRepositoryEnMemoria();
         ISolicitudRepository solicitudes = new SolicitudRepositoryEnMemoria();
+        IRealizacionRepository realizaciones = new RealizacionRepositoryEnMemoria();
+        IInformeRepository informes = new InformeRepositoryEnMemoria();
         IAccesoClinicoRepository accesos = new AccesoClinicoRepositoryEnMemoria();
         IAuditoriaClinica auditoria = new AuditoriaClinica(accesos, reloj);
         servidor.createContext(PaginaHtml.RUTA_INICIO, InicioHttp::atender);
@@ -126,8 +137,12 @@ public final class AplicacionClienteWeb {
                 FabricaConsultaAgendas.crearConDatosDeEjemplo(agendas, citas, reloj)), ConsultaAgendasHttp::atender);
         // CU20 - Registro de realización de la prueba
         registrar(servidor, RealizacionHttp.RUTA_REALIZACION, new RealizacionControlador(new RegistroRealizacionServiceAuditado(
-                FabricaRegistroRealizacion.crearConDatosDeEjemplo(citas, solicitudes, new RealizacionRepositoryEnMemoria(), reloj),
+                FabricaRegistroRealizacion.crearConDatosDeEjemplo(citas, solicitudes, realizaciones, reloj),
                 auditoria, citas)), RealizacionHttp::atender);
+        // CU18 - Creación de informes de las pruebas
+        registrar(servidor, InformesHttp.RUTA_INFORMES, new InformesControlador(new CreacionInformesServiceAuditado(
+                FabricaCreacionInformes.crearConDatosDeEjemplo(citas, solicitudes, realizaciones, informes, reloj),
+                auditoria, citas, informes)), InformesHttp::atender);
         // CU25 - Creación y reprogramación de citas por el administrativo
         registrar(servidor, CitasHttp.RUTA_CITAS, new CitasControlador(new GestionCitasAdminServiceAuditado(FabricaGestionCitasAdmin
                 .crearConDatosDeEjemplo(citas, reloj), auditoria, citas)), CitasHttp::atender);
