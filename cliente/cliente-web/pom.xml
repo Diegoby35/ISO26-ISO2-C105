@@ -12,7 +12,7 @@
   </parent>
 
   <artifactId>cliente-web</artifactId>
-  <version>1.8.0-SNAPSHOT</version>
+  <version>1.9.0-SNAPSHOT</version>
 
   <dependencies>
     <!-- Comunicación cliente-servidor simulada (D-13): el cliente llama
@@ -20,7 +20,7 @@
     <dependency>
       <groupId>es.uclm.esi.iso2</groupId>
       <artifactId>servidor</artifactId>
-      <version>1.8.0-SNAPSHOT</version>
+      <version>1.9.0-SNAPSHOT</version>
     </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>

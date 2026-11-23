@@ -6,6 +6,8 @@ import java.time.Clock;
 
 import com.sun.net.httpserver.HttpServer;
 
+import es.uclm.esi.iso2.cliente.web.administracion.agendas.AgendaDiariaControlador;
+import es.uclm.esi.iso2.cliente.web.administracion.agendas.AgendaDiariaHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaControlador;
@@ -28,6 +30,7 @@ import es.uclm.esi.iso2.cliente.web.medico.solicitudes.GestionSolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudPruebaControlador;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
+import es.uclm.esi.iso2.servidor.administracion.agendas.FabricaGestionAgendaDiaria;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
 import es.uclm.esi.iso2.servidor.administrador.auditoria.FabricaAuditoriaAccesos;
 import es.uclm.esi.iso2.servidor.agenda.AgendaRepositoryEnMemoria;
@@ -146,6 +149,9 @@ public final class AplicacionClienteWeb {
         // CU25 - Creación y reprogramación de citas por el administrativo
         registrar(servidor, CitasHttp.RUTA_CITAS, new CitasControlador(new GestionCitasAdminServiceAuditado(FabricaGestionCitasAdmin
                 .crearConDatosDeEjemplo(citas, reloj), auditoria, citas)), CitasHttp::atender);
+        // CU27 - Gestión de agenda diaria de los médicos
+        registrar(servidor, AgendaDiariaHttp.RUTA_AGENDA_DIARIA,
+                new AgendaDiariaControlador(FabricaGestionAgendaDiaria.crearConDatosDeEjemplo()), AgendaDiariaHttp::atender);
         // CU33 - Gestión de roles y permisos
         registrar(servidor, RolesHttp.RUTA_ROLES,
                 new RolesControlador(FabricaGestionRoles.crearConDatosDeEjemplo()), RolesHttp::atender);
