@@ -10,6 +10,8 @@ import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaControlador;
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaHttp;
+import es.uclm.esi.iso2.cliente.web.administrador.configuracion.ConfiguracionControlador;
+import es.uclm.esi.iso2.cliente.web.administrador.configuracion.ConfiguracionHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesControlador;
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
 import es.uclm.esi.iso2.cliente.web.comun.AtencionHttp;
@@ -30,6 +32,7 @@ import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
 import es.uclm.esi.iso2.servidor.administrador.auditoria.FabricaAuditoriaAccesos;
+import es.uclm.esi.iso2.servidor.administrador.configuracion.FabricaConfiguracionSistema;
 import es.uclm.esi.iso2.servidor.agenda.AgendaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.agenda.IAgendaRepository;
 import es.uclm.esi.iso2.servidor.auditoria.AccesoClinicoRepositoryEnMemoria;
@@ -41,8 +44,13 @@ import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionCitasAdminServiceA
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionSolicitudesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.RegistroRealizacionServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.SolicitudPruebasServiceAuditado;
+import es.uclm.esi.iso2.servidor.catalogo.CatalogoPruebasEnMemoria;
+import es.uclm.esi.iso2.servidor.catalogo.ICatalogoPruebasEditable;
 import es.uclm.esi.iso2.servidor.cita.CitaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
+import es.uclm.esi.iso2.servidor.configuracion.HorarioCitacion;
+import es.uclm.esi.iso2.servidor.configuracion.IParametrosCitacionEditables;
+import es.uclm.esi.iso2.servidor.configuracion.ParametrosCitacionEnMemoria;
 import es.uclm.esi.iso2.servidor.informe.IInformeRepository;
 import es.uclm.esi.iso2.servidor.informe.InformeRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaConsultaAgendas;
@@ -112,7 +120,9 @@ public final class AplicacionClienteWeb {
      * solicitudes y realizaciones; los informes se crean una sola vez para que los lean el CU19 y el CU06
      * cuando se integren (D-23). Los servicios que tocan datos clínicos (CU11, CU14, CU18, CU20 y CU25) se
      * montan envueltos en su decorador de auditoría, que deja la traza en el registro de accesos que consulta
-     * el administrador (CU35, D-22).
+     * el administrador (CU35, D-22). El catálogo de tipos de prueba y el horario de citación se crean una
+     * sola vez y se pasan a todos los casos de uso que los usan, para que lo que configura el administrador
+     * en el CU32 se aplique al momento (D-25).
      */
     static void registrarRutas(HttpServer servidor, Clock reloj) {
         ICitaRepository citas = new CitaRepositoryEnMemoria();
@@ -122,30 +132,36 @@ public final class AplicacionClienteWeb {
         IInformeRepository informes = new InformeRepositoryEnMemoria();
         IAccesoClinicoRepository accesos = new AccesoClinicoRepositoryEnMemoria();
         IAuditoriaClinica auditoria = new AuditoriaClinica(accesos, reloj);
+        ICatalogoPruebasEditable catalogo = CatalogoPruebasEnMemoria.conDatosDeEjemplo();
+        IParametrosCitacionEditables parametrosCitacion = new ParametrosCitacionEnMemoria(HorarioCitacion.deEjemplo());
         servidor.createContext(PaginaHtml.RUTA_INICIO, InicioHttp::atender);
         // CU11 - Solicitud de pruebas diagnósticas
         registrar(servidor, SolicitudesHttp.RUTA_SOLICITUDES, new SolicitudPruebaControlador(new SolicitudPruebasServiceAuditado(
-                FabricaSolicitudPruebas.crearConDatosDeEjemplo(solicitudes), auditoria)), SolicitudesHttp::atender);
+                FabricaSolicitudPruebas.crearConDatosDeEjemplo(solicitudes, catalogo), auditoria)), SolicitudesHttp::atender);
         // CU14 - Gestión de solicitudes de pruebas
         registrar(servidor, GestionSolicitudesHttp.RUTA_MIS_SOLICITUDES, new GestionSolicitudesControlador(new GestionSolicitudesServiceAuditado(
-                FabricaGestionSolicitudes.crearConDatosDeEjemplo(solicitudes, reloj), auditoria, solicitudes)), GestionSolicitudesHttp::atender);
+                FabricaGestionSolicitudes.crearConDatosDeEjemplo(solicitudes, reloj, catalogo), auditoria, solicitudes)), GestionSolicitudesHttp::atender);
         // CU16 - Gestión de agendas de realización disponibles
         registrar(servidor, AgendasHttp.RUTA_AGENDAS, new AgendasControlador(FabricaGestionAgendas
                 .crearConDatosDeEjemplo(agendas, citas, reloj)), AgendasHttp::atender);
         // CU17 - Consulta de agendas de realización disponibles
         registrar(servidor, ConsultaAgendasHttp.RUTA_CONSULTA_AGENDAS, new ConsultaAgendasControlador(
-                FabricaConsultaAgendas.crearConDatosDeEjemplo(agendas, citas, reloj)), ConsultaAgendasHttp::atender);
+                FabricaConsultaAgendas.crearConDatosDeEjemplo(agendas, citas, reloj, catalogo)), ConsultaAgendasHttp::atender);
         // CU20 - Registro de realización de la prueba
         registrar(servidor, RealizacionHttp.RUTA_REALIZACION, new RealizacionControlador(new RegistroRealizacionServiceAuditado(
-                FabricaRegistroRealizacion.crearConDatosDeEjemplo(citas, solicitudes, realizaciones, reloj),
+                FabricaRegistroRealizacion.crearConDatosDeEjemplo(citas, solicitudes, realizaciones, reloj, catalogo),
                 auditoria, citas)), RealizacionHttp::atender);
         // CU18 - Creación de informes de las pruebas
         registrar(servidor, InformesHttp.RUTA_INFORMES, new InformesControlador(new CreacionInformesServiceAuditado(
-                FabricaCreacionInformes.crearConDatosDeEjemplo(citas, solicitudes, realizaciones, informes, reloj),
+                FabricaCreacionInformes.crearConDatosDeEjemplo(citas, solicitudes, realizaciones, informes,
+                        FabricaCreacionInformes.registroPacientesDeEjemplo(), reloj, catalogo),
                 auditoria, citas, informes)), InformesHttp::atender);
         // CU25 - Creación y reprogramación de citas por el administrativo
         registrar(servidor, CitasHttp.RUTA_CITAS, new CitasControlador(new GestionCitasAdminServiceAuditado(FabricaGestionCitasAdmin
-                .crearConDatosDeEjemplo(citas, reloj), auditoria, citas)), CitasHttp::atender);
+                .crearConDatosDeEjemplo(citas, reloj, parametrosCitacion), auditoria, citas)), CitasHttp::atender);
+        // CU32 - Configurar parámetros del sistema
+        registrar(servidor, ConfiguracionHttp.RUTA_CONFIGURACION, new ConfiguracionControlador(
+                FabricaConfiguracionSistema.crearConDatosDeEjemplo(catalogo, parametrosCitacion)), ConfiguracionHttp::atender);
         // CU33 - Gestión de roles y permisos
         registrar(servidor, RolesHttp.RUTA_ROLES,
                 new RolesControlador(FabricaGestionRoles.crearConDatosDeEjemplo()), RolesHttp::atender);
