@@ -95,6 +95,7 @@ class AplicacionClienteWebTest {
             HttpResponse<String> cu14 = get("/mis-solicitudes?idMedico=MED-1");
             HttpResponse<String> cu16 = get("/agendas");
             HttpResponse<String> cu17 = get("/consulta-agendas");
+            HttpResponse<String> cu18 = get("/informes");
             HttpResponse<String> cu20 = get("/realizacion");
             HttpResponse<String> cu25 = get("/citas");
             HttpResponse<String> cu33 = get("/roles");
@@ -107,6 +108,7 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(cu14.body().contains("Mis solicitudes de pruebas")),
                     () -> assertTrue(cu16.body().contains("Gestionar agenda de realización")),
                     () -> assertTrue(cu17.body().contains("Consultar agendas de realización")),
+                    () -> assertTrue(cu18.body().contains("Crear el informe de una prueba")),
                     () -> assertTrue(cu20.body().contains("Registrar la realización de una prueba")),
                     () -> assertTrue(cu25.body().contains("Gestión de citas")),
                     () -> assertTrue(cu33.body().contains("Roles y permisos")),
@@ -219,6 +221,28 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(antes.contains("No hay accesos registrados con esos criterios.")),
                     () -> assertTrue(despues.contains("<td>MED-2</td><td>CU20</td><td>CONSULTAR</td>")),
                     () -> assertTrue(despues.contains("<td>MED-2</td><td>CU20</td><td>MODIFICAR</td>")));
+        }
+
+        @Test
+        @DisplayName("una prueba que realiza el médico (CU20) se informa en el CU18: su solicitud pasa a INFORMADA (CU14) y queda auditado (CU35)")
+        void realizacionInformadaYAuditada() throws IOException, InterruptedException {
+            // Preparar: CITA-EJ-4 es la radiografía de PAC-1 (a cargo de MED-1), de la solicitud SOL-EJ-5
+            String prueba = "idMedico=MED-1&idCita=CITA-EJ-4";
+            String antesDeRealizar = get("/informes?" + prueba).body();
+            post("/realizacion/registrar", prueba + "&fechaHora=2026-11-15T09%3A20");
+            // Ejecutar
+            post("/informes/guardar", prueba + "&hallazgos=Sin+condensaciones&conclusion=Normal"
+                    + "&recomendaciones=Ninguna&accion=firmar");
+            HttpResponse<String> firmado = post("/informes/firmar", prueba);
+            String solicitudes = get("/mis-solicitudes?idMedico=MED-1").body();
+            String auditoria = get("/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-1").body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(antesDeRealizar.contains("Solo se puede informar una prueba realizada")),
+                    () -> assertTrue(firmado.body().contains("Informe firmado (versión 1)")),
+                    () -> assertTrue(filaDe("SOL-EJ-5", solicitudes).contains("INFORMADA")),
+                    () -> assertTrue(auditoria.contains("<td>MED-1</td><td>CU18</td><td>CREAR</td>")),
+                    () -> assertTrue(auditoria.contains("<td>MED-1</td><td>CU18</td><td>MODIFICAR</td>")));
         }
 
         /** Fila de la tabla de solicitudes del CU14 que empieza por el identificador indicado. */

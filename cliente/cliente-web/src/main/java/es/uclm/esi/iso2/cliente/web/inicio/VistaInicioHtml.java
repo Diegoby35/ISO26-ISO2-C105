@@ -10,12 +10,14 @@ import es.uclm.esi.iso2.cliente.web.administrador.auditoria.VistaAuditoriaHtml;
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
+import es.uclm.esi.iso2.cliente.web.medico.informes.VistaInformesHtml;
 import es.uclm.esi.iso2.cliente.web.medico.realizacion.VistaRealizacionHtml;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.VistaGestionSolicitudesHtml;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
+import es.uclm.esi.iso2.servidor.medico.informes.FabricaCreacionInformes;
 import es.uclm.esi.iso2.servidor.medico.realizacion.FabricaRegistroRealizacion;
 
 /**
@@ -43,6 +45,8 @@ public final class VistaInicioHtml {
                                         "CU16 - Gestionar la disponibilidad de una agenda")
                                 + enlace(ConsultaAgendasHttp.RUTA_CONSULTA_AGENDAS + "?idMedico=" + url(medico),
                                         "CU17 - Consultar las agendas de realización disponibles")
+                                + enlace(VistaInformesHtml.enlacePrueba(medico, FabricaCreacionInformes.PRUEBA_SIN_INFORME),
+                                        "CU18 - Crear el informe de una prueba realizada")
                                 + enlace(VistaRealizacionHtml.enlaceCita(medico, FabricaRegistroRealizacion.CITA_SIN_REQUISITOS),
                                         "CU20 - Registrar la realización de una prueba"))
                 + seccion("Administrativo (" + administrativo + ")",

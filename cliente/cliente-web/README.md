@@ -48,6 +48,25 @@ Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/agendas>. Dat
 | `AG-TAC-1` | `TAC-1` | `MED-1` | pasado mañana |
 | `AG-RM-1` | `RM-1` (resonancia) | `MED-2` | mañana |
 
+## CU18 - Creación de informes de las pruebas
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.medico.informes` (actor médico, funcionalidad informes), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
+
+- **Vista:** `VistaInformesHtml` genera el formulario para abrir una prueba, el formulario del informe con sus versiones firmadas y la confirmación de la firma.
+- **Controlador:** `InformesControlador` llama al contrato del servidor (`ICreacionInformesService`).
+- **HTTP:** `InformesHttp` atiende la ruta `/informes` (`/guardar`, `/firmar`, `/nueva-version`).
+
+El médico escribe los hallazgos, la conclusión y las recomendaciones. Con "Guardar borrador" lo guarda aunque esté incompleto. Con "Guardar y firmar…" lo guarda y pide confirmación, porque un informe firmado queda cerrado (D-23). Para corregir un informe firmado se pulsa "Crear nueva versión", y el firmado se conserva.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/informes> (también desde el menú del médico). Datos de ejemplo (ficticios):
+
+| Cita | Prueba | Médico que puede informarla | Informe |
+|---|---|---|---|
+| `CITA-EJ-6` | Ecografía abdominal de `PAC-1`, realizada hace dos días | `MED-1` | Ninguno |
+| `CITA-EJ-7` | Mamografía de `PAC-2`, realizada hace dos días | `MED-2` | Firmado (versión 1) |
+
+Las pruebas que se registran en el CU20 (`/realizacion`) se pueden informar después aquí. Por ejemplo, `CITA-EJ-4` con `MED-1`.
+
 ## CU35 - Auditoría de accesos a datos clínicos
 
 MVC en el paquete `es.uclm.esi.iso2.cliente.web.administrador.auditoria` (actor administrador, funcionalidad auditoría), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
@@ -56,6 +75,6 @@ MVC en el paquete `es.uclm.esi.iso2.cliente.web.administrador.auditoria` (actor 
 - **Controlador:** `AuditoriaControlador` llama al contrato del servidor (`IAuditoriaAccesosService`).
 - **HTTP:** `AuditoriaHttp` atiende la ruta `/auditoria` (solo GET).
 
-Los servicios del CU11, el CU14, el CU20 y el CU25 se registran envueltos en sus decoradores de auditoría (D-22), así que todo lo que se haga en esas pantallas aparece aquí.
+Los servicios del CU11, el CU14, el CU18, el CU20 y el CU25 se registran envueltos en sus decoradores de auditoría (D-22), así que todo lo que se haga en esas pantallas aparece aquí.
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-1> (también desde el menú del administrador). Datos de ejemplo (ficticios): el paciente `PAC-1` tiene cuatro accesos, uno de ellos denegado (`MED-2` intentando ver una solicitud), y `PAC-2` uno. Para ver un acceso nuevo, crear una solicitud en `/solicitudes` (por ejemplo, `MED-1` para `PAC-1`) o intentarlo con un médico que no tiene al paciente a cargo (`MED-1` para `PAC-2`) y volver a consultar. También quedan trazados los accesos del médico al registrar la realización de una prueba (`/realizacion`, por ejemplo la `CITA-EJ-5` de `PAC-3`). Cualquier usuario que no sea `ADMIN-1` se rechaza por permisos.
