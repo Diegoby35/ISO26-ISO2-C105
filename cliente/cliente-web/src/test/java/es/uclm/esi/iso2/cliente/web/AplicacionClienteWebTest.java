@@ -97,6 +97,7 @@ class AplicacionClienteWebTest {
             HttpResponse<String> cu17 = get("/consulta-agendas");
             HttpResponse<String> cu25 = get("/citas");
             HttpResponse<String> cu33 = get("/roles");
+            HttpResponse<String> cu35 = get("/auditoria");
             HttpResponse<String> desconocida = get("/desconocida");
             // Comprobar
             assertAll(
@@ -108,6 +109,7 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(cu25.body().contains("Gestión de citas")),
                     () -> assertTrue(cu33.body().contains("Roles y permisos")),
                     () -> assertEquals(200, cu33.statusCode()),
+                    () -> assertTrue(cu35.body().contains("Auditoría de accesos a datos clínicos")),
                     () -> assertEquals(404, desconocida.statusCode()));
         }
 
@@ -157,6 +159,25 @@ class AplicacionClienteWebTest {
             assertAll(
                     () -> assertTrue(antes.contains("<td>7 / 8</td>")),
                     () -> assertTrue(despues.contains("<td>6 / 8</td>")));
+        }
+
+        @Test
+        @DisplayName("una solicitud creada por el médico (CU11) y un intento denegado quedan en la auditoría (CU35)")
+        void accesosClinicosAuditados() throws IOException, InterruptedException {
+            // Preparar: PAC-2 no tiene accesos de ejemplo de MED-1; PAC-2 no está a cargo de MED-1
+            String auditoria = "/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-2";
+            String antes = get(auditoria).body();
+            // Ejecutar
+            post("/solicitudes", "idMedico=MED-2&idPaciente=PAC-2&codigoTipoPrueba=MAMO"
+                    + "&indicacionClinica=Cribado&justificacion=Control&prioridad=ORDINARIA");
+            post("/solicitudes", "idMedico=MED-1&idPaciente=PAC-2&codigoTipoPrueba=MAMO"
+                    + "&indicacionClinica=Cribado&justificacion=Control&prioridad=ORDINARIA");
+            String despues = get(auditoria).body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(antes.contains("1 accesos, de ellos 0 denegados.")),
+                    () -> assertTrue(despues.contains("3 accesos, de ellos 1 denegados.")),
+                    () -> assertTrue(despues.contains("<td>MED-1</td><td>CU11</td><td>CREAR</td>")));
         }
     }
 

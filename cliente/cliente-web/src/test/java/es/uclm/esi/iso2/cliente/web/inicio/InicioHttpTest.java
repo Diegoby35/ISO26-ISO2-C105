@@ -35,7 +35,8 @@ class InicioHttpTest {
                 () -> assertTrue(html.contains("href=\"/agendas?idMedico=MED-1&amp;idAgenda=AG-RX-1\"")),
                 () -> assertTrue(html.contains("href=\"/consulta-agendas?idMedico=MED-1\"")),
                 () -> assertTrue(html.contains("href=\"/citas?idAdministrativo=ADMVO-1\"")),
-                () -> assertTrue(html.contains("href=\"/roles?idAdministrador=ADMIN-1\"")));
+                () -> assertTrue(html.contains("href=\"/roles?idAdministrador=ADMIN-1\"")),
+                () -> assertTrue(html.contains("href=\"/auditoria?idAdministrador=ADMIN-1&amp;idPaciente=PAC-1\"")));
     }
 
     @Test
