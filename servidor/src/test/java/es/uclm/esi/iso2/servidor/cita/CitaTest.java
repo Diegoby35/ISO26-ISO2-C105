@@ -203,4 +203,37 @@ class CitaTest {
             assertThrows(IllegalStateException.class, () -> cita.reprogramar(fechaBase.plusDays(1)));
         }
     }
+
+    @Nested
+    @DisplayName("D-20: Vínculo opcional con la solicitud de prueba")
+    class VinculoSolicitudTest {
+
+        @Test
+        @DisplayName("Una cita de prueba guarda su solicitud sin espacios")
+        void guardaSolicitud() {
+            // Ejecutar
+            Cita cita = new Cita("CITA-30", "PAC-1", TipoCita.PRUEBA_DIAGNOSTICA, null, "SALA-1", fechaBase,
+                    EstadoCita.PROGRAMADA, " SOL-1 ");
+
+            // Comprobar
+            assertAll(
+                    () -> assertEquals("SOL-1", cita.getIdSolicitud()),
+                    () -> assertTrue(cita.toString().contains("idSolicitud='SOL-1'")));
+        }
+
+        @Test
+        @DisplayName("Sin solicitud, vacía o en blanco, el vínculo queda a null")
+        void sinSolicitud() {
+            // Ejecutar
+            Cita sinIndicar = new Cita("CITA-31", "PAC-1", TipoCita.CONSULTA, "DOC-1", null, fechaBase);
+            Cita enBlanco = new Cita("CITA-32", "PAC-1", TipoCita.PRUEBA_DIAGNOSTICA, null, "SALA-1", fechaBase,
+                    null, "   ");
+
+            // Comprobar
+            assertAll(
+                    () -> assertNull(sinIndicar.getIdSolicitud()),
+                    () -> assertNull(enBlanco.getIdSolicitud()),
+                    () -> assertEquals(EstadoCita.PROGRAMADA, enBlanco.getEstado()));
+        }
+    }
 }

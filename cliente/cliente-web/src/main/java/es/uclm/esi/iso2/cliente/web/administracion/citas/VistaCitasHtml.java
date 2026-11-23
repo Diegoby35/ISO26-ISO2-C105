@@ -17,7 +17,7 @@ import es.uclm.esi.iso2.servidor.cita.TipoCita;
 
 /**
  * Vista del CU25: el panel con los formularios para programar y consultar citas, y la tabla de citas con
- * las acciones de reprogramar, marcar como realizada y cancelar. Todo texto que viene de fuera se escapa.
+ * las acciones de reprogramar y cancelar (la realización la registra el médico, CU20 y D-20). Todo texto que viene de fuera se escapa.
  *
  * <p>Las acciones se ofrecen en todas las citas: es el servidor quien decide si la transición es válida
  * (por ejemplo, no se reprograma una cita realizada, D-12) y la vista muestra su error si no lo es.
@@ -118,7 +118,6 @@ public final class VistaCitasHtml {
                 + oculto("idAdministrativo", idAdministrativo) + oculto("idCita", idCita)
                 + "<input name=\"fechaHora\" type=\"datetime-local\" aria-label=\"Nueva fecha y hora\">"
                 + "<button type=\"submit\">Reprogramar</button></form>"
-                + accion(CitasHttp.RUTA_REALIZADA, "Marcar realizada", idAdministrativo, idCita)
                 + accion(CitasHttp.RUTA_CANCELAR, "Cancelar", idAdministrativo, idCita);
     }
 

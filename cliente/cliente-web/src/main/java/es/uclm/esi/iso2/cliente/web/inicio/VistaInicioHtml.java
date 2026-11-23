@@ -9,11 +9,13 @@ import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
+import es.uclm.esi.iso2.cliente.web.medico.realizacion.VistaRealizacionHtml;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.VistaGestionSolicitudesHtml;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
+import es.uclm.esi.iso2.servidor.medico.realizacion.FabricaRegistroRealizacion;
 
 /**
  * Página de inicio del cliente web (D-17): un menú por actor con los casos de uso que ya tienen pantalla
@@ -39,7 +41,9 @@ public final class VistaInicioHtml {
                                 + enlace(AgendasHttp.RUTA_AGENDAS + "?idMedico=" + url(medico) + "&amp;idAgenda=AG-RX-1",
                                         "CU16 - Gestionar la disponibilidad de una agenda")
                                 + enlace(ConsultaAgendasHttp.RUTA_CONSULTA_AGENDAS + "?idMedico=" + url(medico),
-                                        "CU17 - Consultar las agendas de realización disponibles"))
+                                        "CU17 - Consultar las agendas de realización disponibles")
+                                + enlace(VistaRealizacionHtml.enlaceCita(medico, FabricaRegistroRealizacion.CITA_SIN_REQUISITOS),
+                                        "CU20 - Registrar la realización de una prueba"))
                 + seccion("Administrativo (" + administrativo + ")",
                         enlace(CitasHttp.RUTA_CITAS + "?idAdministrativo=" + url(administrativo),
                                 "CU25 - Programar, reprogramar y consultar citas"))

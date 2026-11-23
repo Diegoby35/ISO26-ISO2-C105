@@ -65,11 +65,6 @@ class CitasControladorTest {
         }
 
         @Override
-        public ResultadoCita marcarCitaRealizada(String idUsuarioAdmin, String idCita) {
-            return responder("realizada", idUsuarioAdmin, idCita);
-        }
-
-        @Override
         public ResultadoCita cancelarCita(String idUsuarioAdmin, String idCita) {
             return responder("cancelar", idUsuarioAdmin, idCita);
         }
@@ -160,10 +155,6 @@ class CitasControladorTest {
                         controlador.reprogramar("ADMVO-1", "CITA-1", "2026-11-19T10:15");
                         assertEquals("reprogramar", servicio.operacion);
                         assertEquals(LocalDateTime.of(2026, 11, 19, 10, 15), servicio.ultimaFecha);
-                    },
-                    () -> {
-                        controlador.marcarRealizada("ADMVO-1", "CITA-1");
-                        assertEquals("realizada", servicio.operacion);
                     },
                     () -> {
                         controlador.cancelar("ADMVO-1", "CITA-1");

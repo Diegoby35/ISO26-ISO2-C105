@@ -19,12 +19,23 @@ public class Cita {
     private final String idSalaOEquipo;
     private LocalDateTime fechaHora;
     private EstadoCita estado;
+    private final String idSolicitud;
 
     public Cita(String id, String idPaciente, TipoCita tipo, String idDoctor, String idSalaOEquipo, LocalDateTime fechaHora) {
         this(id, idPaciente, tipo, idDoctor, idSalaOEquipo, fechaHora, EstadoCita.PROGRAMADA);
     }
 
     public Cita(String id, String idPaciente, TipoCita tipo, String idDoctor, String idSalaOEquipo, LocalDateTime fechaHora, EstadoCita estado) {
+        this(id, idPaciente, tipo, idDoctor, idSalaOEquipo, fechaHora, estado, null);
+    }
+
+    /**
+     * Cita vinculada a la solicitud de prueba de la que procede (D-20). El identificador de la solicitud es
+     * opcional: las citas de CONSULTA no tienen solicitud. Con él, el CU20 sabe qué tipo de prueba se
+     * realiza y hace avanzar la solicitud (D-10).
+     */
+    public Cita(String id, String idPaciente, TipoCita tipo, String idDoctor, String idSalaOEquipo, LocalDateTime fechaHora,
+                EstadoCita estado, String idSolicitud) {
         if (id == null || id.trim().isEmpty()) {
             throw new IllegalArgumentException("El identificador de la cita no puede ser nulo ni vacío");
         }
@@ -48,6 +59,7 @@ public class Cita {
         this.idSalaOEquipo = (idSalaOEquipo != null && !idSalaOEquipo.trim().isEmpty()) ? idSalaOEquipo.trim() : null;
         this.fechaHora = fechaHora;
         this.estado = (estado != null) ? estado : EstadoCita.PROGRAMADA;
+        this.idSolicitud = (idSolicitud != null && !idSolicitud.trim().isEmpty()) ? idSolicitud.trim() : null;
     }
 
     /**
@@ -119,6 +131,11 @@ public class Cita {
         return estado;
     }
 
+    /** Solicitud de prueba de la que procede la cita; null si no tiene (por ejemplo, una consulta). */
+    public String getIdSolicitud() {
+        return idSolicitud;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -142,6 +159,7 @@ public class Cita {
                 ", idSalaOEquipo='" + idSalaOEquipo + '\'' +
                 ", fechaHora=" + fechaHora +
                 ", estado=" + estado +
+                ", idSolicitud='" + idSolicitud + '\'' +
                 '}';
     }
 }

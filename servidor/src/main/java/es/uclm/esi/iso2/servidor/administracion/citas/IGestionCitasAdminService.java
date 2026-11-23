@@ -33,14 +33,6 @@ public interface IGestionCitasAdminService {
     ResultadoCita reprogramarCita(String idUsuarioAdmin, String idCita, LocalDateTime nuevaFechaHora);
 
     /**
-     * Marca una cita como realizada cuando tiene lugar.
-     * @param idUsuarioAdmin Identificador del usuario administrativo.
-     * @param idCita Identificador de la cita.
-     * @return Resultado de la cita con estado REALIZADA.
-     */
-    ResultadoCita marcarCitaRealizada(String idUsuarioAdmin, String idCita);
-
-    /**
      * Cancela una cita programada.
      * @param idUsuarioAdmin Identificador del usuario administrativo.
      * @param idCita Identificador de la cita a cancelar.

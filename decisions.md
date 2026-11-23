@@ -69,7 +69,7 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 ### D-12 — Gestión de citas, restricciones de reprogramación y preservación del historial (CU25)
 
 - **Decisión:** el modelo y repositorio de citas se sitúa en el paquete compartido `es.uclm.esi.iso2.servidor.cita` (`Cita`, `TipoCita`, `EstadoCita`, `ICitaRepository`, `CitaRepositoryEnMemoria`), mientras que la lógica de aplicación del personal administrativo se ubica en `es.uclm.esi.iso2.servidor.administracion.citas` (`IGestionCitasAdminService`, `GestionCitasAdminServiceImpl`).
-- **Control de acceso:** solo los usuarios con rol o credencial de `ADMINISTRATIVO` pueden programar, reprogramar o registrar la realización de citas. Cualquier acceso no autorizado lanza una excepción de seguridad (`SecurityException`).
+- **Control de acceso:** solo los usuarios con rol o credencial de `ADMINISTRATIVO` pueden programar, reprogramar o cancelar citas. La realización de la prueba no la registra el administrativo, sino el médico en el CU20 (ver D-20). Cualquier acceso no autorizado lanza una excepción de seguridad (`SecurityException`).
 - **Variabilidad de campos según tipo de cita:**
   - Una cita de tipo `CONSULTA` requiere obligatoriamente un médico/doctor asignado (`idDoctor`), paciente y fecha/hora.
   - Una cita de tipo `PRUEBA_DIAGNOSTICA` no requiere doctor asignado, pero sí sala/equipo o tipo de prueba, paciente y fecha/hora.
@@ -197,6 +197,24 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Datos compartidos:** `AplicacionClienteWeb.registrarRutas` crea una vez el repositorio de solicitudes y lo pasa a las fábricas del CU11 y del CU14, para que una solicitud recién creada se pueda gestionar (como las citas del CU16 y el CU25, D-17).
 - **Versión:** `servidor` y `cliente-web` pasan a `1.5.0-SNAPSHOT`.
 - **Pendiente del equipo:** confirmar con el personal clínico si una solicitud `CITADA` debe poder cancelarse (lo que exigiría enlazar la cita con su solicitud y anular la cita, CU26) y si las modificaciones deben quedar en la auditoría del CU35.
+
+### D-20 — Registro de la realización de la prueba por el médico (CU20)
+
+- **Actor:** registra la realización el **médico**, como dice el enunciado ("Registro de realización de la prueba e incidencias" está entre las funcionalidades de los médicos) y la issue #32, aunque en la práctica pueda hacerlo un técnico. El administrativo solo programa, reprograma y cancela citas, así que se retira `marcarCitaRealizada` del CU25 y se corrige la D-12 (acordado con su responsable). La regla de que una cita no se realiza dos veces ni estando cancelada sigue en `Cita.marcarRealizada()`, que el CU20 reutiliza.
+- **Vínculo cita-solicitud:** `Cita` guarda ahora el `idSolicitud` de la solicitud de prueba de la que procede (opcional: las consultas no tienen). `DatosCrearCita` lo admite al programar. Con él, el CU20 obtiene el tipo de prueba (y sus requisitos del catálogo) y hace avanzar la solicitud a `REALIZADA` (D-10), que es lo que necesita el CU18 para informarla. Esto matiza la D-19: la `Cita` ya puede guardar su solicitud, aunque el CU14 sigue sin modificar ni cancelar solicitudes `CITADA` hasta que el equipo lo decida.
+- **Paquetes:** la lógica está en `es.uclm.esi.iso2.servidor.medico.realizacion` (`IRegistroRealizacionService`, `RegistroRealizacionServiceImpl`, `DatosRealizacion`, `ResultadoRealizacion`, `FabricaRegistroRealizacion`). Los datos de la realización (`RegistroRealizacion`, `IRealizacionRepository`, `RealizacionRepositoryEnMemoria`) van en el paquete compartido `es.uclm.esi.iso2.servidor.realizacion`, porque el CU18 los leerá para el informe.
+- **Operaciones:** `consultarCita` abre la cita y devuelve lo que el médico necesita ver (tipo de prueba, preparación, si exige consentimiento, estados y, si ya se realizó, su registro). `registrarRealizacion` guarda la realización y devuelve el nuevo estado.
+- **Reglas (orden de comprobación):**
+  1. Solo un médico autorizado (`SecurityException`). Como en la D-14, cualquier médico autorizado puede registrar.
+  2. Datos (`IllegalArgumentException`): faltan los datos o la cita; la fecha y hora es obligatoria y no puede ser futura; las observaciones son opcionales, de hasta 1.000 caracteres.
+  3. La cita debe existir y ser de una prueba diagnóstica (`IllegalArgumentException`): "solo se puede registrar una prueba que tenga cita asignada".
+  4. La cita debe estar vinculada a una solicitud existente con un tipo de prueba del catálogo, no estar ya realizada ni cancelada, y la solicitud no puede estar cancelada (`IllegalStateException`): "no se puede registrar dos veces la realización".
+  5. La fecha de realización no puede ser anterior al día de la cita, y si el tipo de prueba exige preparación previa o consentimiento informado, el médico debe confirmarlos (`IllegalArgumentException`).
+- **Efectos:** la cita pasa a `REALIZADA` (nunca se borra, D-12), la solicitud pasa a `REALIZADA` y se guarda el registro con la fecha y hora, las observaciones (incluidas las incidencias), las confirmaciones y el médico que lo registra. Se acepta una solicitud `PENDIENTE` o `CITADA`, porque la citación todavía no la pasa a `CITADA`.
+- **Cliente web:** pantalla propia en `cliente.web.medico.realizacion` (ruta `/realizacion`). Las casillas de preparación y consentimiento solo aparecen si el resultado del servidor dice que el tipo de prueba las exige (D-17).
+- **Datos compartidos:** en `AplicacionClienteWeb.registrarRutas` el CU20 recibe las mismas citas que el CU16 y el CU25 y el mismo repositorio de solicitudes que el CU11 y el CU14 (D-19). Así, una prueba que registra el médico aparece `REALIZADA` en las citas del administrativo y en las solicitudes del médico. Sus datos de ejemplo usan identificadores propios (`SOL-EJ-5`, `SOL-EJ-6`) para no pisar los del CU14.
+- **Pendiente:** el formulario del CU25 en el cliente web todavía no pide la solicitud al programar una cita. Mientras tanto, la pantalla del CU20 se prueba con las citas de ejemplo de su fábrica.
+- **Dependencia y versión:** depende del CU25 (citas) y del CU11 (solicitudes), ya en `develop`; el CU18 depende de él. El módulo `servidor` y `cliente-web` pasan a `1.6.0-SNAPSHOT`.
 
 ## Límites de la línea base
 
