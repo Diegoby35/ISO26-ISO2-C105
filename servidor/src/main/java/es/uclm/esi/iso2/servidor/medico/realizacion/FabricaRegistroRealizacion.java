@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.Set;
 
 import es.uclm.esi.iso2.servidor.catalogo.CatalogoPruebasEnMemoria;
+import es.uclm.esi.iso2.servidor.catalogo.ICatalogoPruebas;
 import es.uclm.esi.iso2.servidor.cita.Cita;
 import es.uclm.esi.iso2.servidor.cita.CitaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.cita.EstadoCita;
@@ -49,6 +50,15 @@ public final class FabricaRegistroRealizacion {
                                                                      ISolicitudRepository solicitudes,
                                                                      IRealizacionRepository realizaciones,
                                                                      Clock reloj) {
+        return crearConDatosDeEjemplo(citas, solicitudes, realizaciones, reloj,
+                CatalogoPruebasEnMemoria.conDatosDeEjemplo());
+    }
+
+    /** Variante que además recibe el catálogo que configura el administrador (CU32, D-25). */
+    public static IRegistroRealizacionService crearConDatosDeEjemplo(ICitaRepository citas,
+                                                                     ISolicitudRepository solicitudes,
+                                                                     IRealizacionRepository realizaciones,
+                                                                     Clock reloj, ICatalogoPruebas catalogo) {
         LocalDate ayer = LocalDate.now(reloj).minusDays(1);
         solicitudes.guardar(new SolicitudPruebaDiagnostica("SOL-EJ-5", "PAC-1", MEDICO_EJEMPLO, "RX-TORAX",
                 "Tos persistente", "Descartar neumonía", Prioridad.ORDINARIA, ayer.minusDays(7).atTime(9, 0),
@@ -62,6 +72,6 @@ public final class FabricaRegistroRealizacion {
                 ayer.atTime(10, 0), EstadoCita.PROGRAMADA, "SOL-EJ-6"));
         return new RegistroRealizacionServiceImpl(
                 new ControlAccesoMedicoEnMemoria(Set.of(MEDICO_EJEMPLO, OTRO_MEDICO_EJEMPLO)),
-                citas, solicitudes, CatalogoPruebasEnMemoria.conDatosDeEjemplo(), realizaciones, reloj);
+                citas, solicitudes, catalogo, realizaciones, reloj);
     }
 }

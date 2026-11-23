@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Set;
 
 import es.uclm.esi.iso2.servidor.catalogo.CatalogoPruebasEnMemoria;
+import es.uclm.esi.iso2.servidor.catalogo.ICatalogoPruebas;
 import es.uclm.esi.iso2.servidor.cita.Cita;
 import es.uclm.esi.iso2.servidor.cita.CitaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.cita.EstadoCita;
@@ -74,6 +75,17 @@ public final class FabricaCreacionInformes {
                                                                   IInformeRepository informes,
                                                                   IRegistroPacientes registroPacientes,
                                                                   Clock reloj) {
+        return crearConDatosDeEjemplo(citas, solicitudes, realizaciones, informes, registroPacientes, reloj,
+                CatalogoPruebasEnMemoria.conDatosDeEjemplo());
+    }
+
+    /** Variante que además recibe el catálogo que configura el administrador (CU32, D-25). */
+    public static ICreacionInformesService crearConDatosDeEjemplo(ICitaRepository citas,
+                                                                  ISolicitudRepository solicitudes,
+                                                                  IRealizacionRepository realizaciones,
+                                                                  IInformeRepository informes,
+                                                                  IRegistroPacientes registroPacientes,
+                                                                  Clock reloj, ICatalogoPruebas catalogo) {
         LocalDate haceDosDias = LocalDate.now(reloj).minusDays(2);
         solicitudes.guardar(new SolicitudPruebaDiagnostica("SOL-EJ-7", "PAC-1", MEDICO_EJEMPLO, "ECO-ABD",
                 "Dolor en hipocondrio derecho", "Valorar litiasis biliar", Prioridad.ORDINARIA,
@@ -97,7 +109,7 @@ public final class FabricaCreacionInformes {
 
         return new CreacionInformesServiceImpl(
                 new ControlAccesoMedicoEnMemoria(Set.of(MEDICO_EJEMPLO, OTRO_MEDICO_EJEMPLO)), registroPacientes,
-                citas, solicitudes, CatalogoPruebasEnMemoria.conDatosDeEjemplo(), realizaciones, informes, reloj);
+                citas, solicitudes, catalogo, realizaciones, informes, reloj);
     }
 
     /** Los mismos pacientes y médicos a cargo que en el CU11 (D-11). */
