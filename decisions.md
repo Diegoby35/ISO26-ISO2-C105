@@ -232,7 +232,7 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Auditoría del sistema (CU34):** se mantiene separada, como dice su issue. Puede reutilizar el patrón (decoradores y registro de solo añadir) con su propio modelo de eventos.
 - **Cliente web:** paquete `cliente.web.administrador.auditoria` (`AuditoriaControlador`, `AuditoriaHttp`, `VistaAuditoriaHtml`, `RespuestaAuditoria`), ruta `/auditoria`, solo de lectura (solo GET) y enlace en el menú del administrador.
 - **Versión:** `servidor` y `cliente-web` pasan a `1.7.0-SNAPSHOT` (la `1.6.0` es la del CU20).
-- **Pendiente del equipo:** decidir si consultar la propia auditoría debe quedar registrado (auditoría de la auditoría, encaja mejor en el CU34); y si el paciente debe poder ver quién ha accedido a sus datos.
+- **Pendiente del equipo:** decidir si consultar la propia auditoría debe quedar registrado (auditoría de la auditoría, encaja mejor en el CU34); si el paciente debe poder ver quién ha accedido a sus datos; y que hoy la auditoría depende de montar los decoradores en `AplicacionClienteWeb.registrarRutas`: si aparece otra entrada al servidor (el cliente móvil, por ejemplo, o la API REST de la fase 2), también tendrá que montar los servicios clínicos con sus decoradores, o se perderán esas trazas.
 
 ## Límites de la línea base
 

@@ -102,7 +102,7 @@ class RegistroAccesosClinicosTest {
     class ConsultaPorPaciente {
 
         @Test
-        @DisplayName("CE: busca las trazas de un paciente en orden de registro, sin importar mayúsculas ni espacios")
+        @DisplayName("CE: busca las trazas de un paciente en orden de registro, ignorando los espacios de los extremos")
         void buscarPorPaciente() {
             // Preparar
             AccesoClinico primera = traza("A-1", "PAC-1", ResultadoAcceso.PERMITIDO);
@@ -110,9 +110,11 @@ class RegistroAccesosClinicosTest {
             AccesoClinico segunda = traza("A-3", "PAC-1", ResultadoAcceso.DENEGADO);
             List.of(primera, otra, segunda).forEach(registro::anadir);
             // Ejecutar
-            List<AccesoClinico> dePaciente = registro.buscarPorPaciente(" pac-1 ");
-            // Comprobar
-            assertEquals(List.of(primera, segunda), dePaciente);
+            List<AccesoClinico> dePaciente = registro.buscarPorPaciente(" PAC-1 ");
+            // Comprobar: el identificador se compara exacto, como en el resto de repositorios
+            assertAll(
+                    () -> assertEquals(List.of(primera, segunda), dePaciente),
+                    () -> assertTrue(registro.buscarPorPaciente("pac-1").isEmpty()));
         }
 
         @Test

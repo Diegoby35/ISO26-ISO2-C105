@@ -24,7 +24,7 @@ public class AccesoClinicoRepositoryEnMemoria implements IAccesoClinicoRepositor
             return List.of();
         }
         String buscado = idPaciente.strip();
-        return trazas.stream().filter(t -> buscado.equalsIgnoreCase(t.idPaciente())).toList();
+        return trazas.stream().filter(t -> buscado.equals(t.idPaciente())).toList();
     }
 
     @Override
