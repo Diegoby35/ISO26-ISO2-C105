@@ -8,6 +8,7 @@ import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.url;
 import es.uclm.esi.iso2.cliente.web.administracion.agendas.AgendaDiariaHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.VistaAuditoriaHtml;
+import es.uclm.esi.iso2.cliente.web.administrador.configuracion.VistaConfiguracionHtml;
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
@@ -56,8 +57,10 @@ public final class VistaInicioHtml {
                                 + enlace(AgendaDiariaHttp.RUTA_AGENDA_DIARIA + "?idAdministrativo=" + url(administrativo),
                                         "CU27 - Gestionar la agenda diaria de los médicos"))
                 + seccion("Administrador (" + administrador + ")",
-                        enlace(RolesHttp.RUTA_ROLES + "?idAdministrador=" + url(administrador),
-                                "CU33 - Gestionar roles y permisos")
+                        enlace(VistaConfiguracionHtml.enlaceConfiguracion(administrador),
+                                "CU32 - Configurar los parámetros del sistema")
+                                + enlace(RolesHttp.RUTA_ROLES + "?idAdministrador=" + url(administrador),
+                                        "CU33 - Gestionar roles y permisos")
                                 + enlace(VistaAuditoriaHtml.enlaceAuditoria(administrador, "PAC-1"),
                                         "CU35 - Auditar los accesos a los datos clínicos de un paciente"))
                 + pie();

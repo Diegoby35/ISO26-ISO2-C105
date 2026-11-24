@@ -67,6 +67,18 @@ Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/informes> (ta
 
 Las pruebas que se registran en el CU20 (`/realizacion`) se pueden informar después aquí. Por ejemplo, `CITA-EJ-4` con `MED-1`.
 
+## CU32 - Configurar parámetros del sistema
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.administrador.configuracion` (actor administrador, funcionalidad configuración), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
+
+- **Vista:** `VistaConfiguracionHtml` genera el acceso, la tabla del catálogo de tipos de prueba con su formulario de alta o modificación, y el horario de citación con su formulario.
+- **Controlador:** `ConfiguracionControlador` llama al contrato del servidor (`IConfiguracionSistemaService`).
+- **HTTP:** `ConfiguracionHttp` atiende la ruta `/configuracion` (`/tipo-prueba` y `/horario`, solo por POST).
+
+El catálogo y el horario se crean una sola vez en `AplicacionClienteWeb` y se pasan a los demás casos de uso, así que lo que guarda el administrador se aplica al momento (D-25): un tipo de prueba nuevo ya se puede solicitar en `/solicitudes` (CU11), y el horario se comprueba al programar o reprogramar en `/citas` (CU25).
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/configuracion?idAdministrador=ADMIN-1> (también desde el menú del administrador). Datos de ejemplo (ficticios): los cinco tipos de prueba del catálogo y el horario de lunes a viernes, de 8:00 a 20:00. Para probarlo: dar de alta `ECO-PELV` y solicitarlo con `MED-1` para `PAC-1`, o dejar solo el sábado y programar una cita un martes. Cualquier usuario que no sea `ADMIN-1` se rechaza por permisos.
+
 ## CU35 - Auditoría de accesos a datos clínicos
 
 MVC en el paquete `es.uclm.esi.iso2.cliente.web.administrador.auditoria` (actor administrador, funcionalidad auditoría), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:

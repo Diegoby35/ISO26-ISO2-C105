@@ -303,6 +303,32 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
   - Ruta `/agenda-diaria`, integrada en `AplicacionClienteWeb` y enlazada en el menú del administrativo en `VistaInicioHtml`.
 - **Versión:** `servidor` y `cliente-web` pasan a `1.9.0-SNAPSHOT`.
 
+### D-25 — Configuración de parámetros del sistema por el administrador (CU32)
+
+- **Numeración:** la D-24 y la versión `1.9.0` las usa el CU27 (rama abierta), así que el CU32 toma la D-25 y la `1.10.0` para que no coincidan.
+- **Alcance:** de lo que lista el issue #28, el CU32 configura el **catálogo de tipos de prueba** (alta y modificación, con sus requisitos) y el **horario de citación** (días de la semana y franja horaria). Son los dos parámetros que ya usan otros casos de uso. Los protocolos, las políticas de citación y la ordenación por prioridades no tienen todavía ningún caso de uso que los aplique, así que se dejan para cuando lo haya (pendiente del equipo).
+- **Paquetes:**
+  - La lógica del administrador está en `es.uclm.esi.iso2.servidor.administrador.configuracion` (`IConfiguracionSistemaService`, `ConfiguracionSistemaServiceImpl`, `DatosTipoPrueba`, `DatosHorarioCitacion`, `ResultadoConfiguracion`, `FabricaConfiguracionSistema`).
+  - El horario es un modelo compartido en `es.uclm.esi.iso2.servidor.configuracion` (`HorarioCitacion`, `IParametrosCitacion`, `IParametrosCitacionEditables`, `ParametrosCitacionEnMemoria`), porque lo lee el CU25.
+  - El catálogo sigue en `servidor.catalogo` (D-10). Se añade `ICatalogoPruebasEditable`, que extiende `ICatalogoPruebas` con `guardar`. Solo lo usa el CU32: el resto de casos de uso siguen dependiendo de la interfaz de solo lectura.
+- **Permisos (CA4):** solo el administrador del sistema (`ADMIN-1`, el mismo que en el CU33 y el CU35). Se reutiliza `IControlAccesoAdministrador` del CU35 en lugar de crear otra interfaz igual. Los permisos se comprueban antes que los datos (`SecurityException`).
+- **Validación antes de guardar (CA2, `IllegalArgumentException`):**
+  - El código del tipo de prueba es obligatorio, de hasta 20 caracteres, con letras mayúsculas, números y guiones entre ellos (`RX-TORAX`). Se guarda sin espacios y en mayúsculas.
+  - El nombre es obligatorio, de hasta 100 caracteres, y la modalidad es obligatoria. La preparación y los requisitos de seguridad son opcionales, de hasta 500 caracteres.
+  - El horario necesita al menos un día, las dos horas, y la apertura anterior al cierre. La apertura está incluida y el cierre excluido. Lo comprueba el propio `HorarioCitacion`, para que no pueda existir un horario incoherente.
+- **Alta o modificación, sin baja:** si el código ya existe, se modifica ese tipo y conserva su posición; si no, se da de alta. El código no se puede cambiar y los tipos no se borran, porque las solicitudes ya creadas guardan el código (D-10) y la realización y el informe lo buscan en el catálogo (D-20, D-23).
+- **Persistencia y aplicación inmediata (CA3):** como el resto del proyecto, los datos están en memoria y es la implementación definitiva (D-10). `AplicacionClienteWeb.registrarRutas` crea **un solo catálogo y un solo horario** y los pasa a todos los casos de uso que los usan: el catálogo al CU11, CU14, CU17, CU18 y CU20, y el horario al CU25. Para ello, cada fábrica tiene una variante que los recibe. Las variantes anteriores siguen igual, así que el código y los tests de esos casos de uso no cambian. Un tipo de prueba nuevo se puede solicitar en cuanto se guarda, y un horario nuevo se aplica a la siguiente cita.
+- **Cambio en el CU25:** `GestionCitasAdminServiceImpl` recibe opcionalmente `IParametrosCitacion` y, al programar o reprogramar, rechaza una fecha fuera del horario con `IllegalArgumentException`. La comprobación va después de los permisos y de que la fecha no sea pasada. Sin parámetros, el horario es `HorarioCitacion.sinRestricciones()` y el CU25 se comporta como antes. Las citas ya dadas no se tocan al cambiar el horario. Los tests de esta parte están aparte (`GestionCitasHorarioCitacionTest`), para no modificar los del CU25.
+- **Concurrencia:** el catálogo en memoria pasa a ser un mapa sincronizado, porque el administrador puede escribir mientras otros casos de uso leen. El horario es inmutable y se sustituye de una vez (`AtomicReference`).
+- **Auditoría:** la configuración no contiene datos clínicos de pacientes, así que no se monta con un decorador de la D-22. Si el equipo lo decide, encaja en la auditoría del sistema (CU34).
+- **Cliente web:** paquete `cliente.web.administrador.configuracion` (`ConfiguracionControlador`, `ConfiguracionHttp`, `VistaConfiguracionHtml`, `RespuestaConfiguracion`, `FormularioTipoPrueba`, `FormularioHorario`), ruta `/configuracion` y enlace en el menú del administrador. Guardar un tipo (`/tipo-prueba`) o el horario (`/horario`) solo se hace por `POST`. Si el servidor lo rechaza, se vuelve con el error y con lo que había escrito el administrador.
+- **Datos de ejemplo:** los cinco tipos del catálogo de ejemplo (D-06) y un horario ficticio de lunes a viernes, de 8:00 a 20:00 (`HorarioCitacion.deEjemplo()`).
+- **Versión:** `servidor` y `cliente-web` pasan a `1.10.0-SNAPSHOT`.
+- **Pendiente del equipo:**
+  - Si hacen falta protocolos, políticas de citación o reglas de prioridad configurables, y qué caso de uso las aplicaría.
+  - Si un tipo de prueba debe poder darse de baja (por ejemplo, marcándolo como inactivo para que no se pueda solicitar, sin borrarlo).
+  - Si el horario debe ser distinto por sala o equipo, o tener festivos.
+
 ## Límites de la línea base
 
 Las decisiones anteriores son una propuesta inicial para revisión del equipo. No constituyen aprobación de requisitos clínicos ni sustituyen las decisiones humanas que se deben justificar en la memoria. Las funcionalidades existentes en el código deben evaluarse frente a los casos de uso y sus contratos antes de considerarse completas.

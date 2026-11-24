@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.Set;
 
 import es.uclm.esi.iso2.servidor.catalogo.CatalogoPruebasEnMemoria;
+import es.uclm.esi.iso2.servidor.catalogo.ICatalogoPruebas;
 import es.uclm.esi.iso2.servidor.solicitud.EstadoSolicitud;
 import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
 import es.uclm.esi.iso2.servidor.solicitud.Prioridad;
@@ -41,6 +42,12 @@ public final class FabricaGestionSolicitudes {
      * solicitud recién creada aparece en la gestión) y para poder probarla con una fecha fija.
      */
     public static IGestionSolicitudesService crearConDatosDeEjemplo(ISolicitudRepository repositorio, Clock reloj) {
+        return crearConDatosDeEjemplo(repositorio, reloj, CatalogoPruebasEnMemoria.conDatosDeEjemplo());
+    }
+
+    /** Variante que además recibe el catálogo que configura el administrador (CU32, D-25). */
+    public static IGestionSolicitudesService crearConDatosDeEjemplo(ISolicitudRepository repositorio, Clock reloj,
+                                                                    ICatalogoPruebas catalogo) {
         LocalDateTime ahora = LocalDateTime.now(reloj);
         repositorio.guardar(new SolicitudPruebaDiagnostica(SOLICITUD_PENDIENTE_EJEMPLO, "PAC-1", MEDICO_EJEMPLO,
                 "RX-TORAX", "Tos persistente de tres semanas", "Descartar neumonía", Prioridad.PREFERENTE,
@@ -56,7 +63,7 @@ public final class FabricaGestionSolicitudes {
                 Prioridad.URGENTE, ahora.minusDays(1), EstadoSolicitud.PENDIENTE));
         return new GestionSolicitudesServiceImpl(
                 new ControlAccesoMedicoEnMemoria(Set.of(MEDICO_EJEMPLO, OTRO_MEDICO_EJEMPLO)),
-                CatalogoPruebasEnMemoria.conDatosDeEjemplo(),
+                catalogo,
                 repositorio);
     }
 }

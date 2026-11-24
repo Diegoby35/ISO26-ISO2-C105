@@ -1,6 +1,7 @@
 package es.uclm.esi.iso2.servidor.catalogo;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -12,9 +13,10 @@ import java.util.Optional;
  * la implementación que usa el sistema. Los tipos de {@link #conDatosDeEjemplo()} son ficticios
  * (D-06): no son protocolos clínicos aprobados.
  */
-public class CatalogoPruebasEnMemoria implements ICatalogoPruebas {
+public class CatalogoPruebasEnMemoria implements ICatalogoPruebasEditable {
 
-    private final Map<String, TipoPrueba> tipos = new LinkedHashMap<>();
+    /** Sincronizado: el administrador puede modificarlo mientras otros casos de uso lo leen (CU32, D-25). */
+    private final Map<String, TipoPrueba> tipos = Collections.synchronizedMap(new LinkedHashMap<>());
 
     public CatalogoPruebasEnMemoria(Collection<TipoPrueba> tiposIniciales) {
         for (TipoPrueba tipo : tiposIniciales) {
@@ -46,6 +48,15 @@ public class CatalogoPruebasEnMemoria implements ICatalogoPruebas {
 
     @Override
     public List<TipoPrueba> listarTipos() {
-        return List.copyOf(tipos.values());
+        // Recorrer un mapa sincronizado exige tener su cerrojo, para no leerlo a medias mientras se guarda
+        synchronized (tipos) {
+            return List.copyOf(tipos.values());
+        }
+    }
+
+    @Override
+    public boolean guardar(TipoPrueba tipo) {
+        Objects.requireNonNull(tipo);
+        return tipos.put(tipo.codigo(), tipo) == null;
     }
 }
