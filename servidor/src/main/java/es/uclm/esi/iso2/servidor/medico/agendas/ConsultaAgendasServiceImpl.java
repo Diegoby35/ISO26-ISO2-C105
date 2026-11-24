@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.servidor.medico.agendas;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
@@ -15,7 +16,8 @@ import es.uclm.esi.iso2.servidor.medico.solicitudes.IControlAccesoMedico;
 /**
  * Lógica del CU17: comprueba permisos, valida los filtros y lista las agendas disponibles que los
  * cumplen. El estado de cada hueco lo calcula el CU16 ({@link IGestionAgendasService#consultarAgenda}),
- * para que la regla esté en un único sitio (D-18). No guarda nada: es una consulta de solo lectura.
+ * para que la regla esté en un único sitio (D-18); de la agenda de hoy solo se devuelven los huecos que aún
+ * no han empezado (disponibilidad vigente). No guarda nada: es una consulta de solo lectura.
  */
 public class ConsultaAgendasServiceImpl implements IConsultaAgendasService {
 
@@ -70,8 +72,28 @@ public class ConsultaAgendasServiceImpl implements IConsultaAgendasService {
                 .filter(a -> sala == null || sala.equals(a.getIdSalaOEquipo()))
                 .map(AgendaRealizacion::getId)
                 .map(idAgenda -> gestionAgendas.consultarAgenda(idMedico, idAgenda))
+                // 6. Disponibilidad vigente (CA2): de hoy solo cuentan los huecos que aún no han empezado, y
+                // una agenda de hoy que ya ha terminado no aparece
+                .map(agenda -> soloHuecosVigentes(agenda, LocalDateTime.now(reloj)))
+                .filter(agenda -> !agenda.huecos().isEmpty())
                 .toList();
         return new ResultadoConsultaAgendas(resultado);
+    }
+
+    /**
+     * Quita de la agenda de hoy los huecos que ya han empezado: no se puede citar en ellos, así que no son
+     * disponibilidad vigente. El hueco que empieza justo ahora sí cuenta. Las agendas de otros días no cambian.
+     * Una agenda sin huecos libres pero con huecos futuros se sigue mostrando, con 0 libres (D-18).
+     */
+    private static ResultadoAgenda soloHuecosVigentes(ResultadoAgenda agenda, LocalDateTime ahora) {
+        if (!agenda.fecha().equals(ahora.toLocalDate())) {
+            return agenda;
+        }
+        List<HuecoAgenda> vigentes = agenda.huecos().stream()
+                .filter(h -> !h.inicio().isBefore(ahora.toLocalTime()))
+                .toList();
+        return new ResultadoAgenda(agenda.idAgenda(), agenda.idSalaOEquipo(), agenda.modalidad(),
+                agenda.idMedicoResponsable(), agenda.fecha(), vigentes, agenda.gestionable());
     }
 
     private Modalidad modalidadDelTipo(String codigoTipoPrueba) {

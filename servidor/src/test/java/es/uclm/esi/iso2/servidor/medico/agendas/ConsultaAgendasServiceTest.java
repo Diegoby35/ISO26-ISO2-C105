@@ -18,6 +18,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -131,7 +132,8 @@ class ConsultaAgendasServiceTest {
         AgendaRealizacion agendaRx = agenda("AG-RX", "SALA-RX-1", Modalidad.RADIOGRAFIA, MEDICO, MANANA, NUEVE);
         agendaRx.bloquear(NUEVE_Y_CUARTO, "Urgencias");
         agendas.guardar(agendaRx);
-        agendas.guardar(agenda("AG-HOY", "ECO-1", Modalidad.ECOGRAFIA, MEDICO, HOY, NUEVE));
+        // De 9:30 a 10:30; con el reloj a las 10:00, ya han empezado los huecos de las 9:30 y las 9:45
+        agendas.guardar(agenda("AG-HOY", "ECO-1", Modalidad.ECOGRAFIA, MEDICO, HOY, NUEVE_Y_MEDIA));
         agendas.guardar(agenda("AG-AYER", "SALA-RX-1", Modalidad.RADIOGRAFIA, MEDICO, AYER, NUEVE));
         AgendaRealizacion realizada = agenda("AG-REALIZADA", "SALA-RX-1", Modalidad.RADIOGRAFIA, MEDICO,
                 PASADO_MANANA.plusDays(1), NUEVE);
@@ -233,8 +235,51 @@ class ConsultaAgendasServiceTest {
                     () -> assertEquals(EstadoHueco.OCUPADO, huecoDe(rx, NUEVE_Y_MEDIA).estado()),
                     () -> assertEquals(EstadoHueco.LIBRE, huecoDe(rx, NUEVE_Y_TRES_CUARTOS).estado()),
                     () -> assertEquals(2, rx.huecosLibres()),
-                    // AG-HOY, AG-RX-TARDE y AG-TAC tienen sus 4 huecos libres; AG-RX, 2
-                    () -> assertEquals(14, resultado.totalHuecosLibres()));
+                    // AG-RX-TARDE y AG-TAC tienen sus 4 huecos libres; AG-RX, 2, y AG-HOY, los 2 que no han empezado
+                    () -> assertEquals(12, resultado.totalHuecosLibres()));
+        }
+
+        @ParameterizedTest(name = "hueco de hoy a las {0}: vigente = {1}")
+        @CsvSource({"09:30, false", "09:45, false", "10:00, true", "10:15, true"})
+        @DisplayName("C27 - (VL) De la agenda de hoy solo se muestran los huecos que no han empezado (ahora = 10:00)")
+        void huecosVigentesDeHoy(LocalTime hora, boolean vigente) {
+            // Ejecutar
+            ResultadoAgenda hoy = agendaDe(service.consultarAgendas(MEDICO, DatosConsultaAgendas.sinFiltros()), "AG-HOY");
+            // Comprobar
+            assertEquals(vigente, hoy.huecos().stream().anyMatch(h -> h.inicio().equals(hora)));
+        }
+
+        @Test
+        @DisplayName("C28 - Una agenda de hoy que ya ha terminado no aparece; la de mañana a la misma hora sí")
+        void agendaDeHoyTerminada() {
+            // Preparar: de 8:00 a 9:00 de hoy, todo pasado
+            agendas.guardar(agenda("AG-HOY-TEMPRANO", "ECO-2", Modalidad.ECOGRAFIA, MEDICO, HOY, LocalTime.of(8, 0)));
+            agendas.guardar(agenda("AG-MANANA-TEMPRANO", "ECO-2", Modalidad.ECOGRAFIA, MEDICO, MANANA,
+                    LocalTime.of(8, 0)));
+            // Ejecutar
+            List<String> resultado = ids(service.consultarAgendas(MEDICO, DatosConsultaAgendas.sinFiltros()));
+            // Comprobar
+            assertAll(
+                    () -> assertFalse(resultado.contains("AG-HOY-TEMPRANO")),
+                    () -> assertTrue(resultado.contains("AG-MANANA-TEMPRANO")));
+        }
+
+        @Test
+        @DisplayName("C29 - Una agenda sin huecos libres se sigue mostrando, con 0 libres, como información")
+        void agendaCompletaSeMuestra() {
+            // Preparar: los 4 huecos de AG-TAC bloqueados
+            AgendaRealizacion tac = agendas.buscarPorId("AG-TAC").orElseThrow();
+            for (LocalTime hora : tac.horasDeHueco()) {
+                tac.bloquear(hora, "Mantenimiento");
+            }
+            agendas.guardar(tac);
+            // Ejecutar
+            ResultadoAgenda completa = agendaDe(service.consultarAgendas(MEDICO, DatosConsultaAgendas.sinFiltros()),
+                    "AG-TAC");
+            // Comprobar
+            assertAll(
+                    () -> assertEquals(0, completa.huecosLibres()),
+                    () -> assertEquals(4, completa.huecos().size()));
         }
 
         @Test
