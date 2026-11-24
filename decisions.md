@@ -298,6 +298,26 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
   - Si otro médico que no tiene al paciente a su cargo (por ejemplo, el radiólogo que hizo la prueba) debe poder informarla.
   - Si un borrador abandonado (por ejemplo, de un médico que ya no trabaja en el servicio) debe poder reasignarse a otro médico.
 
+### D-24 — Gestión de agenda diaria de los médicos por el administrativo (CU27)
+
+- **Contexto y actor:** el personal **administrativo** gestiona las agendas de los médicos para cada día (RF027 / CU27), registrando y modificando eventos (consultas, guardias, reuniones, descansos, etc.). Solo un usuario con credencial de administrativo (`ADMINISTRATIVO`) puede acceder a esta funcionalidad (`SecurityException`).
+- **Paquetes:**
+  - El modelo de dominio de eventos y agenda diaria del médico se ubica en el paquete común `es.uclm.esi.iso2.servidor.agenda.medico` (`EventoAgendaMedico`, `TipoEvento`, `IEventoAgendaMedicoRepository`, `EventoAgendaMedicoRepositoryEnMemoria`).
+  - La lógica de servicio del administrativo se ubica en `es.uclm.esi.iso2.servidor.administracion.agendas` (`IGestionAgendaDiariaService`, `GestionAgendaDiariaServiceImpl`, `DatosCrearEvento`, `DatosModificarEvento`, `ResultadoEventoAgenda`, `FabricaGestionAgendaDiaria`).
+- **Modelo de evento y agenda:**
+  - Un evento representa una ocupación temporal de un médico en una fecha determinada: `id`, `idDoctor`, `fecha`, `horaInicio`, `horaFin`, `tipo` (`TipoEvento`: `CONSULTA`, `GUARDIA`, `REUNION`, `DOCENCIA`, `OTRO`), y `descripcion` (opcional o explicativa).
+  - La jornada/evento requiere `horaFin > horaInicio`.
+- **Detección de solapamientos (CA2):**
+  - Dos eventos del mismo médico en la misma fecha solapan si y solo si: `evento1.horaInicio < evento2.horaFin && evento1.horaFin > evento2.horaInicio`.
+  - Si se intenta crear un evento o modificar uno existente de modo que solape con otro evento ya existente del mismo médico en el mismo día (excluyendo el propio evento en caso de modificación), el servidor rechaza la operación lanzando `IllegalStateException` con un mensaje de advertencia explícito ("Conflicto: ya existe un evento programado para el doctor en esa franja horaria").
+- **Modificación:**
+  - Se permite modificar la franja horaria (`horaInicio`, `horaFin`), el `tipo` y la `descripcion`.
+  - El `id` y el `idDoctor` son inmutables para el evento.
+- **Cliente web:**
+  - Paquete `es.uclm.esi.iso2.cliente.web.administracion.agendas` (`AgendaDiariaControlador`, `AgendaDiariaHttp`, `VistaAgendaDiariaHtml`, `FormularioEvento`, `RespuestaAgendaDiaria`).
+  - Ruta `/agenda-diaria`, integrada en `AplicacionClienteWeb` y enlazada en el menú del administrativo en `VistaInicioHtml`.
+- **Versión:** `servidor` y `cliente-web` pasan a `1.9.0-SNAPSHOT`.
+
 ### D-25 — Configuración de parámetros del sistema por el administrador (CU32)
 
 - **Numeración:** la D-24 y la versión `1.9.0` las usa el CU27 (rama abierta), así que el CU32 toma la D-25 y la `1.10.0` para que no coincidan.

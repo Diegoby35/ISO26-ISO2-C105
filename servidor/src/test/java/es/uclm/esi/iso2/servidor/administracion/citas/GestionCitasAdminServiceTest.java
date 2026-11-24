@@ -316,5 +316,139 @@ class GestionCitasAdminServiceTest {
                     service.programarCita(ADMIN_VALIDO, citaOtraPersonaMismaSala)
             );
         }
+
+        @Test
+        @DisplayName("Conflicto si el doctor ya está ocupado a la misma hora al programar")
+        void doctorOcupadoLanzaExcepcion() {
+            // Preparar
+            service.programarCita(ADMIN_VALIDO, new DatosCrearCita("PAC-1", TipoCita.CONSULTA, "DOC-1", "CONS-1", fechaFuturaBase));
+
+            // Ejecutar y Comprobar
+            DatosCrearCita citaMismoDoctor = new DatosCrearCita("PAC-2", TipoCita.CONSULTA, "DOC-1", "CONS-2", fechaFuturaBase);
+            assertThrows(IllegalStateException.class, () ->
+                    service.programarCita(ADMIN_VALIDO, citaMismoDoctor)
+            );
+        }
+
+        @Test
+        @DisplayName("Conflicto si el paciente o la sala ya tienen otra cita en la nueva fecha al reprogramar")
+        void conflictosAlReprogramar() {
+            // Preparar
+            LocalDateTime fecha1 = fechaFuturaBase;
+            LocalDateTime fecha2 = fechaFuturaBase.plusDays(1);
+
+            // Cita 1 de PAC-1 y Cita 2 de PAC-2 (misma sala en fecha2)
+            ResultadoCita c1 = service.programarCita(ADMIN_VALIDO, new DatosCrearCita("PAC-1", TipoCita.PRUEBA_DIAGNOSTICA, null, "SALA-1", fecha1));
+            ResultadoCita c2 = service.programarCita(ADMIN_VALIDO, new DatosCrearCita("PAC-2", TipoCita.PRUEBA_DIAGNOSTICA, null, "SALA-1", fecha2));
+
+            // Intentar reprogramar c1 a fecha2 -> conflicto de sala
+            assertThrows(IllegalStateException.class, () ->
+                    service.reprogramarCita(ADMIN_VALIDO, c1.getIdCita(), fecha2)
+            );
+
+            // Otra cita de PAC-1 en fecha2 en otra sala
+            ResultadoCita c3 = service.programarCita(ADMIN_VALIDO, new DatosCrearCita("PAC-1", TipoCita.PRUEBA_DIAGNOSTICA, null, "SALA-2", fecha2));
+            // Intentar reprogramar c1 a fecha2 -> conflicto de paciente
+            assertThrows(IllegalStateException.class, () ->
+                    service.reprogramarCita(ADMIN_VALIDO, c1.getIdCita(), fecha2)
+            );
+        }
+    }
+
+    @Nested
+    @DisplayName("Validación exhaustiva de parámetros y ramas de entrada (CE, VL, ERR)")
+    class ValidacionesEntradaTest {
+
+        @Test
+        @DisplayName("Constructor con reloj por defecto funciona correctamente")
+        void constructorPorDefecto() {
+            GestionCitasAdminServiceImpl srv = new GestionCitasAdminServiceImpl(citaRepository, controlAcceso);
+            assertNotNull(srv);
+        }
+
+        @Test
+        @DisplayName("Constructor rechaza argumentos nulos")
+        void constructorNulos() {
+            assertThrows(NullPointerException.class, () -> new GestionCitasAdminServiceImpl(null, controlAcceso, fixedClock));
+            assertThrows(NullPointerException.class, () -> new GestionCitasAdminServiceImpl(citaRepository, null, fixedClock));
+            assertThrows(NullPointerException.class, () -> new GestionCitasAdminServiceImpl(citaRepository, controlAcceso, null));
+        }
+
+        @Test
+        @DisplayName("Validaciones de usuario administrativo (nulo, vacío, espacios o no autorizado)")
+        void validacionesUsuarioAdmin() {
+            assertThrows(SecurityException.class, () -> service.programarCita(null, null));
+            assertThrows(SecurityException.class, () -> service.programarCita("", null));
+            assertThrows(SecurityException.class, () -> service.programarCita("   ", null));
+
+            assertThrows(SecurityException.class, () -> service.cancelarCita(USUARIO_NO_ADMIN, "C-1"));
+            assertThrows(SecurityException.class, () -> service.consultarCita(USUARIO_NO_ADMIN, "C-1"));
+            assertThrows(SecurityException.class, () -> service.consultarHistorialPaciente(USUARIO_NO_ADMIN, "PAC-1"));
+        }
+
+        @Test
+        @DisplayName("Validaciones de datos de creación de cita (nulos, vacíos y fechas pasadas)")
+        void validacionesCreacionCita() {
+            assertThrows(IllegalArgumentException.class, () -> service.programarCita(ADMIN_VALIDO, null));
+
+            // Paciente inválido
+            assertThrows(IllegalArgumentException.class, () ->
+                    service.programarCita(ADMIN_VALIDO, new DatosCrearCita(null, TipoCita.CONSULTA, "D-1", "S-1", fechaFuturaBase)));
+            assertThrows(IllegalArgumentException.class, () ->
+                    service.programarCita(ADMIN_VALIDO, new DatosCrearCita("   ", TipoCita.CONSULTA, "D-1", "S-1", fechaFuturaBase)));
+
+            // Tipo cita nulo
+            assertThrows(IllegalArgumentException.class, () ->
+                    service.programarCita(ADMIN_VALIDO, new DatosCrearCita("PAC-1", null, "D-1", "S-1", fechaFuturaBase)));
+
+            // FechaHora nula o pasada
+            assertThrows(IllegalArgumentException.class, () ->
+                    service.programarCita(ADMIN_VALIDO, new DatosCrearCita("PAC-1", TipoCita.CONSULTA, "D-1", "S-1", null)));
+            assertThrows(IllegalArgumentException.class, () ->
+                    service.programarCita(ADMIN_VALIDO, new DatosCrearCita("PAC-1", TipoCita.CONSULTA, "D-1", "S-1", LocalDateTime.now(fixedClock).minusMinutes(1))));
+
+            // Consulta con doctor vacío o espacios
+            assertThrows(IllegalArgumentException.class, () ->
+                    service.programarCita(ADMIN_VALIDO, new DatosCrearCita("PAC-1", TipoCita.CONSULTA, "   ", "S-1", fechaFuturaBase)));
+
+            // Prueba con sala vacía o espacios
+            assertThrows(IllegalArgumentException.class, () ->
+                    service.programarCita(ADMIN_VALIDO, new DatosCrearCita("PAC-1", TipoCita.PRUEBA_DIAGNOSTICA, null, null, fechaFuturaBase)));
+            assertThrows(IllegalArgumentException.class, () ->
+                    service.programarCita(ADMIN_VALIDO, new DatosCrearCita("PAC-1", TipoCita.PRUEBA_DIAGNOSTICA, null, "   ", fechaFuturaBase)));
+        }
+
+        @Test
+        @DisplayName("Validaciones en reprogramación de cita")
+        void validacionesReprogramacion() {
+            assertThrows(IllegalArgumentException.class, () -> service.reprogramarCita(ADMIN_VALIDO, null, fechaFuturaBase));
+            assertThrows(IllegalArgumentException.class, () -> service.reprogramarCita(ADMIN_VALIDO, "   ", fechaFuturaBase));
+            assertThrows(IllegalArgumentException.class, () -> service.reprogramarCita(ADMIN_VALIDO, "C-1", null));
+            assertThrows(IllegalArgumentException.class, () -> service.reprogramarCita(ADMIN_VALIDO, "C-1", LocalDateTime.now(fixedClock).minusSeconds(1)));
+            assertThrows(IllegalArgumentException.class, () -> service.reprogramarCita(ADMIN_VALIDO, "ID-INEXISTENTE", fechaFuturaBase));
+        }
+
+        @Test
+        @DisplayName("Validaciones en cancelación y consulta de cita")
+        void validacionesCancelacionYConsulta() {
+            // Cancelar
+            assertThrows(IllegalArgumentException.class, () -> service.cancelarCita(ADMIN_VALIDO, null));
+            assertThrows(IllegalArgumentException.class, () -> service.cancelarCita(ADMIN_VALIDO, "  "));
+            assertThrows(IllegalArgumentException.class, () -> service.cancelarCita(ADMIN_VALIDO, "ID-INEXISTENTE"));
+
+            // Cancelar cita existente
+            ResultadoCita creada = service.programarCita(ADMIN_VALIDO, new DatosCrearCita("PAC-1", TipoCita.PRUEBA_DIAGNOSTICA, null, "SALA-1", fechaFuturaBase));
+            ResultadoCita cancelada = service.cancelarCita(ADMIN_VALIDO, creada.getIdCita());
+            assertEquals(EstadoCita.CANCELADA, cancelada.getEstado());
+
+            // Consultar cita
+            assertThrows(IllegalArgumentException.class, () -> service.consultarCita(ADMIN_VALIDO, null));
+            assertThrows(IllegalArgumentException.class, () -> service.consultarCita(ADMIN_VALIDO, "  "));
+            assertThrows(IllegalArgumentException.class, () -> service.consultarCita(ADMIN_VALIDO, "ID-INEXISTENTE"));
+
+            // Consultar historial paciente
+            assertThrows(IllegalArgumentException.class, () -> service.consultarHistorialPaciente(ADMIN_VALIDO, null));
+            assertThrows(IllegalArgumentException.class, () -> service.consultarHistorialPaciente(ADMIN_VALIDO, "   "));
+        }
     }
 }
