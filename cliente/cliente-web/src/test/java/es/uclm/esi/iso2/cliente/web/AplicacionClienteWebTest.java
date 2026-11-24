@@ -98,6 +98,7 @@ class AplicacionClienteWebTest {
             HttpResponse<String> cu18 = get("/informes");
             HttpResponse<String> cu20 = get("/realizacion");
             HttpResponse<String> cu25 = get("/citas");
+            HttpResponse<String> cu32 = get("/configuracion");
             HttpResponse<String> cu33 = get("/roles");
             HttpResponse<String> cu35 = get("/auditoria");
             HttpResponse<String> desconocida = get("/desconocida");
@@ -111,6 +112,7 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(cu18.body().contains("Crear el informe de una prueba")),
                     () -> assertTrue(cu20.body().contains("Registrar la realización de una prueba")),
                     () -> assertTrue(cu25.body().contains("Gestión de citas")),
+                    () -> assertTrue(cu32.body().contains("Configuración de parámetros del sistema")),
                     () -> assertTrue(cu33.body().contains("Roles y permisos")),
                     () -> assertTrue(cu35.body().contains("Auditoría de accesos a datos clínicos")),
                     () -> assertEquals(200, cu33.statusCode()),
@@ -184,6 +186,40 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(despues.contains("REALIZADA")),
                     () -> assertTrue(filaDe("SOL-EJ-5", solicitudesAntes).contains("CITADA")),
                     () -> assertTrue(filaDe("SOL-EJ-5", solicitudesDespues).contains("REALIZADA")));
+        }
+
+        @Test
+        @DisplayName("un tipo de prueba que da de alta el administrador (CU32) se puede solicitar al momento (CU11)")
+        void tipoDePruebaNuevoEnElCatalogo() throws IOException, InterruptedException {
+            // Preparar
+            String solicitud = "idMedico=MED-1&idPaciente=PAC-1&codigoTipoPrueba=ECO-PELV"
+                    + "&indicacionClinica=Dolor&justificacion=Descartar+quiste&prioridad=ORDINARIA";
+            String antes = post("/solicitudes", solicitud).body();
+            // Ejecutar
+            post("/configuracion/tipo-prueba", "idAdministrador=ADMIN-1&codigo=ECO-PELV&nombre=Ecograf%C3%ADa+p%C3%A9lvica"
+                    + "&modalidad=ECOGRAFIA&preparacion=Vejiga+llena");
+            String despues = post("/solicitudes", solicitud).body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(antes.contains("no está en el catálogo")),
+                    () -> assertTrue(despues.contains("Solicitud registrada")),
+                    () -> assertTrue(get("/solicitudes").body().contains("ECO-PELV")));
+        }
+
+        @Test
+        @DisplayName("el horario de citación que cambia el administrador (CU32) se aplica a la siguiente cita (CU25)")
+        void horarioDeCitacionAplicado() throws IOException, InterruptedException {
+            // Preparar: el lunes 23 de noviembre de 2026 es día laborable en el horario de ejemplo
+            String cita = "idAdministrativo=ADMVO-1&idPaciente=PAC-2&tipoCita=PRUEBA_DIAGNOSTICA"
+                    + "&idSalaOEquipo=SALA-RX-1&fechaHora=2026-11-23T10%3A00";
+            // Ejecutar: solo se cita los sábados
+            post("/configuracion/horario", "idAdministrador=ADMIN-1&dia_SATURDAY=si&apertura=09%3A00&cierre=14%3A00");
+            String rechazada = post("/citas/programar", cita).body();
+            String aceptada = post("/citas/programar", cita.replace("2026-11-23", "2026-11-28")).body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(rechazada.contains("fuera del horario de citación")),
+                    () -> assertTrue(aceptada.contains("Cita programada correctamente")));
         }
 
         @Test

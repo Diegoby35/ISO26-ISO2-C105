@@ -4,6 +4,8 @@ import es.uclm.esi.iso2.servidor.cita.Cita;
 import es.uclm.esi.iso2.servidor.cita.EstadoCita;
 import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
 import es.uclm.esi.iso2.servidor.cita.TipoCita;
+import es.uclm.esi.iso2.servidor.configuracion.HorarioCitacion;
+import es.uclm.esi.iso2.servidor.configuracion.IParametrosCitacion;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -26,15 +28,26 @@ public class GestionCitasAdminServiceImpl implements IGestionCitasAdminService {
     private final ICitaRepository citaRepository;
     private final IControlAccesoAdministrativo controlAcceso;
     private final Clock clock;
+    private final IParametrosCitacion parametrosCitacion;
 
     public GestionCitasAdminServiceImpl(ICitaRepository citaRepository, IControlAccesoAdministrativo controlAcceso) {
         this(citaRepository, controlAcceso, Clock.systemDefaultZone());
     }
 
     public GestionCitasAdminServiceImpl(ICitaRepository citaRepository, IControlAccesoAdministrativo controlAcceso, Clock clock) {
+        this(citaRepository, controlAcceso, clock, HorarioCitacion::sinRestricciones);
+    }
+
+    /**
+     * Con los parámetros de citación que configura el administrador (CU32, D-25). Se leen en cada
+     * operación, así que un cambio de horario se aplica a la siguiente cita sin reiniciar nada.
+     */
+    public GestionCitasAdminServiceImpl(ICitaRepository citaRepository, IControlAccesoAdministrativo controlAcceso,
+                                        Clock clock, IParametrosCitacion parametrosCitacion) {
         this.citaRepository = Objects.requireNonNull(citaRepository, "El repositorio de citas no puede ser nulo");
         this.controlAcceso = Objects.requireNonNull(controlAcceso, "El control de acceso no puede ser nulo");
         this.clock = Objects.requireNonNull(clock, "El reloj no puede ser nulo");
+        this.parametrosCitacion = Objects.requireNonNull(parametrosCitacion, "Los parámetros de citación no pueden ser nulos");
     }
 
     @Override
@@ -82,6 +95,7 @@ public class GestionCitasAdminServiceImpl implements IGestionCitasAdminService {
         if (nuevaFechaHora.isBefore(LocalDateTime.now(clock))) {
             throw new IllegalArgumentException("La nueva fecha y hora no puede pertenecer al pasado");
         }
+        comprobarHorarioCitacion(nuevaFechaHora);
 
         Cita cita = citaRepository.buscarPorId(idCita.trim())
                 .orElseThrow(() -> new IllegalArgumentException("Cita no encontrada con identificador: " + idCita));
@@ -155,6 +169,15 @@ public class GestionCitasAdminServiceImpl implements IGestionCitasAdminService {
         }
     }
 
+    /** La cita debe caer en un día y una franja del horario de citación vigente (CU32, D-25). */
+    private void comprobarHorarioCitacion(LocalDateTime fechaHora) {
+        HorarioCitacion horario = parametrosCitacion.horario();
+        if (!horario.permite(fechaHora)) {
+            throw new IllegalArgumentException("La fecha y hora está fuera del horario de citación ("
+                    + horario.apertura() + " a " + horario.cierre() + ", días laborables configurados)");
+        }
+    }
+
     private void validarDatosCreacion(DatosCrearCita datos) {
         if (datos == null) {
             throw new IllegalArgumentException("Los datos de la cita no pueden ser nulos");
@@ -171,6 +194,7 @@ public class GestionCitasAdminServiceImpl implements IGestionCitasAdminService {
         if (datos.getFechaHora().isBefore(LocalDateTime.now(clock))) {
             throw new IllegalArgumentException("La fecha y hora de la cita no puede pertenecer al pasado");
         }
+        comprobarHorarioCitacion(datos.getFechaHora());
 
         // Criterio CA1: Variación según el tipo de cita
         if (datos.getTipoCita() == TipoCita.CONSULTA) {
