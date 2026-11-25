@@ -6,6 +6,7 @@ import java.util.Set;
 
 import es.uclm.esi.iso2.servidor.catalogo.CatalogoPruebasEnMemoria;
 import es.uclm.esi.iso2.servidor.catalogo.ICatalogoPruebas;
+import es.uclm.esi.iso2.servidor.paciente.IRegistroPacientes;
 import es.uclm.esi.iso2.servidor.paciente.RegistroPacientesEnMemoria;
 import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
 import es.uclm.esi.iso2.servidor.solicitud.SolicitudRepositoryEnMemoria;
@@ -35,12 +36,19 @@ public final class FabricaSolicitudPruebas {
     /** Variante que además recibe el catálogo que configura el administrador (CU32, D-25). */
     public static ISolicitudPruebasService crearConDatosDeEjemplo(ISolicitudRepository repositorio,
                                                                   ICatalogoPruebas catalogo) {
+        return crearConDatosDeEjemplo(repositorio, catalogo, new RegistroPacientesEnMemoria(Map.of(
+                "PAC-1", Set.of(MEDICO_EJEMPLO),
+                "PAC-2", Set.of(OTRO_MEDICO_EJEMPLO),
+                "PAC-3", Set.of(MEDICO_EJEMPLO, OTRO_MEDICO_EJEMPLO))));
+    }
+
+    /** Variante que además recibe el registro de pacientes que gestiona el administrativo (CU23, D-21). */
+    public static ISolicitudPruebasService crearConDatosDeEjemplo(ISolicitudRepository repositorio,
+                                                                  ICatalogoPruebas catalogo,
+                                                                  IRegistroPacientes registroPacientes) {
         return new SolicitudPruebasServiceImpl(
                 new ControlAccesoMedicoEnMemoria(Set.of(MEDICO_EJEMPLO, OTRO_MEDICO_EJEMPLO)),
-                new RegistroPacientesEnMemoria(Map.of(
-                        "PAC-1", Set.of(MEDICO_EJEMPLO),
-                        "PAC-2", Set.of(OTRO_MEDICO_EJEMPLO),
-                        "PAC-3", Set.of(MEDICO_EJEMPLO, OTRO_MEDICO_EJEMPLO))),
+                registroPacientes,
                 catalogo,
                 repositorio,
                 Clock.systemDefaultZone());
