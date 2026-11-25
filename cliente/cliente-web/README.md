@@ -67,6 +67,26 @@ Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/informes> (ta
 
 Las pruebas que se registran en el CU20 (`/realizacion`) se pueden informar después aquí. Por ejemplo, `CITA-EJ-4` con `MED-1`.
 
+## CU23 - Dar de alta y modificar datos de los pacientes
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.administracion.pacientes` (actor administrativo, funcionalidad pacientes), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
+
+- **Vista:** `VistaPacientesHtml` genera el acceso, el listado con su buscador, el formulario de alta y la ficha de un paciente para modificarla.
+- **Controlador:** `PacientesControlador` llama al contrato del servidor (`IGestionPacientesService`).
+- **HTTP:** `PacientesHttp` atiende la ruta `/pacientes` (`/alta` y `/ficha`, que solo guardan por POST).
+
+Las fichas son también el registro de pacientes del CU11 y del CU18, y cada acceso queda en la auditoría del CU35 (D-21).
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/pacientes?idAdministrativo=ADMVO-1> (también desde el menú del administrativo). Datos de ejemplo (ficticios):
+
+| Paciente | DNI/NIE | Nombre | Médico a cargo |
+|---|---|---|---|
+| `PAC-1` | `00000000T` | Ana Ejemplo Uno | `MED-1` |
+| `PAC-2` | `00000001R` | Luis Ejemplo Dos | `MED-2` |
+| `PAC-3` | `X0000000T` | Sofía Ejemplo Tres | `MED-1` y `MED-2` |
+
+Para probarlo: dar de alta a alguien con el DNI `12345678Z`; repetirlo (conflicto) o cambiarle la letra (no válido). Los accesos se ven en <http://localhost:8080/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-1>. Cualquier usuario que no sea `ADMVO-1` se rechaza por permisos.
+
 ## CU32 - Configurar parámetros del sistema
 
 MVC en el paquete `es.uclm.esi.iso2.cliente.web.administrador.configuracion` (actor administrador, funcionalidad configuración), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
