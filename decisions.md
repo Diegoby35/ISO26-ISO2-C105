@@ -345,7 +345,7 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
   - Ruta `/agenda-diaria`, integrada en `AplicacionClienteWeb` y enlazada en el menú del administrativo en `VistaInicioHtml`.
 - **Integración con citación (CU25) y diferencia con agendas de realización (CU16/CU17):** a diferencia de `AgendaRealizacion` (D-14), que modela huecos de salas y equipos radiológicos, `EventoAgendaMedico` modela la jornada del facultativo. Ambos repositorios se comparten en `AplicacionClienteWeb` (D-17): al programar o reprogramar una cita con médico (CU25), se rechaza cualquier franja que solape con eventos incompatibles de su agenda diaria (`GUARDIA`, `REUNION`, `DOCENCIA`, `OTRO`), permitiendo citas dentro de bloques `CONSULTA` o sin evento previo; inversamente, el CU27 impide registrar eventos incompatibles en franjas donde el médico ya tenga citas activas.
 - **Versión preliminar:** `servidor` y `cliente-web` pasan a `1.9.0-SNAPSHOT`.
-- **Version definitiva:** Despues de añadir posteriormente la integración citada mas arriba entre el CU25 y el CU16 y 17 se decide actualizar el patch de la version de `servidor` y `cliente-web` que antes de la modificación eran `1.12.1-SNAPSHOT` ambas y ahora pasan a ser `1.12.1-SNAPSHOT` ambas también. 
+- **Version definitiva:** Despues de añadir posteriormente la integración citada mas arriba entre el CU27 y el CU16 y 17 se decide actualizar el patch de la version de `servidor` y `cliente-web` que antes de la modificación eran `1.12.1-SNAPSHOT` ambas y ahora pasan a ser `1.12.2-SNAPSHOT` ambas también. 
 
 ### D-25 — Configuración de parámetros del sistema por el administrador (CU32)
 
