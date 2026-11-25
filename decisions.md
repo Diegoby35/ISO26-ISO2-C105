@@ -372,6 +372,13 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
   - Si un tipo de prueba debe poder darse de baja (por ejemplo, marcándolo como inactivo para que no se pueda solicitar, sin borrarlo).
   - Si el horario debe ser distinto por sala o equipo, o tener festivos.
 
+### D-26 — Duración estándar de franja para detección de solapamientos en citas (CU25)
+
+- **Contexto:** en la implementación inicial del CU25 (D-12), la comprobación de conflictos en `ICitaRepository` comparaba únicamente el instante exacto de inicio (`isEqual`), permitiendo programar dos citas solapadas dentro de la misma franja horaria en una misma sala o recurso (por ejemplo, a las 10:00 y a las 10:05).
+- **Decisión:** ante la ausencia de una duración explícita en el modelo de `Cita` (D-12), se establece una duración estándar de franja de **15 minutos** en `IParametrosCitacion` (`duracionCitaMinutos()`, D-25), alineada con la granularidad de los huecos de `AgendaRealizacion` en el CU16/CU17 (D-14, D-16). Dos citas activas (`PROGRAMADA` o `REPROGRAMADA`) sobre el mismo recurso (sala/equipo, doctor o paciente) solapan si `inicioExistente < finNueva && finExistente > inicioNueva`.
+- **Compatibilidad y contratos:** `CitaRepositoryEnMemoria` recibe `IParametrosCitacion` como única fuente de verdad (manteniendo un constructor por defecto sin argumentos para no romper fábricas ni pruebas existentes) y normaliza los identificadores con `.trim()`. Se conservan las firmas de 3 parámetros de `ICitaRepository` mediante sobrecargas `default` para mantener intacta la integración con el CU16 (D-14).
+- **Pendiente del equipo:** vincular la duración de las citas de tipo `PRUEBA_DIAGNOSTICA` con la duración estimada definida en el catálogo de tipos de prueba (D-06) y permitir que el administrador configure este parámetro desde el CU32 (D-25).
+
 ## Límites de la línea base
 
 Las decisiones anteriores son una propuesta inicial para revisión del equipo. No constituyen aprobación de requisitos clínicos ni sustituyen las decisiones humanas que se deben justificar en la memoria. Las funcionalidades existentes en el código deben evaluarse frente a los casos de uso y sus contratos antes de considerarse completas.

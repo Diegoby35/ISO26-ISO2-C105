@@ -59,4 +59,16 @@ public interface ICitaRepository {
      * Limpia el repositorio (método de utilidad para pruebas).
      */
     void limpiar();
+
+    default boolean existeConflictoDoctor(String idDoctor, LocalDateTime fechaHora, int duracionMinutos, String idCitaExcluir) {
+        return existeConflictoDoctor(idDoctor, fechaHora, idCitaExcluir);
+    }
+
+    default boolean existeConflictoPaciente(String idPaciente, LocalDateTime fechaHora, int duracionMinutos, String idCitaExcluir) {
+        return existeConflictoPaciente(idPaciente, fechaHora, idCitaExcluir);
+    }
+
+    default boolean existeConflictoSala(String idSalaOEquipo, LocalDateTime fechaHora, int duracionMinutos, String idCitaExcluir) {
+        return existeConflictoSala(idSalaOEquipo, fechaHora, idCitaExcluir);
+    }
 }

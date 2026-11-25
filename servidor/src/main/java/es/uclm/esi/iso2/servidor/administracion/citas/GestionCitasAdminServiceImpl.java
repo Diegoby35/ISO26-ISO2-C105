@@ -55,14 +55,15 @@ public class GestionCitasAdminServiceImpl implements IGestionCitasAdminService {
         validarPermisosAdministrativo(idUsuarioAdmin);
         validarDatosCreacion(datos);
 
-        // Comprobación de conflictos de agenda
-        if (citaRepository.existeConflictoPaciente(datos.getIdPaciente(), datos.getFechaHora(), null)) {
+       // En programarCita:
+        int duracion = parametrosCitacion.duracionCitaMinutos();
+        if (citaRepository.existeConflictoPaciente(datos.getIdPaciente(), datos.getFechaHora(), duracion, null)) {
             throw new IllegalStateException("El paciente ya tiene una cita activa asignada en ese horario");
         }
-        if (datos.getIdDoctor() != null && citaRepository.existeConflictoDoctor(datos.getIdDoctor(), datos.getFechaHora(), null)) {
+        if (datos.getIdDoctor() != null && citaRepository.existeConflictoDoctor(datos.getIdDoctor(), datos.getFechaHora(), duracion, null)) {
             throw new IllegalStateException("El doctor ya tiene una cita activa asignada en ese horario");
         }
-        if (datos.getIdSalaOEquipo() != null && citaRepository.existeConflictoSala(datos.getIdSalaOEquipo(), datos.getFechaHora(), null)) {
+        if (datos.getIdSalaOEquipo() != null && citaRepository.existeConflictoSala(datos.getIdSalaOEquipo(), datos.getFechaHora(), duracion, null)) {
             throw new IllegalStateException("La sala o equipo ya se encuentra ocupada en ese horario");
         }
 
@@ -101,13 +102,16 @@ public class GestionCitasAdminServiceImpl implements IGestionCitasAdminService {
                 .orElseThrow(() -> new IllegalArgumentException("Cita no encontrada con identificador: " + idCita));
 
         // Validar que no existan conflictos en el nuevo horario para el mismo paciente, doctor o sala
-        if (citaRepository.existeConflictoPaciente(cita.getIdPaciente(), nuevaFechaHora, cita.getId())) {
+        // En programarCita:
+        // En reprogramarCita:
+        int duracion = parametrosCitacion.duracionCitaMinutos();
+        if (citaRepository.existeConflictoPaciente(cita.getIdPaciente(), nuevaFechaHora, duracion, cita.getId())) {
             throw new IllegalStateException("El paciente ya tiene otra cita en el nuevo horario seleccionado");
         }
-        if (cita.getIdDoctor() != null && citaRepository.existeConflictoDoctor(cita.getIdDoctor(), nuevaFechaHora, cita.getId())) {
+        if (cita.getIdDoctor() != null && citaRepository.existeConflictoDoctor(cita.getIdDoctor(), nuevaFechaHora, duracion, cita.getId())) {
             throw new IllegalStateException("El doctor ya tiene otra cita en el nuevo horario seleccionado");
         }
-        if (cita.getIdSalaOEquipo() != null && citaRepository.existeConflictoSala(cita.getIdSalaOEquipo(), nuevaFechaHora, cita.getId())) {
+        if (cita.getIdSalaOEquipo() != null && citaRepository.existeConflictoSala(cita.getIdSalaOEquipo(), nuevaFechaHora, duracion, cita.getId())) {
             throw new IllegalStateException("La sala o equipo ya se encuentra ocupada en el nuevo horario seleccionado");
         }
 
