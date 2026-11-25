@@ -228,7 +228,6 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Efectos:** la cita pasa a `REALIZADA` (nunca se borra, D-12), la solicitud pasa a `REALIZADA` y se guarda el registro con la fecha y hora, las observaciones (incluidas las incidencias), las confirmaciones y el médico que lo registra. Se acepta una solicitud `PENDIENTE` o `CITADA`, porque la citación todavía no la pasa a `CITADA`.
 - **Cliente web:** pantalla propia en `cliente.web.medico.realizacion` (ruta `/realizacion`). Las casillas de preparación y consentimiento solo aparecen si el resultado del servidor dice que el tipo de prueba las exige (D-17).
 - **Datos compartidos:** en `AplicacionClienteWeb.registrarRutas` el CU20 recibe las mismas citas que el CU16 y el CU25 y el mismo repositorio de solicitudes que el CU11 y el CU14 (D-19). Así, una prueba que registra el médico aparece `REALIZADA` en las citas del administrativo y en las solicitudes del médico. Sus datos de ejemplo usan identificadores propios (`SOL-EJ-5`, `SOL-EJ-6`) para no pisar los del CU14.
-- **Pendiente:** el formulario del CU25 en el cliente web todavía no pide la solicitud al programar una cita. Mientras tanto, la pantalla del CU20 se prueba con las citas de ejemplo de su fábrica.
 - **Dependencia y versión:** depende del CU25 (citas) y del CU11 (solicitudes), ya en `develop`; el CU18 depende de él. El módulo `servidor` y `cliente-web` pasan a `1.6.0-SNAPSHOT`.
 
 ### D-21 — Alta y modificación de los datos de los pacientes (CU23)

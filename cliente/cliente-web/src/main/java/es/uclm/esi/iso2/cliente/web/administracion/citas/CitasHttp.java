@@ -38,7 +38,7 @@ public final class CitasHttp {
         String html;
         if (post && RUTA_PROGRAMAR.equals(ruta)) {
             FormularioCita formulario = new FormularioCita(campos.get("idPaciente"), campos.get("tipoCita"),
-                    campos.get("idDoctor"), campos.get("idSalaOEquipo"), campos.get("fechaHora"));
+                    campos.get("idDoctor"), campos.get("idSalaOEquipo"), campos.get("fechaHora"), campos.get("idSolicitud"));
             RespuestaCitas respuesta = controlador.programar(idAdministrativo, formulario);
             html = respuesta.esCorrecta()
                     ? VistaCitasHtml.citas(idAdministrativo, "Cita programada", respuesta)
