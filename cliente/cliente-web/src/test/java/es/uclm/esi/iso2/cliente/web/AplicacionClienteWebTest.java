@@ -97,6 +97,7 @@ class AplicacionClienteWebTest {
             HttpResponse<String> cu17 = get("/consulta-agendas");
             HttpResponse<String> cu18 = get("/informes");
             HttpResponse<String> cu20 = get("/realizacion");
+            HttpResponse<String> cu23 = get("/pacientes");
             HttpResponse<String> cu25 = get("/citas");
             HttpResponse<String> cu32 = get("/configuracion");
             HttpResponse<String> cu33 = get("/roles");
@@ -111,6 +112,7 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(cu17.body().contains("Consultar agendas de realización")),
                     () -> assertTrue(cu18.body().contains("Crear el informe de una prueba")),
                     () -> assertTrue(cu20.body().contains("Registrar la realización de una prueba")),
+                    () -> assertTrue(cu23.body().contains("Ver los pacientes")),
                     () -> assertTrue(cu25.body().contains("Gestión de citas")),
                     () -> assertTrue(cu32.body().contains("Configuración de parámetros del sistema")),
                     () -> assertTrue(cu33.body().contains("Roles y permisos")),
@@ -220,6 +222,45 @@ class AplicacionClienteWebTest {
             assertAll(
                     () -> assertTrue(rechazada.contains("fuera del horario de citación")),
                     () -> assertTrue(aceptada.contains("Cita programada correctamente")));
+        }
+
+        @Test
+        @DisplayName("un paciente modificado por el administrativo (CU23) lo siguen reconociendo el CU11 y el CU18, y queda auditado (CU35)")
+        void pacienteModificado() throws IOException, InterruptedException {
+            // Ejecutar
+            String modificada = post("/pacientes/ficha", "idAdministrativo=ADMVO-1&idPaciente=PAC-1&documento=12345678Z"
+                    + "&nombre=Ana+Mar%C3%ADa&apellidos=Ejemplo&fechaNacimiento=1980-01-01").body();
+            String listado = get("/pacientes?idAdministrativo=ADMVO-1").body();
+            String solicitud = post("/solicitudes", "idMedico=MED-1&idPaciente=PAC-1&codigoTipoPrueba=MAMO"
+                    + "&indicacionClinica=Cribado&justificacion=Control&prioridad=ORDINARIA").body();
+            String informe = get("/informes?idMedico=MED-1&idCita=CITA-EJ-6").body();
+            String auditoria = get("/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-1").body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(modificada.contains("Datos del paciente PAC-1 modificados.")),
+                    () -> assertTrue(listado.contains("<td>PAC-1</td><td>12345678Z</td><td>Ejemplo</td><td>Ana María</td>")),
+                    () -> assertTrue(solicitud.contains("Solicitud registrada")),
+                    () -> assertTrue(informe.contains("Guardar borrador")),
+                    () -> assertTrue(auditoria.contains("<td>ADMVO-1</td><td>CU23</td><td>MODIFICAR</td><td>FICHA_PACIENTE</td>")));
+        }
+
+        @Test
+        @DisplayName("un paciente recién dado de alta (CU23) no se puede solicitar sin médico a cargo (CU11) y un intento denegado se audita (CU35)")
+        void pacienteNuevo() throws IOException, InterruptedException {
+            // Ejecutar
+            String alta = post("/pacientes/alta", "idAdministrativo=ADMVO-1&documento=12345678Z&nombre=Eva&apellidos=Ruiz"
+                    + "&fechaNacimiento=2000-02-29").body();
+            String id = alta.replaceAll("(?s).*Paciente (PAC-[0-9A-F]{8}) dado de alta.*", "$1");
+            String solicitud = post("/solicitudes", "idMedico=MED-1&idPaciente=" + id + "&codigoTipoPrueba=MAMO"
+                    + "&indicacionClinica=Cribado&justificacion=Control&prioridad=ORDINARIA").body();
+            get("/pacientes/ficha?idAdministrativo=MED-1&idPaciente=" + id);
+            String auditoria = get("/auditoria?idAdministrador=ADMIN-1&idPaciente=" + id).body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(solicitud.contains("no está a cargo de este médico")),
+                    () -> assertTrue(auditoria.contains("<td>ADMVO-1</td><td>CU23</td><td>CREAR</td>")),
+                    () -> assertTrue(auditoria.contains("<td>MED-1</td><td>CU23</td><td>CONSULTAR</td>")),
+                    () -> assertTrue(auditoria.contains("DENEGADO")));
         }
 
         @Test

@@ -231,6 +231,33 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Pendiente:** el formulario del CU25 en el cliente web todavía no pide la solicitud al programar una cita. Mientras tanto, la pantalla del CU20 se prueba con las citas de ejemplo de su fábrica.
 - **Dependencia y versión:** depende del CU25 (citas) y del CU11 (solicitudes), ya en `develop`; el CU18 depende de él. El módulo `servidor` y `cliente-web` pasan a `1.6.0-SNAPSHOT`.
 
+### D-21 — Alta y modificación de los datos de los pacientes (CU23)
+
+- **Numeración y rama:** usa el número reservado para el CU23 (ver D-22). Sustituye al PR #180, que se cerró por conflictos con `develop`; se rehace en `feature/CU23` desde `develop` actualizado, aprovechando su validación del DNI/NIE.
+- **Campos de la ficha:** el issue #8 los dejaba para el análisis.
+  - Obligatorios: DNI/NIE, nombre (hasta 60 caracteres), apellidos (hasta 100) y fecha de nacimiento (no futura; puede ser hoy, por los recién nacidos).
+  - Opcionales: teléfono (de 9 a 15 cifras, con `+` si lleva prefijo) y correo electrónico (hasta 254 caracteres).
+  - El identificador (`PAC-…`) lo genera el servidor y no cambia nunca, porque lo guardan las solicitudes, las citas y los informes.
+- **Reglas de identidad:** `DocumentoIdentidad` comprueba el formato y la letra de control, y guarda siempre el documento sin espacios ni guiones y en mayúsculas. Dos pacientes no pueden tener el mismo DNI/NIE (`IllegalStateException`). Se puede corregir el DNI/NIE de un paciente; el anterior queda libre.
+- **Paquetes:**
+  - El modelo compartido está en `es.uclm.esi.iso2.servidor.paciente` (`FichaPaciente`, `DocumentoIdentidad`, `IPacienteRepository`, `PacienteRepositoryEnMemoria`), junto al `IRegistroPacientes` que ya existía.
+  - La lógica está en `es.uclm.esi.iso2.servidor.administracion.pacientes` (`IGestionPacientesService`, `GestionPacientesServiceImpl`, `DatosPaciente`, `ResultadoPaciente`, `ResultadoListadoPacientes`, `FabricaGestionPacientes`).
+- **Permisos:** solo el personal administrativo (`ADMVO-1`), con el mismo `IControlAccesoAdministrativo` del CU25. Se comprueban antes que los datos (`SecurityException`). El administrador del sistema (`ADMIN-1`) no es administrativo y no accede.
+- **"El cambio se ve reflejado en todo el sistema" (CA2):** `IPacienteRepository` es también el `IRegistroPacientes` del sistema. `AplicacionClienteWeb` crea **un solo repositorio de fichas** y se lo pasa al CU11 y al CU18, los dos casos de uso que comprueban pacientes. No cambia ni la interfaz `IRegistroPacientes` ni la lógica de esos casos de uso: la fábrica del CU11 tiene una variante más y la del CU18 ya la tenía (D-23). Hoy ninguna otra pantalla muestra el nombre del paciente; las que lo necesiten deben leerlo de este repositorio y no guardar una copia.
+- **Médicos a cargo:** el CU23 no los asigna ni los cambia. Un paciente recién dado de alta existe en el sistema, pero ningún médico puede pedirle pruebas todavía (D-11).
+- **Concurrencia:** comprobar que el documento no se repite y guardar la ficha es una sola operación sincronizada del repositorio. Hay un test con 8 altas a la vez del mismo documento: entra una.
+- **Auditoría (D-22):** se monta con el decorador `GestionPacientesServiceAuditado`, con `TipoRecursoClinico.FICHA_PACIENTE`.
+  - Dar de alta es `CREAR`, modificar es `MODIFICAR` y ver una ficha es `CONSULTAR`. El listado deja una traza por ficha mostrada.
+  - Lo rechazado por permisos queda `DENEGADO`, sin leer ninguna ficha. Los errores de datos o de estado no se registran. La traza no copia los datos de la ficha.
+- **Cliente web:** paquete `cliente.web.administracion.pacientes` (`PacientesControlador`, `PacientesHttp`, `VistaPacientesHtml`, `RespuestaPacientes`, `FormularioPaciente`), ruta `/pacientes` y enlace en el menú del administrativo. `/alta` y `/ficha` solo guardan por `POST`; si el servidor lo rechaza, se vuelve al formulario con el error y lo escrito. El listado no muestra los datos de contacto (D-05).
+- **Datos de ejemplo:** los pacientes ficticios `PAC-1`, `PAC-2` y `PAC-3` que ya usaban los demás casos de uso, ahora con ficha (D-08).
+- **Fuera de alcance:** dar de baja a un paciente es el CU24.
+- **Versión:** `servidor` y `cliente-web` pasan a `1.12.0-SNAPSHOT`.
+- **Pendiente del equipo:**
+  - Quién asigna el médico a cargo de un paciente nuevo, y en qué caso de uso (ligado al pendiente de la D-11).
+  - Si programar una cita (CU25) debe exigir que el paciente tenga ficha. Hoy no lo comprueba.
+  - Cómo identificar a un paciente sin DNI ni NIE (recién nacidos, extranjeros con pasaporte).
+
 ### D-22 — Auditoría de accesos a datos clínicos (CU35)
 
 - **Numeración:** se acordó en el equipo reservar la D-21 para el CU23 (Diego), la D-22 para el CU35 y la D-23 para el CU18 (Carla), para que las ramas abiertas no vuelvan a coincidir de número.
