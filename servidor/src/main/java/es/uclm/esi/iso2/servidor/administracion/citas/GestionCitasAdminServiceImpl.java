@@ -102,8 +102,6 @@ public class GestionCitasAdminServiceImpl implements IGestionCitasAdminService {
                 .orElseThrow(() -> new IllegalArgumentException("Cita no encontrada con identificador: " + idCita));
 
         // Validar que no existan conflictos en el nuevo horario para el mismo paciente, doctor o sala
-        // En programarCita:
-        // En reprogramarCita:
         int duracion = parametrosCitacion.duracionCitaMinutos();
         if (citaRepository.existeConflictoPaciente(cita.getIdPaciente(), nuevaFechaHora, duracion, cita.getId())) {
             throw new IllegalStateException("El paciente ya tiene otra cita en el nuevo horario seleccionado");
