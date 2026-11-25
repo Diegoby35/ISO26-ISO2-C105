@@ -343,7 +343,9 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Cliente web:**
   - Paquete `es.uclm.esi.iso2.cliente.web.administracion.agendas` (`AgendaDiariaControlador`, `AgendaDiariaHttp`, `VistaAgendaDiariaHtml`, `FormularioEvento`, `RespuestaAgendaDiaria`).
   - Ruta `/agenda-diaria`, integrada en `AplicacionClienteWeb` y enlazada en el menú del administrativo en `VistaInicioHtml`.
-- **Versión:** `servidor` y `cliente-web` pasan a `1.9.0-SNAPSHOT`.
+- **Integración con citación (CU25) y diferencia con agendas de realización (CU16/CU17):** a diferencia de `AgendaRealizacion` (D-14), que modela huecos de salas y equipos radiológicos, `EventoAgendaMedico` modela la jornada del facultativo. Ambos repositorios se comparten en `AplicacionClienteWeb` (D-17): al programar o reprogramar una cita con médico (CU25), se rechaza cualquier franja que solape con eventos incompatibles de su agenda diaria (`GUARDIA`, `REUNION`, `DOCENCIA`, `OTRO`), permitiendo citas dentro de bloques `CONSULTA` o sin evento previo; inversamente, el CU27 impide registrar eventos incompatibles en franjas donde el médico ya tenga citas activas.
+- **Versión preliminar:** `servidor` y `cliente-web` pasan a `1.9.0-SNAPSHOT`.
+- **Version definitiva:** Despues de añadir posteriormente la integración citada mas arriba entre el CU25 y el CU16 y 17 se decide actualizar el patch de la version de `servidor` y `cliente-web` que antes de la modificación eran `1.12.1-SNAPSHOT` ambas y ahora pasan a ser `1.12.1-SNAPSHOT` ambas también. 
 
 ### D-25 — Configuración de parámetros del sistema por el administrador (CU32)
 
@@ -377,6 +379,7 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Decisión:** ante la ausencia de una duración explícita en el modelo de `Cita` (D-12), se establece una duración estándar de franja de **15 minutos** en `IParametrosCitacion` (`duracionCitaMinutos()`, D-25), alineada con la granularidad de los huecos de `AgendaRealizacion` en el CU16/CU17 (D-14, D-16). Dos citas activas (`PROGRAMADA` o `REPROGRAMADA`) sobre el mismo recurso (sala/equipo, doctor o paciente) solapan si `inicioExistente < finNueva && finExistente > inicioNueva`.
 - **Compatibilidad y contratos:** `CitaRepositoryEnMemoria` recibe `IParametrosCitacion` como única fuente de verdad (manteniendo un constructor por defecto sin argumentos para no romper fábricas ni pruebas existentes) y normaliza los identificadores con `.trim()`. Se conservan las firmas de 3 parámetros de `ICitaRepository` mediante sobrecargas `default` para mantener intacta la integración con el CU16 (D-14).
 - **Pendiente del equipo:** vincular la duración de las citas de tipo `PRUEBA_DIAGNOSTICA` con la duración estimada definida en el catálogo de tipos de prueba (D-06) y permitir que el administrador configure este parámetro desde el CU32 (D-25).
+
 
 ## Límites de la línea base
 
