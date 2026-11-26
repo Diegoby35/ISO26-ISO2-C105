@@ -349,7 +349,7 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 
 ### D-25 — Configuración de parámetros del sistema por el administrador (CU32)
 
-- **Numeración:** la D-24 y la versión `1.9.0` las usa el CU27 (rama abierta), así que el CU32 toma la D-25 y la `1.10.0` para que no coincidan.
+- **Numeración:** cuando se abrió el CU32, la D-24 y la versión `1.9.0` estaban reservadas para el CU27, que seguía en su rama. Por eso el CU32 tomó la D-25 y la `1.10.0`. El CU27 se fusionó después con la D-24 y la `1.11.0`, y la `1.9.0` no llegó a usarse.
 - **Alcance:** de lo que lista el issue #28, el CU32 configura el **catálogo de tipos de prueba** (alta y modificación, con sus requisitos) y el **horario de citación** (días de la semana y franja horaria). Son los dos parámetros que ya usan otros casos de uso. Los protocolos, las políticas de citación y la ordenación por prioridades no tienen todavía ningún caso de uso que los aplique, así que se dejan para cuando lo haya (pendiente del equipo).
 - **Paquetes:**
   - La lógica del administrador está en `es.uclm.esi.iso2.servidor.administrador.configuracion` (`IConfiguracionSistemaService`, `ConfiguracionSistemaServiceImpl`, `DatosTipoPrueba`, `DatosHorarioCitacion`, `ResultadoConfiguracion`, `FabricaConfiguracionSistema`).
