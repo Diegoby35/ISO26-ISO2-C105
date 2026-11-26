@@ -9,4 +9,7 @@ public interface IParametrosCitacion {
 
     /** Horario vigente. Se lee en cada operación, así que un cambio del administrador se aplica al momento. */
     HorarioCitacion horario();
+    default int duracionCitaMinutos() { 
+        return 15; 
+    }
 }

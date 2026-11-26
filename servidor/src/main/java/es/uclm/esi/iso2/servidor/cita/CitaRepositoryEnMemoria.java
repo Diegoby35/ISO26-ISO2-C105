@@ -1,4 +1,7 @@
 package es.uclm.esi.iso2.servidor.cita;
+import es.uclm.esi.iso2.servidor.configuracion.HorarioCitacion;
+import es.uclm.esi.iso2.servidor.configuracion.IParametrosCitacion;
+import java.util.Objects;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -17,6 +20,15 @@ public class CitaRepositoryEnMemoria implements ICitaRepository {
 
     private final Map<String, Cita> citas = new ConcurrentHashMap<>();
 
+    private final IParametrosCitacion parametrosCitacion;
+
+    public CitaRepositoryEnMemoria() {
+        this(HorarioCitacion::sinRestricciones);
+    }
+
+    public CitaRepositoryEnMemoria(IParametrosCitacion parametrosCitacion) {
+        this.parametrosCitacion = Objects.requireNonNull(parametrosCitacion, "Los parámetros de citación no pueden ser nulos");
+    }
     @Override
     public Cita guardar(Cita cita) {
         if (cita == null) {
@@ -66,38 +78,63 @@ public class CitaRepositoryEnMemoria implements ICitaRepository {
 
     @Override
     public boolean existeConflictoDoctor(String idDoctor, LocalDateTime fechaHora, String idCitaExcluir) {
-        if (idDoctor == null || fechaHora == null) {
+        return existeConflictoDoctor(idDoctor, fechaHora, parametrosCitacion.duracionCitaMinutos(), idCitaExcluir);
+    }
+
+    @Override
+    public boolean existeConflictoDoctor(String idDoctor, LocalDateTime fechaHora, int duracionMinutos, String idCitaExcluir) {
+        if (idDoctor == null || idDoctor.isBlank() || fechaHora == null) {
             return false;
         }
+        String doctorNormalizado = idDoctor.trim();
         return citas.values().stream()
                 .filter(c -> !c.getId().equals(idCitaExcluir))
                 .filter(c -> c.getEstado() == EstadoCita.PROGRAMADA || c.getEstado() == EstadoCita.REPROGRAMADA)
-                .filter(c -> idDoctor.equalsIgnoreCase(c.getIdDoctor()))
-                .anyMatch(c -> c.getFechaHora().isEqual(fechaHora));
+                .filter(c -> doctorNormalizado.equalsIgnoreCase(c.getIdDoctor()))
+                .anyMatch(c -> solapan(c.getFechaHora(), fechaHora, duracionMinutos));
     }
 
     @Override
     public boolean existeConflictoPaciente(String idPaciente, LocalDateTime fechaHora, String idCitaExcluir) {
-        if (idPaciente == null || fechaHora == null) {
+        return existeConflictoPaciente(idPaciente, fechaHora, parametrosCitacion.duracionCitaMinutos(), idCitaExcluir);
+    }
+
+    @Override
+    public boolean existeConflictoPaciente(String idPaciente, LocalDateTime fechaHora, int duracionMinutos, String idCitaExcluir) {
+        if (idPaciente == null || idPaciente.isBlank() || fechaHora == null) {
             return false;
         }
+        String pacienteNormalizado = idPaciente.trim();
         return citas.values().stream()
                 .filter(c -> !c.getId().equals(idCitaExcluir))
                 .filter(c -> c.getEstado() == EstadoCita.PROGRAMADA || c.getEstado() == EstadoCita.REPROGRAMADA)
-                .filter(c -> idPaciente.equalsIgnoreCase(c.getIdPaciente()))
-                .anyMatch(c -> c.getFechaHora().isEqual(fechaHora));
+                .filter(c -> pacienteNormalizado.equalsIgnoreCase(c.getIdPaciente()))
+                .anyMatch(c -> solapan(c.getFechaHora(), fechaHora, duracionMinutos));
     }
 
     @Override
     public boolean existeConflictoSala(String idSalaOEquipo, LocalDateTime fechaHora, String idCitaExcluir) {
-        if (idSalaOEquipo == null || fechaHora == null) {
+        return existeConflictoSala(idSalaOEquipo, fechaHora, parametrosCitacion.duracionCitaMinutos(), idCitaExcluir);
+    }
+
+    @Override
+    public boolean existeConflictoSala(String idSalaOEquipo, LocalDateTime fechaHora, int duracionMinutos, String idCitaExcluir) {
+        if (idSalaOEquipo == null || idSalaOEquipo.isBlank() || fechaHora == null) {
             return false;
         }
+        String salaNormalizada = idSalaOEquipo.trim();
         return citas.values().stream()
                 .filter(c -> !c.getId().equals(idCitaExcluir))
                 .filter(c -> c.getEstado() == EstadoCita.PROGRAMADA || c.getEstado() == EstadoCita.REPROGRAMADA)
-                .filter(c -> idSalaOEquipo.equalsIgnoreCase(c.getIdSalaOEquipo()))
-                .anyMatch(c -> c.getFechaHora().isEqual(fechaHora));
+                .filter(c -> salaNormalizada.equalsIgnoreCase(c.getIdSalaOEquipo()))
+                .anyMatch(c -> solapan(c.getFechaHora(), fechaHora, duracionMinutos));
+    }
+
+    private boolean solapan(LocalDateTime inicioExistente, LocalDateTime inicioNueva, int duracionMinutos) {
+        int duracion = duracionMinutos > 0 ? duracionMinutos : parametrosCitacion.duracionCitaMinutos();
+        LocalDateTime finExistente = inicioExistente.plusMinutes(duracion);
+        LocalDateTime finNueva = inicioNueva.plusMinutes(duracion);
+        return inicioExistente.isBefore(finNueva) && finExistente.isAfter(inicioNueva);
     }
 
     @Override

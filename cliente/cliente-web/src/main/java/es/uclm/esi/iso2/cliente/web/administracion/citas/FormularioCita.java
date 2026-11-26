@@ -9,11 +9,18 @@ package es.uclm.esi.iso2.cliente.web.administracion.citas;
  * @param idDoctor      médico, obligatorio en las consultas
  * @param idSalaOEquipo sala o equipo, obligatorio en las pruebas diagnósticas
  * @param fechaHora     fecha y hora en formato ISO (aaaa-mm-ddThh:mm), como la envía un campo datetime-local
+ *           
  */
 public record FormularioCita(
         String idPaciente,
         String tipoCita,
         String idDoctor,
         String idSalaOEquipo,
-        String fechaHora) {
+        String fechaHora,
+        String idSolicitud) {
+
+    public FormularioCita(String idPaciente, String tipoCita, String idDoctor,
+                          String idSalaOEquipo, String fechaHora) {
+        this(idPaciente, tipoCita, idDoctor, idSalaOEquipo, fechaHora, null);
+    }
 }

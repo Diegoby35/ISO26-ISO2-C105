@@ -228,7 +228,6 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Efectos:** la cita pasa a `REALIZADA` (nunca se borra, D-12), la solicitud pasa a `REALIZADA` y se guarda el registro con la fecha y hora, las observaciones (incluidas las incidencias), las confirmaciones y el médico que lo registra. Se acepta una solicitud `PENDIENTE` o `CITADA`, porque la citación todavía no la pasa a `CITADA`.
 - **Cliente web:** pantalla propia en `cliente.web.medico.realizacion` (ruta `/realizacion`). Las casillas de preparación y consentimiento solo aparecen si el resultado del servidor dice que el tipo de prueba las exige (D-17).
 - **Datos compartidos:** en `AplicacionClienteWeb.registrarRutas` el CU20 recibe las mismas citas que el CU16 y el CU25 y el mismo repositorio de solicitudes que el CU11 y el CU14 (D-19). Así, una prueba que registra el médico aparece `REALIZADA` en las citas del administrativo y en las solicitudes del médico. Sus datos de ejemplo usan identificadores propios (`SOL-EJ-5`, `SOL-EJ-6`) para no pisar los del CU14.
-- **Pendiente:** el formulario del CU25 en el cliente web todavía no pide la solicitud al programar una cita. Mientras tanto, la pantalla del CU20 se prueba con las citas de ejemplo de su fábrica.
 - **Dependencia y versión:** depende del CU25 (citas) y del CU11 (solicitudes), ya en `develop`; el CU18 depende de él. El módulo `servidor` y `cliente-web` pasan a `1.6.0-SNAPSHOT`.
 
 ### D-21 — Alta y modificación de los datos de los pacientes (CU23)
@@ -371,6 +370,13 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
   - Si hacen falta protocolos, políticas de citación o reglas de prioridad configurables, y qué caso de uso las aplicaría.
   - Si un tipo de prueba debe poder darse de baja (por ejemplo, marcándolo como inactivo para que no se pueda solicitar, sin borrarlo).
   - Si el horario debe ser distinto por sala o equipo, o tener festivos.
+
+### D-26 — Duración estándar de franja para detección de solapamientos en citas (CU25)
+
+- **Contexto:** en la implementación inicial del CU25 (D-12), la comprobación de conflictos en `ICitaRepository` comparaba únicamente el instante exacto de inicio (`isEqual`), permitiendo programar dos citas solapadas dentro de la misma franja horaria en una misma sala o recurso (por ejemplo, a las 10:00 y a las 10:05).
+- **Decisión:** ante la ausencia de una duración explícita en el modelo de `Cita` (D-12), se establece una duración estándar de franja de **15 minutos** en `IParametrosCitacion` (`duracionCitaMinutos()`, D-25), alineada con la granularidad de los huecos de `AgendaRealizacion` en el CU16/CU17 (D-14, D-16). Dos citas activas (`PROGRAMADA` o `REPROGRAMADA`) sobre el mismo recurso (sala/equipo, doctor o paciente) solapan si `inicioExistente < finNueva && finExistente > inicioNueva`.
+- **Compatibilidad y contratos:** `CitaRepositoryEnMemoria` recibe `IParametrosCitacion` como única fuente de verdad (manteniendo un constructor por defecto sin argumentos para no romper fábricas ni pruebas existentes) y normaliza los identificadores con `.trim()`. Se conservan las firmas de 3 parámetros de `ICitaRepository` mediante sobrecargas `default` para mantener intacta la integración con el CU16 (D-14).
+- **Pendiente del equipo:** vincular la duración de las citas de tipo `PRUEBA_DIAGNOSTICA` con la duración estimada definida en el catálogo de tipos de prueba (D-06) y permitir que el administrador configure este parámetro desde el CU32 (D-25).
 
 ## Límites de la línea base
 

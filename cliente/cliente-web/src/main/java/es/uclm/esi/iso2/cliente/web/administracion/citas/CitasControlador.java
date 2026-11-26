@@ -28,9 +28,13 @@ public class CitasControlador {
         if (formulario == null) {
             return RespuestaCitas.error(TipoError.VALIDACION, "No se han recibido los datos del formulario.");
         }
-        DatosCrearCita datos = new DatosCrearCita(formulario.idPaciente(), aTipo(formulario.tipoCita()),
-                vacioANull(formulario.idDoctor()), vacioANull(formulario.idSalaOEquipo()),
-                aFechaHora(formulario.fechaHora()));
+        DatosCrearCita datos = new DatosCrearCita(
+                formulario.idPaciente(),
+                aTipo(formulario.tipoCita()),
+                vacioANull(formulario.idDoctor()),
+                vacioANull(formulario.idSalaOEquipo()),
+                aFechaHora(formulario.fechaHora()),
+                vacioANull(formulario.idSolicitud()));
         return llamar(() -> RespuestaCitas.correcta(servicio.programarCita(idAdministrativo, datos)));
     }
 

@@ -37,7 +37,7 @@ public final class VistaCitasHtml {
      * @param respuesta        respuesta con el error del último intento de programar; o null
      */
     public static String panel(String idAdministrativo, FormularioCita anterior, RespuestaCitas respuesta) {
-        FormularioCita datos = anterior != null ? anterior : new FormularioCita(null, null, null, null, null);
+        FormularioCita datos = anterior != null ? anterior : new FormularioCita(null, null, null, null, null, null);
         StringBuilder html = new StringBuilder(cabecera("Gestión de citas"));
         if (respuesta != null && !respuesta.esCorrecta()) {
             html.append(error(respuesta));
@@ -46,6 +46,7 @@ public final class VistaCitasHtml {
                 .append("<form method=\"post\" action=\"").append(CitasHttp.RUTA_PROGRAMAR).append("\">\n")
                 .append(campoAdministrativo(idAdministrativo, "Programar"))
                 .append(campo("idPaciente", "Paciente", datos.idPaciente()))
+
                 .append("<label for=\"tipoCita\">Tipo de cita</label>\n<select id=\"tipoCita\" name=\"tipoCita\">\n");
         for (TipoCita tipo : TipoCita.values()) {
             html.append("<option value=\"").append(tipo).append('"')
@@ -57,6 +58,7 @@ public final class VistaCitasHtml {
         html.append("</select>\n")
                 .append(campo("idDoctor", "Médico", datos.idDoctor()))
                 .append(campo("idSalaOEquipo", "Sala o equipo", datos.idSalaOEquipo()))
+                .append(campo("idSolicitud", "Solicitud de prueba (opcional)", datos.idSolicitud()))
                 .append(campo("fechaHora", "Fecha y hora", "datetime-local", datos.fechaHora()))
                 .append("<button type=\"submit\">Programar cita</button>\n</form>\n</section>\n")
                 .append("<section>\n<h2>Historial de un paciente</h2>\n")
