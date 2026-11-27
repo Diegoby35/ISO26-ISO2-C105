@@ -387,6 +387,7 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Auditoría:** el servicio se monta con `ConsultaSolicitudesServiceAuditado` (D-22). Registra una lectura permitida por cada solicitud mostrada y un único intento denegado sin identificar paciente ni solicitud si falla la autorización.
 - **Cliente web:** la pantalla del médico se organiza en `cliente.web.medico.solicitudes`, separada de las pantallas del CU11 y CU14, y se publica en `/consulta-solicitudes`.
 - **Decisión sustituida:** se eliminan del paquete raíz del servidor `SolicitudPrueba` y `EstadoSolicitud`, que duplicaban el modelo común de la D-10.
+- **Versión:** el CU15 entró en `develop` y en `main` (#198, #199) sin cambiar la versión. Se corrige con la rama `hotfix/1.13.0` desde `main`, que cierra la entrega de los casos de uso de prioridad 0: `servidor` y `cliente-web` pasan a `1.13.0` (sin `-SNAPSHOT`, por ser una versión entregada, con la etiqueta `v1.13.0`). Sube el MINOR y no el PATCH porque es la versión que le correspondía al CU15 como caso de uso nuevo.
 
 ## Límites de la línea base
 
