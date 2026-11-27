@@ -75,6 +75,8 @@ import es.uclm.esi.iso2.servidor.realizacion.IRealizacionRepository;
 import es.uclm.esi.iso2.servidor.realizacion.RealizacionRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
 import es.uclm.esi.iso2.servidor.solicitud.SolicitudRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.agenda.medico.EventoAgendaMedicoRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.agenda.medico.IEventoAgendaMedicoRepository;
 
 /**
  * Arranca el cliente web con el servidor HTTP que trae el JDK (sin dependencias) y registra la ruta de
@@ -148,6 +150,7 @@ public final class AplicacionClienteWeb {
         ICatalogoPruebasEditable catalogo = CatalogoPruebasEnMemoria.conDatosDeEjemplo();
         IPacienteRepository pacientes = FabricaGestionPacientes.repositorioDeEjemplo();
         IParametrosCitacionEditables parametrosCitacion = new ParametrosCitacionEnMemoria(HorarioCitacion.deEjemplo());
+        IEventoAgendaMedicoRepository eventosAgendaMedico = new EventoAgendaMedicoRepositoryEnMemoria();
         servidor.createContext(PaginaHtml.RUTA_INICIO, InicioHttp::atender);
         // CU11 - Solicitud de pruebas diagnósticas
         registrar(servidor, SolicitudesHttp.RUTA_SOLICITUDES, new SolicitudPruebaControlador(new SolicitudPruebasServiceAuditado(
@@ -180,10 +183,11 @@ public final class AplicacionClienteWeb {
                 FabricaGestionPacientes.crear(pacientes, reloj), auditoria)), PacientesHttp::atender);
         // CU25 - Creación y reprogramación de citas por el administrativo
         registrar(servidor, CitasHttp.RUTA_CITAS, new CitasControlador(new GestionCitasAdminServiceAuditado(FabricaGestionCitasAdmin
-                .crearConDatosDeEjemplo(citas, reloj, parametrosCitacion), auditoria, citas)), CitasHttp::atender);
+                .crearConDatosDeEjemplo(citas, reloj, parametrosCitacion, eventosAgendaMedico), auditoria, citas)), CitasHttp::atender);
         // CU27 - Gestión de agenda diaria de los médicos
         registrar(servidor, AgendaDiariaHttp.RUTA_AGENDA_DIARIA,
-                new AgendaDiariaControlador(FabricaGestionAgendaDiaria.crearConDatosDeEjemplo()), AgendaDiariaHttp::atender);
+                new AgendaDiariaControlador(FabricaGestionAgendaDiaria.crearConDatosDeEjemplo(
+                        eventosAgendaMedico, reloj, citas, parametrosCitacion)), AgendaDiariaHttp::atender);
         // CU32 - Configurar parámetros del sistema
         registrar(servidor, ConfiguracionHttp.RUTA_CONFIGURACION, new ConfiguracionControlador(
                 FabricaConfiguracionSistema.crearConDatosDeEjemplo(catalogo, parametrosCitacion)), ConfiguracionHttp::atender);

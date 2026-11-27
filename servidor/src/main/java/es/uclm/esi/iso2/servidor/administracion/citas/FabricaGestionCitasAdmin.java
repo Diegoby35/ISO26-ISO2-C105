@@ -4,6 +4,8 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Set;
 
+import es.uclm.esi.iso2.servidor.agenda.medico.EventoAgendaMedicoRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.agenda.medico.IEventoAgendaMedicoRepository;
 import es.uclm.esi.iso2.servidor.cita.Cita;
 import es.uclm.esi.iso2.servidor.cita.CitaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.cita.EstadoCita;
@@ -41,6 +43,16 @@ public final class FabricaGestionCitasAdmin {
      */
     public static IGestionCitasAdminService crearConDatosDeEjemplo(ICitaRepository citas, Clock reloj,
                                                                    IParametrosCitacion parametrosCitacion) {
+        return crearConDatosDeEjemplo(citas, reloj, parametrosCitacion, new EventoAgendaMedicoRepositoryEnMemoria());
+    }
+
+    /**
+     * Variante completa que recibe también el repositorio de eventos de la agenda diaria del médico
+     * (CU27, D-24), para impedir citar a un doctor en franjas donde tenga eventos incompatibles.
+     */
+    public static IGestionCitasAdminService crearConDatosDeEjemplo(ICitaRepository citas, Clock reloj,
+                                                                   IParametrosCitacion parametrosCitacion,
+                                                                   IEventoAgendaMedicoRepository eventos) {
         LocalDate hoy = LocalDate.now(reloj);
         // Una consulta futura y una prueba ya realizada (historial, D-12) del paciente PAC-1
         citas.guardar(new Cita("CITA-EJ-2", "PAC-1", TipoCita.CONSULTA, "MED-1", null,
@@ -48,6 +60,7 @@ public final class FabricaGestionCitasAdmin {
         citas.guardar(new Cita("CITA-EJ-3", "PAC-1", TipoCita.PRUEBA_DIAGNOSTICA, null, "SALA-RX-1",
                 hoy.minusDays(7).atTime(10, 0), EstadoCita.REALIZADA));
         return new GestionCitasAdminServiceImpl(citas,
-                new ControlAccesoAdministrativoEnMemoria(Set.of(ADMINISTRATIVO_EJEMPLO)), reloj, parametrosCitacion);
+                new ControlAccesoAdministrativoEnMemoria(Set.of(ADMINISTRATIVO_EJEMPLO)), reloj,
+                parametrosCitacion, eventos);
     }
 }

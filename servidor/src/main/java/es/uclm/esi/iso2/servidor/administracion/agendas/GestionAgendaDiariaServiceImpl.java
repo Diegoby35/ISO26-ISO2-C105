@@ -10,26 +10,43 @@ import es.uclm.esi.iso2.servidor.administracion.citas.IControlAccesoAdministrati
 import es.uclm.esi.iso2.servidor.agenda.medico.EventoAgendaMedico;
 import es.uclm.esi.iso2.servidor.agenda.medico.IEventoAgendaMedicoRepository;
 
+
+import java.time.LocalTime;
+import es.uclm.esi.iso2.servidor.agenda.medico.TipoEvento;
+import es.uclm.esi.iso2.servidor.cita.CitaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.cita.EstadoCita;
+import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
+import es.uclm.esi.iso2.servidor.configuracion.HorarioCitacion;
+import es.uclm.esi.iso2.servidor.configuracion.IParametrosCitacion;
+
 /**
  * Implementación del servicio de gestión de agenda diaria de los médicos (CU27).
  */
 public class GestionAgendaDiariaServiceImpl implements IGestionAgendaDiariaService {
 
-    private final IControlAccesoAdministrativo controlAcceso;
+private final IControlAccesoAdministrativo controlAcceso;
+
     private final IEventoAgendaMedicoRepository repositorioEventos;
     private final Clock reloj;
+    private final ICitaRepository repositorioCitas;
+    private final IParametrosCitacion parametrosCitacion;
 
     public GestionAgendaDiariaServiceImpl(IControlAccesoAdministrativo controlAcceso,
                                          IEventoAgendaMedicoRepository repositorioEventos,
                                          Clock reloj) {
-        this.controlAcceso = Objects.requireNonNull(controlAcceso, "El control de acceso es obligatorio");
-        this.repositorioEventos = Objects.requireNonNull(repositorioEventos, "El repositorio de eventos es obligatorio");
-        this.reloj = Objects.requireNonNull(reloj, "El reloj es obligatorio");
+        this(controlAcceso, repositorioEventos, reloj, new CitaRepositoryEnMemoria(), HorarioCitacion::sinRestricciones);
     }
 
     public GestionAgendaDiariaServiceImpl(IControlAccesoAdministrativo controlAcceso,
-                                         IEventoAgendaMedicoRepository repositorioEventos) {
-        this(controlAcceso, repositorioEventos, Clock.systemDefaultZone());
+                                         IEventoAgendaMedicoRepository repositorioEventos,
+                                         Clock reloj,
+                                         ICitaRepository repositorioCitas,
+                                         IParametrosCitacion parametrosCitacion) {
+        this.controlAcceso = Objects.requireNonNull(controlAcceso, "El control de acceso es obligatorio");
+        this.repositorioEventos = Objects.requireNonNull(repositorioEventos, "El repositorio de eventos es obligatorio");
+        this.reloj = Objects.requireNonNull(reloj, "El reloj es obligatorio");
+        this.repositorioCitas = Objects.requireNonNull(repositorioCitas, "El repositorio de citas es obligatorio");
+        this.parametrosCitacion = Objects.requireNonNull(parametrosCitacion, "Los parámetros de citación son obligatorios");
     }
 
     @Override
@@ -77,6 +94,7 @@ public class GestionAgendaDiariaServiceImpl implements IGestionAgendaDiariaServi
         if (solapa) {
             throw new IllegalStateException("Conflicto: ya existe un evento programado para el doctor en esa franja horaria");
         }
+        comprobarSinCitasActivas(datos.idDoctor(), datos.fecha(), datos.horaInicio(), datos.horaFin(), datos.tipo());
 
         String idEvento = "EV-" + UUID.randomUUID().toString().substring(0, 8);
         EventoAgendaMedico nuevo = new EventoAgendaMedico(
@@ -125,6 +143,7 @@ public class GestionAgendaDiariaServiceImpl implements IGestionAgendaDiariaServi
         if (solapa) {
             throw new IllegalStateException("Conflicto: la nueva franja horaria solapa con otro evento existente del doctor");
         }
+        comprobarSinCitasActivas(evento.getIdDoctor(), evento.getFecha(), datos.nuevaHoraInicio(), datos.nuevaHoraFin(), datos.nuevoTipo());
 
         evento.modificar(datos.nuevaHoraInicio(), datos.nuevaHoraFin(), datos.nuevoTipo(), datos.nuevaDescripcion());
         repositorioEventos.guardar(evento);
@@ -145,6 +164,24 @@ public class GestionAgendaDiariaServiceImpl implements IGestionAgendaDiariaServi
     private void validarPermisosAdministrativo(String idAdministrativo) {
         if (!controlAcceso.esAdministrativo(idAdministrativo)) {
             throw new SecurityException("Acceso denegado: se requieren credenciales de personal administrativo");
+        }
+    }
+
+    private void comprobarSinCitasActivas(String idDoctor, LocalDate fecha, LocalTime horaInicio, LocalTime horaFin, TipoEvento tipo) {
+        if (tipo == TipoEvento.CONSULTA) {
+            return;
+        }
+        int duracion = parametrosCitacion.duracionCitaMinutos();
+        boolean tieneCita = repositorioCitas.buscarPorDoctor(idDoctor.strip()).stream()
+                .filter(c -> c.getEstado() == EstadoCita.PROGRAMADA || c.getEstado() == EstadoCita.REPROGRAMADA)
+                .filter(c -> c.getFechaHora().toLocalDate().equals(fecha))
+                .anyMatch(c -> {
+                    LocalTime inicioCita = c.getFechaHora().toLocalTime();
+                    LocalTime finCita = inicioCita.plusMinutes(duracion);
+                    return inicioCita.isBefore(horaFin) && finCita.isAfter(horaInicio);
+                });
+        if (tieneCita) {
+            throw new IllegalStateException("Conflicto: el doctor ya tiene citas de pacientes programadas en esa franja horaria");
         }
     }
 }

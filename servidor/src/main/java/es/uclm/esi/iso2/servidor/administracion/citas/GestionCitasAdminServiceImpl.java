@@ -1,18 +1,23 @@
 package es.uclm.esi.iso2.servidor.administracion.citas;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import es.uclm.esi.iso2.servidor.agenda.medico.EventoAgendaMedico;
+import es.uclm.esi.iso2.servidor.agenda.medico.EventoAgendaMedicoRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.agenda.medico.IEventoAgendaMedicoRepository;
+import es.uclm.esi.iso2.servidor.agenda.medico.TipoEvento;
 import es.uclm.esi.iso2.servidor.cita.Cita;
 import es.uclm.esi.iso2.servidor.cita.EstadoCita;
 import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
 import es.uclm.esi.iso2.servidor.cita.TipoCita;
 import es.uclm.esi.iso2.servidor.configuracion.HorarioCitacion;
 import es.uclm.esi.iso2.servidor.configuracion.IParametrosCitacion;
-
-import java.time.Clock;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
-import java.util.stream.Collectors;
 
 /**
  * Implementación de la lógica de negocio para la gestión de citas por parte del personal administrativo (CU25).
@@ -29,6 +34,7 @@ public class GestionCitasAdminServiceImpl implements IGestionCitasAdminService {
     private final IControlAccesoAdministrativo controlAcceso;
     private final Clock clock;
     private final IParametrosCitacion parametrosCitacion;
+    private final IEventoAgendaMedicoRepository repositorioEventos;
 
     public GestionCitasAdminServiceImpl(ICitaRepository citaRepository, IControlAccesoAdministrativo controlAcceso) {
         this(citaRepository, controlAcceso, Clock.systemDefaultZone());
@@ -44,10 +50,17 @@ public class GestionCitasAdminServiceImpl implements IGestionCitasAdminService {
      */
     public GestionCitasAdminServiceImpl(ICitaRepository citaRepository, IControlAccesoAdministrativo controlAcceso,
                                         Clock clock, IParametrosCitacion parametrosCitacion) {
+        this(citaRepository, controlAcceso, clock, parametrosCitacion, new EventoAgendaMedicoRepositoryEnMemoria());
+    }
+
+    public GestionCitasAdminServiceImpl(ICitaRepository citaRepository, IControlAccesoAdministrativo controlAcceso,
+                                        Clock clock, IParametrosCitacion parametrosCitacion,
+                                        IEventoAgendaMedicoRepository repositorioEventos) {
         this.citaRepository = Objects.requireNonNull(citaRepository, "El repositorio de citas no puede ser nulo");
         this.controlAcceso = Objects.requireNonNull(controlAcceso, "El control de acceso no puede ser nulo");
         this.clock = Objects.requireNonNull(clock, "El reloj no puede ser nulo");
         this.parametrosCitacion = Objects.requireNonNull(parametrosCitacion, "Los parámetros de citación no pueden ser nulos");
+        this.repositorioEventos = Objects.requireNonNull(repositorioEventos, "El repositorio de eventos de agenda no puede ser nulo");
     }
 
     @Override
@@ -55,7 +68,7 @@ public class GestionCitasAdminServiceImpl implements IGestionCitasAdminService {
         validarPermisosAdministrativo(idUsuarioAdmin);
         validarDatosCreacion(datos);
 
-       // En programarCita:
+        // Comprobación de conflictos de agenda y disponibilidad del médico
         int duracion = parametrosCitacion.duracionCitaMinutos();
         if (citaRepository.existeConflictoPaciente(datos.getIdPaciente(), datos.getFechaHora(), duracion, null)) {
             throw new IllegalStateException("El paciente ya tiene una cita activa asignada en ese horario");
@@ -66,6 +79,7 @@ public class GestionCitasAdminServiceImpl implements IGestionCitasAdminService {
         if (datos.getIdSalaOEquipo() != null && citaRepository.existeConflictoSala(datos.getIdSalaOEquipo(), datos.getFechaHora(), duracion, null)) {
             throw new IllegalStateException("La sala o equipo ya se encuentra ocupada en ese horario");
         }
+        comprobarDisponibilidadAgendaMedico(datos.getIdDoctor(), datos.getFechaHora(), duracion);
 
         String idCita = "CITA-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         Cita nuevaCita = new Cita(
@@ -101,7 +115,7 @@ public class GestionCitasAdminServiceImpl implements IGestionCitasAdminService {
         Cita cita = citaRepository.buscarPorId(idCita.trim())
                 .orElseThrow(() -> new IllegalArgumentException("Cita no encontrada con identificador: " + idCita));
 
-        // Validar que no existan conflictos en el nuevo horario para el mismo paciente, doctor o sala
+        // Validar que no existan conflictos en el nuevo horario para el mismo paciente, doctor, sala o agenda médica
         int duracion = parametrosCitacion.duracionCitaMinutos();
         if (citaRepository.existeConflictoPaciente(cita.getIdPaciente(), nuevaFechaHora, duracion, cita.getId())) {
             throw new IllegalStateException("El paciente ya tiene otra cita en el nuevo horario seleccionado");
@@ -112,6 +126,7 @@ public class GestionCitasAdminServiceImpl implements IGestionCitasAdminService {
         if (cita.getIdSalaOEquipo() != null && citaRepository.existeConflictoSala(cita.getIdSalaOEquipo(), nuevaFechaHora, duracion, cita.getId())) {
             throw new IllegalStateException("La sala o equipo ya se encuentra ocupada en el nuevo horario seleccionado");
         }
+        comprobarDisponibilidadAgendaMedico(cita.getIdDoctor(), nuevaFechaHora, duracion);
 
         // Modifica solo fecha y hora; si la cita ya estaba REALIZADA o CANCELADA, el modelo lanza IllegalStateException (CA3)
         cita.reprogramar(nuevaFechaHora);
@@ -207,6 +222,21 @@ public class GestionCitasAdminServiceImpl implements IGestionCitasAdminService {
             if (datos.getIdSalaOEquipo() == null || datos.getIdSalaOEquipo().trim().isEmpty()) {
                 throw new IllegalArgumentException("Las citas de tipo PRUEBA_DIAGNOSTICA requieren asignar obligatoriamente sala o equipo");
             }
+        }
+    }
+
+    private void comprobarDisponibilidadAgendaMedico(String idDoctor, LocalDateTime fechaHora, int duracionMinutos) {
+        if (idDoctor == null || idDoctor.isBlank()) {
+            return;
+        }
+        LocalTime inicio = fechaHora.toLocalTime();
+        LocalTime fin = inicio.plusMinutes(duracionMinutos);
+        List<EventoAgendaMedico> eventos = repositorioEventos.buscarPorDoctorYFecha(idDoctor.trim(), fechaHora.toLocalDate());
+        boolean ocupadoEnAgenda = eventos.stream()
+                .filter(e -> e.getTipo() != TipoEvento.CONSULTA)
+                .anyMatch(e -> e.solapaCon(inicio, fin));
+        if (ocupadoEnAgenda) {
+            throw new IllegalStateException("El doctor tiene un evento incompatible en su agenda diaria en ese horario");
         }
     }
 }
