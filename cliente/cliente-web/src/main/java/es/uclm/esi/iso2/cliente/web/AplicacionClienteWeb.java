@@ -29,6 +29,8 @@ import es.uclm.esi.iso2.cliente.web.medico.informes.InformesControlador;
 import es.uclm.esi.iso2.cliente.web.medico.informes.InformesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.realizacion.RealizacionControlador;
 import es.uclm.esi.iso2.cliente.web.medico.realizacion.RealizacionHttp;
+import es.uclm.esi.iso2.cliente.web.medico.seguimiento.SeguimientoControlador;
+import es.uclm.esi.iso2.cliente.web.medico.seguimiento.SeguimientoHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.ConsultaSolicitudesControlador;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.ConsultaSolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.GestionSolicitudesControlador;
@@ -52,6 +54,7 @@ import es.uclm.esi.iso2.servidor.auditoria.integracion.CreacionInformesServiceAu
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionCitasAdminServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionPacientesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionSolicitudesServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.PrescripcionSeguimientoServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.RegistroRealizacionServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.SolicitudPruebasServiceAuditado;
 import es.uclm.esi.iso2.servidor.catalogo.CatalogoPruebasEnMemoria;
@@ -67,12 +70,14 @@ import es.uclm.esi.iso2.servidor.medico.agendas.FabricaConsultaAgendas;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
 import es.uclm.esi.iso2.servidor.medico.informes.FabricaCreacionInformes;
 import es.uclm.esi.iso2.servidor.medico.realizacion.FabricaRegistroRealizacion;
+import es.uclm.esi.iso2.servidor.medico.seguimiento.FabricaPrescripcionSeguimiento;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaConsultaSolicitudes;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaGestionSolicitudes;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaSolicitudPruebas;
 import es.uclm.esi.iso2.servidor.paciente.IPacienteRepository;
 import es.uclm.esi.iso2.servidor.realizacion.IRealizacionRepository;
 import es.uclm.esi.iso2.servidor.realizacion.RealizacionRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.seguimiento.PrescripcionSeguimientoRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
 import es.uclm.esi.iso2.servidor.solicitud.SolicitudRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.agenda.medico.EventoAgendaMedicoRepositoryEnMemoria;
@@ -137,7 +142,8 @@ public final class AplicacionClienteWeb {
      * el administrador (CU35, D-22). El catálogo de tipos de prueba y el horario de citación se crean una
      * sola vez y se pasan a todos los casos de uso que los usan, para que lo que configura el administrador
      * en el CU32 se aplique al momento (D-25). Las fichas de paciente del CU23 son también el registro de
-     * pacientes del CU11 y del CU18, y sus accesos se auditan como los demás (D-21).
+     * pacientes del CU11 y del CU18, y sus accesos se auditan como los demás (D-21). El CU12 usa el mismo
+     * catálogo y registro de pacientes, y sus prescripciones se auditan con su decorador (D-28).
      */
     static void registrarRutas(HttpServer servidor, Clock reloj) {
         ICitaRepository citas = new CitaRepositoryEnMemoria();
@@ -155,6 +161,10 @@ public final class AplicacionClienteWeb {
         // CU11 - Solicitud de pruebas diagnósticas
         registrar(servidor, SolicitudesHttp.RUTA_SOLICITUDES, new SolicitudPruebaControlador(new SolicitudPruebasServiceAuditado(
                 FabricaSolicitudPruebas.crearConDatosDeEjemplo(solicitudes, catalogo, pacientes), auditoria)), SolicitudesHttp::atender);
+        // CU12 - Prescripción de pruebas de seguimiento
+        registrar(servidor, SeguimientoHttp.RUTA_SEGUIMIENTO, new SeguimientoControlador(new PrescripcionSeguimientoServiceAuditado(
+                FabricaPrescripcionSeguimiento.crearConDatosDeEjemplo(new PrescripcionSeguimientoRepositoryEnMemoria(),
+                        catalogo, pacientes, reloj), auditoria)), SeguimientoHttp::atender);
         // CU14 - Gestión de solicitudes de pruebas
         registrar(servidor, GestionSolicitudesHttp.RUTA_MIS_SOLICITUDES, new GestionSolicitudesControlador(new GestionSolicitudesServiceAuditado(
                 FabricaGestionSolicitudes.crearConDatosDeEjemplo(solicitudes, reloj, catalogo), auditoria, solicitudes)), GestionSolicitudesHttp::atender);
