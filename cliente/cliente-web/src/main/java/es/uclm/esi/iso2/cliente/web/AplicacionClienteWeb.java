@@ -1,0 +1,205 @@
+package es.uclm.esi.iso2.cliente.web;
+
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.time.Clock;
+
+import com.sun.net.httpserver.HttpServer;
+
+import es.uclm.esi.iso2.cliente.web.administracion.agendas.AgendaDiariaControlador;
+import es.uclm.esi.iso2.cliente.web.administracion.agendas.AgendaDiariaHttp;
+import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasControlador;
+import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
+import es.uclm.esi.iso2.cliente.web.administracion.pacientes.PacientesControlador;
+import es.uclm.esi.iso2.cliente.web.administracion.pacientes.PacientesHttp;
+import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaControlador;
+import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaHttp;
+import es.uclm.esi.iso2.cliente.web.administrador.configuracion.ConfiguracionControlador;
+import es.uclm.esi.iso2.cliente.web.administrador.configuracion.ConfiguracionHttp;
+import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesControlador;
+import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
+import es.uclm.esi.iso2.cliente.web.comun.AtencionHttp;
+import es.uclm.esi.iso2.cliente.web.comun.PaginaHtml;
+import es.uclm.esi.iso2.cliente.web.inicio.InicioHttp;
+import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasControlador;
+import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
+import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasControlador;
+import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
+import es.uclm.esi.iso2.cliente.web.medico.informes.InformesControlador;
+import es.uclm.esi.iso2.cliente.web.medico.informes.InformesHttp;
+import es.uclm.esi.iso2.cliente.web.medico.realizacion.RealizacionControlador;
+import es.uclm.esi.iso2.cliente.web.medico.realizacion.RealizacionHttp;
+import es.uclm.esi.iso2.cliente.web.medico.solicitudes.ConsultaSolicitudesControlador;
+import es.uclm.esi.iso2.cliente.web.medico.solicitudes.ConsultaSolicitudesHttp;
+import es.uclm.esi.iso2.cliente.web.medico.solicitudes.GestionSolicitudesControlador;
+import es.uclm.esi.iso2.cliente.web.medico.solicitudes.GestionSolicitudesHttp;
+import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudPruebaControlador;
+import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
+import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
+import es.uclm.esi.iso2.servidor.administracion.agendas.FabricaGestionAgendaDiaria;
+import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
+import es.uclm.esi.iso2.servidor.administracion.pacientes.FabricaGestionPacientes;
+import es.uclm.esi.iso2.servidor.administrador.auditoria.FabricaAuditoriaAccesos;
+import es.uclm.esi.iso2.servidor.administrador.configuracion.FabricaConfiguracionSistema;
+import es.uclm.esi.iso2.servidor.agenda.AgendaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.agenda.IAgendaRepository;
+import es.uclm.esi.iso2.servidor.auditoria.AccesoClinicoRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.auditoria.AuditoriaClinica;
+import es.uclm.esi.iso2.servidor.auditoria.IAccesoClinicoRepository;
+import es.uclm.esi.iso2.servidor.auditoria.IAuditoriaClinica;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.ConsultaSolicitudesServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.CreacionInformesServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionCitasAdminServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionPacientesServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionSolicitudesServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.RegistroRealizacionServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.SolicitudPruebasServiceAuditado;
+import es.uclm.esi.iso2.servidor.catalogo.CatalogoPruebasEnMemoria;
+import es.uclm.esi.iso2.servidor.catalogo.ICatalogoPruebasEditable;
+import es.uclm.esi.iso2.servidor.cita.CitaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
+import es.uclm.esi.iso2.servidor.configuracion.HorarioCitacion;
+import es.uclm.esi.iso2.servidor.configuracion.IParametrosCitacionEditables;
+import es.uclm.esi.iso2.servidor.configuracion.ParametrosCitacionEnMemoria;
+import es.uclm.esi.iso2.servidor.informe.IInformeRepository;
+import es.uclm.esi.iso2.servidor.informe.InformeRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.medico.agendas.FabricaConsultaAgendas;
+import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
+import es.uclm.esi.iso2.servidor.medico.informes.FabricaCreacionInformes;
+import es.uclm.esi.iso2.servidor.medico.realizacion.FabricaRegistroRealizacion;
+import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaConsultaSolicitudes;
+import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaGestionSolicitudes;
+import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaSolicitudPruebas;
+import es.uclm.esi.iso2.servidor.paciente.IPacienteRepository;
+import es.uclm.esi.iso2.servidor.realizacion.IRealizacionRepository;
+import es.uclm.esi.iso2.servidor.realizacion.RealizacionRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
+import es.uclm.esi.iso2.servidor.solicitud.SolicitudRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.agenda.medico.EventoAgendaMedicoRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.agenda.medico.IEventoAgendaMedicoRepository;
+
+/**
+ * Arranca el cliente web con el servidor HTTP que trae el JDK (sin dependencias) y registra la ruta de
+ * cada caso de uso. Los servicios se obtienen de las fábricas del servidor: la comunicación es simulada (D-13).
+ *
+ * <p>Uso: {@code mvn -pl cliente/cliente-web -am install} y después ejecutar esta clase (opcionalmente con
+ * el puerto como primer argumento); abrir http://localhost:8080/ para ver el menú por actor.
+ */
+public final class AplicacionClienteWeb {
+
+    static final int PUERTO_POR_DEFECTO = 8080;
+
+    private static HttpServer servidorEnMarcha;
+
+    private AplicacionClienteWeb() {
+    }
+
+    public static void main(String[] args) throws IOException {
+        servidorEnMarcha = iniciar(puerto(args), Clock.systemDefaultZone());
+        System.out.println("Cliente web en http://localhost:" + servidorEnMarcha.getAddress().getPort()
+                + PaginaHtml.RUTA_INICIO);
+    }
+
+    /** Para el servidor arrancado por {@link #main(String[])}, si lo hay. */
+    static void detener() {
+        if (servidorEnMarcha != null) {
+            servidorEnMarcha.stop(0);
+            servidorEnMarcha = null;
+        }
+    }
+
+    /** Puerto indicado en el primer argumento o, si no hay, el puerto por defecto. */
+    static int puerto(String[] args) {
+        return args.length > 0 ? Integer.parseInt(args[0]) : PUERTO_POR_DEFECTO;
+    }
+
+    /**
+     * Crea el servidor HTTP en localhost, registra todas las rutas y lo arranca. Con el puerto 0 el
+     * sistema elige uno libre; el reloj fija el "hoy" de los datos de ejemplo.
+     */
+    static HttpServer iniciar(int puerto, Clock reloj) throws IOException {
+        HttpServer servidor = HttpServer.create(new InetSocketAddress("localhost", puerto), 0);
+        registrarRutas(servidor, reloj);
+        servidor.start();
+        return servidor;
+    }
+
+    /**
+     * Registra la ruta de cada caso de uso: una línea por caso de uso (D-17). Las citas se comparten entre
+     * el CU16 y el CU25, para que una cita programada por el administrativo ocupe el hueco de la agenda, y
+     * las agendas entre el CU16 y el CU17, para que la consulta muestre los huecos que bloquea el médico, y
+     * las solicitudes entre el CU11, el CU14 y el CU15, para que el médico vea y gestione las que acaba de crear. El
+     * CU20 usa las mismas citas y solicitudes, así que una prueba que registra el médico aparece realizada
+     * en el CU25 y en el CU14. El CU18 informa las pruebas que registra el CU20, con las mismas citas,
+     * solicitudes y realizaciones; los informes se crean una sola vez para que los lean el CU19 y el CU06
+     * cuando se integren (D-23). Los servicios que tocan datos clínicos (CU11, CU14, CU15, CU18, CU20 y CU25) se
+     * montan envueltos en su decorador de auditoría, que deja la traza en el registro de accesos que consulta
+     * el administrador (CU35, D-22). El catálogo de tipos de prueba y el horario de citación se crean una
+     * sola vez y se pasan a todos los casos de uso que los usan, para que lo que configura el administrador
+     * en el CU32 se aplique al momento (D-25). Las fichas de paciente del CU23 son también el registro de
+     * pacientes del CU11 y del CU18, y sus accesos se auditan como los demás (D-21).
+     */
+    static void registrarRutas(HttpServer servidor, Clock reloj) {
+        ICitaRepository citas = new CitaRepositoryEnMemoria();
+        IAgendaRepository agendas = new AgendaRepositoryEnMemoria();
+        ISolicitudRepository solicitudes = new SolicitudRepositoryEnMemoria();
+        IRealizacionRepository realizaciones = new RealizacionRepositoryEnMemoria();
+        IInformeRepository informes = new InformeRepositoryEnMemoria();
+        IAccesoClinicoRepository accesos = new AccesoClinicoRepositoryEnMemoria();
+        IAuditoriaClinica auditoria = new AuditoriaClinica(accesos, reloj);
+        ICatalogoPruebasEditable catalogo = CatalogoPruebasEnMemoria.conDatosDeEjemplo();
+        IPacienteRepository pacientes = FabricaGestionPacientes.repositorioDeEjemplo();
+        IParametrosCitacionEditables parametrosCitacion = new ParametrosCitacionEnMemoria(HorarioCitacion.deEjemplo());
+        IEventoAgendaMedicoRepository eventosAgendaMedico = new EventoAgendaMedicoRepositoryEnMemoria();
+        servidor.createContext(PaginaHtml.RUTA_INICIO, InicioHttp::atender);
+        // CU11 - Solicitud de pruebas diagnósticas
+        registrar(servidor, SolicitudesHttp.RUTA_SOLICITUDES, new SolicitudPruebaControlador(new SolicitudPruebasServiceAuditado(
+                FabricaSolicitudPruebas.crearConDatosDeEjemplo(solicitudes, catalogo, pacientes), auditoria)), SolicitudesHttp::atender);
+        // CU14 - Gestión de solicitudes de pruebas
+        registrar(servidor, GestionSolicitudesHttp.RUTA_MIS_SOLICITUDES, new GestionSolicitudesControlador(new GestionSolicitudesServiceAuditado(
+                FabricaGestionSolicitudes.crearConDatosDeEjemplo(solicitudes, reloj, catalogo), auditoria, solicitudes)), GestionSolicitudesHttp::atender);
+        // CU15 - Consulta de solicitudes de pruebas, sobre el repositorio compartido y auditada como lectura clínica
+        registrar(servidor, ConsultaSolicitudesHttp.RUTA_CONSULTA_SOLICITUDES,
+                new ConsultaSolicitudesControlador(new ConsultaSolicitudesServiceAuditado(
+                        FabricaConsultaSolicitudes.crearConDatosDeEjemplo(solicitudes), auditoria)),
+                ConsultaSolicitudesHttp::atender);
+        // CU16 - Gestión de agendas de realización disponibles
+        registrar(servidor, AgendasHttp.RUTA_AGENDAS, new AgendasControlador(FabricaGestionAgendas
+                .crearConDatosDeEjemplo(agendas, citas, reloj)), AgendasHttp::atender);
+        // CU17 - Consulta de agendas de realización disponibles
+        registrar(servidor, ConsultaAgendasHttp.RUTA_CONSULTA_AGENDAS, new ConsultaAgendasControlador(
+                FabricaConsultaAgendas.crearConDatosDeEjemplo(agendas, citas, reloj, catalogo)), ConsultaAgendasHttp::atender);
+        // CU20 - Registro de realización de la prueba
+        registrar(servidor, RealizacionHttp.RUTA_REALIZACION, new RealizacionControlador(new RegistroRealizacionServiceAuditado(
+                FabricaRegistroRealizacion.crearConDatosDeEjemplo(citas, solicitudes, realizaciones, reloj, catalogo),
+                auditoria, citas)), RealizacionHttp::atender);
+        // CU18 - Creación de informes de las pruebas
+        registrar(servidor, InformesHttp.RUTA_INFORMES, new InformesControlador(new CreacionInformesServiceAuditado(
+                FabricaCreacionInformes.crearConDatosDeEjemplo(citas, solicitudes, realizaciones, informes,
+                        pacientes, reloj, catalogo),
+                auditoria, citas, informes)), InformesHttp::atender);
+        // CU23 - Dar de alta y modificar datos de los pacientes
+        registrar(servidor, PacientesHttp.RUTA_PACIENTES, new PacientesControlador(new GestionPacientesServiceAuditado(
+                FabricaGestionPacientes.crear(pacientes, reloj), auditoria)), PacientesHttp::atender);
+        // CU25 - Creación y reprogramación de citas por el administrativo
+        registrar(servidor, CitasHttp.RUTA_CITAS, new CitasControlador(new GestionCitasAdminServiceAuditado(FabricaGestionCitasAdmin
+                .crearConDatosDeEjemplo(citas, reloj, parametrosCitacion, eventosAgendaMedico), auditoria, citas)), CitasHttp::atender);
+        // CU27 - Gestión de agenda diaria de los médicos
+        registrar(servidor, AgendaDiariaHttp.RUTA_AGENDA_DIARIA,
+                new AgendaDiariaControlador(FabricaGestionAgendaDiaria.crearConDatosDeEjemplo(
+                        eventosAgendaMedico, reloj, citas, parametrosCitacion)), AgendaDiariaHttp::atender);
+        // CU32 - Configurar parámetros del sistema
+        registrar(servidor, ConfiguracionHttp.RUTA_CONFIGURACION, new ConfiguracionControlador(
+                FabricaConfiguracionSistema.crearConDatosDeEjemplo(catalogo, parametrosCitacion)), ConfiguracionHttp::atender);
+        // CU33 - Gestión de roles y permisos
+        registrar(servidor, RolesHttp.RUTA_ROLES,
+                new RolesControlador(FabricaGestionRoles.crearConDatosDeEjemplo()), RolesHttp::atender);
+        // CU35 - Auditoría de accesos a datos clínicos
+        registrar(servidor, AuditoriaHttp.RUTA_AUDITORIA, new AuditoriaControlador(
+                FabricaAuditoriaAccesos.crearConDatosDeEjemplo(accesos, reloj)), AuditoriaHttp::atender);
+    }
+
+    private static <C> void registrar(HttpServer servidor, String ruta, C controlador, AtencionHttp<C> atencion) {
+        servidor.createContext(ruta, intercambio -> atencion.atender(intercambio, controlador));
+    }
+}

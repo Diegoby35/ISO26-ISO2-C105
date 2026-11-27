@@ -1,0 +1,122 @@
+# cliente-web
+
+Cliente web del Sistema Integral de Gestión de Radiodiagnóstico (SESCAM).
+
+## CU11 - Solicitud de pruebas diagnósticas
+
+Está organizado como MVC en el paquete `es.uclm.esi.iso2.cliente.web.medico.solicitudes` (actor médico, funcionalidad solicitudes: los paquetes no se nombran por caso de uso). El arranque, `AplicacionClienteWeb`, está en `es.uclm.esi.iso2.cliente.web`:
+
+- **Vista:** `VistaSolicitudPruebaHtml` genera el formulario y la confirmación.
+- **Controlador:** `SolicitudPruebaControlador` llama al contrato del servidor (`ISolicitudPruebasService`).
+- **Modelo:** el servidor. La comunicación está simulada (D-13): este módulo depende del módulo `servidor` y llama a sus interfaces.
+
+La validación y los permisos los hace siempre el servidor. El cliente solo recoge los datos y muestra el resultado o el error.
+
+### Ejecutarlo
+
+```bash
+mvn -pl cliente/cliente-web -am install
+mvn -pl cliente/cliente-web exec:java -Dexec.mainClass=es.uclm.esi.iso2.cliente.web.AplicacionClienteWeb
+```
+
+También se puede ejecutar `AplicacionClienteWeb` desde el IDE. Después hay que abrir <http://localhost:8080/solicitudes>.
+
+Datos de ejemplo (ficticios):
+
+| Médico | Pacientes a su cargo |
+|---|---|
+| `MED-1` | `PAC-1`, `PAC-3` |
+| `MED-2` | `PAC-2`, `PAC-3` |
+
+Cualquier otro identificador de usuario (por ejemplo `ADM-1`) se rechaza por permisos. El campo "Médico" del formulario simula la identidad que daría el SSO.
+
+## CU15 - Consulta de solicitudes de pruebas
+
+La pantalla del médico vive junto al CU11 y al CU14 en `es.uclm.esi.iso2.cliente.web.medico.solicitudes`:
+
+- **Vista:** `VistaConsultaSolicitudesHtml` muestra filtros por paciente, rango de fechas y estado, y las solicitudes consultadas.
+- **Controlador y HTTP:** `ConsultaSolicitudesControlador` y `ConsultaSolicitudesHttp` atienden `/consulta-solicitudes` mediante GET; la consulta es de solo lectura.
+- **Modelo:** el servidor usa `ISolicitudRepository.buscarPorMedico` y el modelo compartido de D-10. El servicio valida los permisos y la lectura queda auditada como CONSULTAR (D-22).
+
+Las solicitudes creadas en `/solicitudes` (CU11) aparecen en esta consulta. Para probarla, abrir <http://localhost:8080/consulta-solicitudes?idMedico=MED-1>; las trazas se pueden revisar en `/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-1`.
+
+## CU16 - Gestión de agendas de realización disponibles
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.medico.agendas` (actor médico, funcionalidad agendas):
+
+- **Vista:** `VistaAgendasHtml` genera el formulario para abrir una agenda y su detalle con los huecos.
+- **Controlador:** `AgendasControlador` llama al contrato del servidor (`IGestionAgendasService`).
+- **HTTP:** `AgendasHttp` atiende la ruta `/agendas`, que `AplicacionClienteWeb` registra al arrancar.
+
+El médico responsable de una agenda ve un botón para bloquear cada hueco libre (con un motivo) y otro para desbloquear los bloqueados. Los demás médicos solo pueden consultarla. Los huecos con cita aparecen como ocupados. El listado de agendas con filtros es del CU17 (D-16), que enlazará con esta página.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/agendas>. Datos de ejemplo (ficticios):
+
+| Agenda | Sala / equipo | Responsable | Día |
+|---|---|---|---|
+| `AG-RX-1` | `SALA-RX-1` (radiografía, hueco de las 9:30 ocupado) | `MED-1` | mañana |
+| `AG-TAC-1` | `TAC-1` | `MED-1` | pasado mañana |
+| `AG-RM-1` | `RM-1` (resonancia) | `MED-2` | mañana |
+
+## CU18 - Creación de informes de las pruebas
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.medico.informes` (actor médico, funcionalidad informes), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
+
+- **Vista:** `VistaInformesHtml` genera el formulario para abrir una prueba, el formulario del informe con sus versiones firmadas y la confirmación de la firma.
+- **Controlador:** `InformesControlador` llama al contrato del servidor (`ICreacionInformesService`).
+- **HTTP:** `InformesHttp` atiende la ruta `/informes` (`/guardar`, `/firmar`, `/nueva-version`).
+
+El médico escribe los hallazgos, la conclusión y las recomendaciones. Con "Guardar borrador" lo guarda aunque esté incompleto. Con "Guardar y firmar…" lo guarda y pide confirmación, porque un informe firmado queda cerrado (D-23). Para corregir un informe firmado se pulsa "Crear nueva versión", y el firmado se conserva.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/informes> (también desde el menú del médico). Datos de ejemplo (ficticios):
+
+| Cita | Prueba | Médico que puede informarla | Informe |
+|---|---|---|---|
+| `CITA-EJ-6` | Ecografía abdominal de `PAC-1`, realizada hace dos días | `MED-1` | Ninguno |
+| `CITA-EJ-7` | Mamografía de `PAC-2`, realizada hace dos días | `MED-2` | Firmado (versión 1) |
+
+Las pruebas que se registran en el CU20 (`/realizacion`) se pueden informar después aquí. Por ejemplo, `CITA-EJ-4` con `MED-1`.
+
+## CU23 - Dar de alta y modificar datos de los pacientes
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.administracion.pacientes` (actor administrativo, funcionalidad pacientes), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
+
+- **Vista:** `VistaPacientesHtml` genera el acceso, el listado con su buscador, el formulario de alta y la ficha de un paciente para modificarla.
+- **Controlador:** `PacientesControlador` llama al contrato del servidor (`IGestionPacientesService`).
+- **HTTP:** `PacientesHttp` atiende la ruta `/pacientes` (`/alta` y `/ficha`, que solo guardan por POST).
+
+Las fichas son también el registro de pacientes del CU11 y del CU18, y cada acceso queda en la auditoría del CU35 (D-21).
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/pacientes?idAdministrativo=ADMVO-1> (también desde el menú del administrativo). Datos de ejemplo (ficticios):
+
+| Paciente | DNI/NIE | Nombre | Médico a cargo |
+|---|---|---|---|
+| `PAC-1` | `00000000T` | Ana Ejemplo Uno | `MED-1` |
+| `PAC-2` | `00000001R` | Luis Ejemplo Dos | `MED-2` |
+| `PAC-3` | `X0000000T` | Sofía Ejemplo Tres | `MED-1` y `MED-2` |
+
+Para probarlo: dar de alta a alguien con el DNI `12345678Z`; repetirlo (conflicto) o cambiarle la letra (no válido). Los accesos se ven en <http://localhost:8080/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-1>. Cualquier usuario que no sea `ADMVO-1` se rechaza por permisos.
+
+## CU32 - Configurar parámetros del sistema
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.administrador.configuracion` (actor administrador, funcionalidad configuración), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
+
+- **Vista:** `VistaConfiguracionHtml` genera el acceso, la tabla del catálogo de tipos de prueba con su formulario de alta o modificación, y el horario de citación con su formulario.
+- **Controlador:** `ConfiguracionControlador` llama al contrato del servidor (`IConfiguracionSistemaService`).
+- **HTTP:** `ConfiguracionHttp` atiende la ruta `/configuracion` (`/tipo-prueba` y `/horario`, solo por POST).
+
+El catálogo y el horario se crean una sola vez en `AplicacionClienteWeb` y se pasan a los demás casos de uso, así que lo que guarda el administrador se aplica al momento (D-25): un tipo de prueba nuevo ya se puede solicitar en `/solicitudes` (CU11), y el horario se comprueba al programar o reprogramar en `/citas` (CU25).
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/configuracion?idAdministrador=ADMIN-1> (también desde el menú del administrador). Datos de ejemplo (ficticios): los cinco tipos de prueba del catálogo y el horario de lunes a viernes, de 8:00 a 20:00. Para probarlo: dar de alta `ECO-PELV` y solicitarlo con `MED-1` para `PAC-1`, o dejar solo el sábado y programar una cita un martes. Cualquier usuario que no sea `ADMIN-1` se rechaza por permisos.
+
+## CU35 - Auditoría de accesos a datos clínicos
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.administrador.auditoria` (actor administrador, funcionalidad auditoría), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
+
+- **Vista:** `VistaAuditoriaHtml` genera el formulario de búsqueda y la tabla de accesos. Es solo de lectura: no hay botones para cambiar ni borrar trazas.
+- **Controlador:** `AuditoriaControlador` llama al contrato del servidor (`IAuditoriaAccesosService`).
+- **HTTP:** `AuditoriaHttp` atiende la ruta `/auditoria` (solo GET).
+
+Los servicios del CU11, el CU14, el CU15, el CU18, el CU20 y el CU25 se registran envueltos en sus decoradores de auditoría (D-22), así que todo lo que se haga en esas pantallas aparece aquí.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-1> (también desde el menú del administrador). Datos de ejemplo (ficticios): el paciente `PAC-1` tiene cuatro accesos, uno de ellos denegado (`MED-2` intentando ver una solicitud), y `PAC-2` uno. Para ver un acceso nuevo, crear una solicitud en `/solicitudes` (por ejemplo, `MED-1` para `PAC-1`) o intentarlo con un médico que no tiene al paciente a cargo (`MED-1` para `PAC-2`) y volver a consultar. También quedan trazados los accesos del médico al registrar la realización de una prueba (`/realizacion`, por ejemplo la `CITA-EJ-5` de `PAC-3`). Cualquier usuario que no sea `ADMIN-1` se rechaza por permisos.
