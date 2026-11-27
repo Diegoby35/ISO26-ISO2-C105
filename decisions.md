@@ -59,6 +59,7 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Prioridades iniciales:** corrección funcional, seguridad y confidencialidad, mantenibilidad, interoperabilidad, usabilidad y testabilidad.
 - **Decisión inicial:** derivar criterios de aceptación y pruebas de los casos de uso. Cada componente debe contar con pruebas adecuadas a sus contratos; la integración y el sistema completo se verificarán en las iteraciones previstas para ello.
 - **Pendiente del equipo:** definir métricas y umbrales verificables de calidad, estrategia de pruebas y tratamiento de datos de prueba. No utilizar datos personales o clínicos reales en pruebas sin autorización y controles apropiados.
+- **Cobertura mínima obligatoria (27/11):** cada módulo debe cubrir al menos el 75 % de las líneas según JaCoCo. La regla está en el `pom.xml` raíz con `haltOnFailure` a `true`, así que `mvn verify` (y la CI) falla si un módulo baja del mínimo; antes solo avisaba. Un módulo sin código propio, como el cliente móvil todavía, no tiene nada que medir y no falla.
 
 ### D-09 — Gestión del trabajo y configuración
 
