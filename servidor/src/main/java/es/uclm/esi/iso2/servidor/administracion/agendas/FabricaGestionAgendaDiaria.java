@@ -3,7 +3,6 @@ package es.uclm.esi.iso2.servidor.administracion.agendas;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalTime;
-
 import java.util.Set;
 
 import es.uclm.esi.iso2.servidor.administracion.citas.ControlAccesoAdministrativoEnMemoria;
@@ -12,6 +11,10 @@ import es.uclm.esi.iso2.servidor.agenda.medico.EventoAgendaMedico;
 import es.uclm.esi.iso2.servidor.agenda.medico.EventoAgendaMedicoRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.agenda.medico.IEventoAgendaMedicoRepository;
 import es.uclm.esi.iso2.servidor.agenda.medico.TipoEvento;
+import es.uclm.esi.iso2.servidor.cita.CitaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
+import es.uclm.esi.iso2.servidor.configuracion.HorarioCitacion;
+import es.uclm.esi.iso2.servidor.configuracion.IParametrosCitacion;
 
 /**
  * Fábrica para instanciar el servicio del CU27 con implementaciones en memoria y datos de prueba.
@@ -32,9 +35,21 @@ public final class FabricaGestionAgendaDiaria {
     }
 
     public static IGestionAgendaDiariaService crearConDatosDeEjemplo(IEventoAgendaMedicoRepository repositorio, Clock reloj) {
-        IControlAccesoAdministrativo acceso = new ControlAccesoAdministrativoEnMemoria(Set.of(ADMINISTRATIVO_EJEMPLO, "ADMVO-1", "ADMIN-1"));
+        return crearConDatosDeEjemplo(repositorio, reloj, new CitaRepositoryEnMemoria(), HorarioCitacion::sinRestricciones);
+    }
+
+    /**
+     * Variante completa que recibe también el repositorio de citas y los parámetros de citación
+     * compartidos, para impedir registrar eventos incompatibles cuando el médico ya tiene pacientes citados.
+     */
+    public static IGestionAgendaDiariaService crearConDatosDeEjemplo(IEventoAgendaMedicoRepository repositorio,
+                                                                      Clock reloj,
+                                                                      ICitaRepository repositorioCitas,
+                                                                      IParametrosCitacion parametrosCitacion) {
+        IControlAccesoAdministrativo acceso = new ControlAccesoAdministrativoEnMemoria(
+                Set.of(ADMINISTRATIVO_EJEMPLO, "ADMVO-1", "ADMIN-1"));
         poblarDatosDeEjemplo(repositorio, reloj);
-        return new GestionAgendaDiariaServiceImpl(acceso, repositorio, reloj);
+        return new GestionAgendaDiariaServiceImpl(acceso, repositorio, reloj, repositorioCitas, parametrosCitacion);
     }
 
     public static void poblarDatosDeEjemplo(IEventoAgendaMedicoRepository repositorio, Clock reloj) {
