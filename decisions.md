@@ -388,6 +388,29 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Cliente web:** la pantalla del médico se organiza en `cliente.web.medico.solicitudes`, separada de las pantallas del CU11 y CU14, y se publica en `/consulta-solicitudes`.
 - **Decisión sustituida:** se eliminan del paquete raíz del servidor `SolicitudPrueba` y `EstadoSolicitud`, que duplicaban el modelo común de la D-10.
 
+### D-28 — Prescripción de pruebas de seguimiento por el médico (CU12)
+
+- **Modelo compartido:** la prescripción es el *plan* de seguimiento y no una cita (D-07), así que vive en su propio paquete común `es.uclm.esi.iso2.servidor.seguimiento` (`PrescripcionSeguimiento`, `Periodicidad`, `UnidadPeriodicidad`, `MotivoSeguimiento`, `EstadoPrescripcion`, `IPrescripcionSeguimientoRepository`, `PrescripcionSeguimientoRepositoryEnMemoria`). Lo crea el CU12 y lo leerán la citación y otras consultas para generar las futuras necesidades de cita (D-15). No se toca la `SolicitudPruebaDiagnostica` (D-10).
+- **Lógica:** `es.uclm.esi.iso2.servidor.medico.seguimiento` (`IPrescripcionSeguimientoService`, `PrescripcionSeguimientoServiceImpl`, `DatosPrescripcion`, `ResultadoPrescripcion`, `FabricaPrescripcionSeguimiento`). Reutiliza `IControlAccesoMedico`, `IRegistroPacientes` e `ICatalogoPruebas` sin crear interfaces nuevas.
+- **Periodicidad explícita (issue #49):** un intervalo de 1 a 60 **semanas o meses** y, opcionalmente, el número total de revisiones (de 1 a 20; sin indicar, el seguimiento no tiene fin fijado). No se usa una lista cerrada (mensual, semestral…) porque la issue deja los tipos concretos para el análisis clínico; el intervalo libre los cubre todos. La comprueba el propio `Periodicidad` al construirse, para que no pueda existir una incoherente.
+- **Motivo:** control de nódulos, revisión oncológica, cribado (los ejemplos de la issue) u otro. Con `OTRO` las observaciones son obligatorias. Observaciones de hasta 1.000 caracteres.
+- **Reglas (orden de comprobación):**
+  1. Médico autorizado (`SecurityException`, CA4).
+  2. Datos (`IllegalArgumentException`): paciente, tipo de prueba, motivo, periodicidad válida y fecha de la primera revisión, que puede ser hoy pero no pasada.
+  3. Paciente a cargo del médico (D-11): uno inexistente y uno ajeno dan el mismo `SecurityException`, sin identificadores.
+  4. Tipo de prueba del catálogo (`IllegalArgumentException`).
+  Solo se guarda al final, con estado `ACTIVA`, vinculada al paciente y al médico responsable (CA2).
+- **Futuras citas sin generarlas (CA3, D-07):** el servidor calcula y devuelve las **próximas fechas previstas** (como mucho tres, de hoy en adelante): la revisión k cae en `inicio + k · intervalo`. No crea citas: las sigue programando admisión (CU25) hasta que el equipo defina las reglas de generación automática. `IPrescripcionSeguimientoRepository.buscarActivas()` es el punto de entrada para ese caso de uso.
+- **Consulta (CA3):** el médico consulta las prescripciones de un paciente a su cargo, de la más reciente a la más antigua, incluidas las de otros médicos que también lo tienen a cargo.
+- **Auditoría (D-22):** se añade `TipoRecursoClinico.PRESCRIPCION_SEGUIMIENTO` en un commit propio (cambio en un modelo compartido, D-15) y el decorador `PrescripcionSeguimientoServiceAuditado`: prescribir es `CREAR`, consultar deja un `CONSULTAR` por prescripción mostrada y lo rechazado por permisos queda `DENEGADO` con el paciente pedido. Los errores de datos no se registran.
+- **Cliente web:** paquete `cliente.web.medico.seguimiento` (`SeguimientoControlador`, `SeguimientoHttp`, `VistaSeguimientoHtml`, `RespuestaSeguimiento`, `FormularioPrescripcion`), ruta `/seguimiento` y enlace en el menú del médico. `GET` consulta (con `idPaciente`) y `POST` prescribe; si el servidor lo rechaza, se vuelve al formulario con el error y lo escrito.
+- **Datos compartidos:** en `AplicacionClienteWeb.registrarRutas` el CU12 recibe el mismo catálogo (CU32, D-25) y el mismo registro de pacientes (CU23, D-21) que el CU11. Dato de ejemplo ficticio: `PSG-EJ-1`, de `PAC-1` y `MED-1`.
+- **Versión:** `servidor` y `cliente-web` pasan a `1.13.0-SNAPSHOT`.
+- **Pendiente del equipo:**
+  - Validar clínicamente los motivos y los límites de la periodicidad.
+  - Quién y cómo finaliza o modifica una prescripción (`FINALIZADA`), y si se puede cancelar.
+  - Reglas para generar automáticamente las citas o solicitudes de cada revisión (D-07).
+
 ## Límites de la línea base
 
 Las decisiones anteriores son una propuesta inicial para revisión del equipo. No constituyen aprobación de requisitos clínicos ni sustituyen las decisiones humanas que se deben justificar en la memoria. Las funcionalidades existentes en el código deben evaluarse frente a los casos de uso y sus contratos antes de considerarse completas.
