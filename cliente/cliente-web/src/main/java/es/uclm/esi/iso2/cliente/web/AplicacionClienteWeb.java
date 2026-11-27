@@ -29,6 +29,8 @@ import es.uclm.esi.iso2.cliente.web.medico.informes.InformesControlador;
 import es.uclm.esi.iso2.cliente.web.medico.informes.InformesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.realizacion.RealizacionControlador;
 import es.uclm.esi.iso2.cliente.web.medico.realizacion.RealizacionHttp;
+import es.uclm.esi.iso2.cliente.web.medico.solicitudes.ConsultaSolicitudesControlador;
+import es.uclm.esi.iso2.cliente.web.medico.solicitudes.ConsultaSolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.GestionSolicitudesControlador;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.GestionSolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudPruebaControlador;
@@ -45,6 +47,7 @@ import es.uclm.esi.iso2.servidor.auditoria.AccesoClinicoRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.auditoria.AuditoriaClinica;
 import es.uclm.esi.iso2.servidor.auditoria.IAccesoClinicoRepository;
 import es.uclm.esi.iso2.servidor.auditoria.IAuditoriaClinica;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.ConsultaSolicitudesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CreacionInformesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionCitasAdminServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionPacientesServiceAuditado;
@@ -64,6 +67,7 @@ import es.uclm.esi.iso2.servidor.medico.agendas.FabricaConsultaAgendas;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
 import es.uclm.esi.iso2.servidor.medico.informes.FabricaCreacionInformes;
 import es.uclm.esi.iso2.servidor.medico.realizacion.FabricaRegistroRealizacion;
+import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaConsultaSolicitudes;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaGestionSolicitudes;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaSolicitudPruebas;
 import es.uclm.esi.iso2.servidor.paciente.IPacienteRepository;
@@ -122,11 +126,11 @@ public final class AplicacionClienteWeb {
      * Registra la ruta de cada caso de uso: una línea por caso de uso (D-17). Las citas se comparten entre
      * el CU16 y el CU25, para que una cita programada por el administrativo ocupe el hueco de la agenda, y
      * las agendas entre el CU16 y el CU17, para que la consulta muestre los huecos que bloquea el médico, y
-     * las solicitudes entre el CU11 y el CU14, para que el médico pueda gestionar las que acaba de crear. El
+     * las solicitudes entre el CU11, el CU14 y el CU15, para que el médico vea y gestione las que acaba de crear. El
      * CU20 usa las mismas citas y solicitudes, así que una prueba que registra el médico aparece realizada
      * en el CU25 y en el CU14. El CU18 informa las pruebas que registra el CU20, con las mismas citas,
      * solicitudes y realizaciones; los informes se crean una sola vez para que los lean el CU19 y el CU06
-     * cuando se integren (D-23). Los servicios que tocan datos clínicos (CU11, CU14, CU18, CU20 y CU25) se
+     * cuando se integren (D-23). Los servicios que tocan datos clínicos (CU11, CU14, CU15, CU18, CU20 y CU25) se
      * montan envueltos en su decorador de auditoría, que deja la traza en el registro de accesos que consulta
      * el administrador (CU35, D-22). El catálogo de tipos de prueba y el horario de citación se crean una
      * sola vez y se pasan a todos los casos de uso que los usan, para que lo que configura el administrador
@@ -151,6 +155,11 @@ public final class AplicacionClienteWeb {
         // CU14 - Gestión de solicitudes de pruebas
         registrar(servidor, GestionSolicitudesHttp.RUTA_MIS_SOLICITUDES, new GestionSolicitudesControlador(new GestionSolicitudesServiceAuditado(
                 FabricaGestionSolicitudes.crearConDatosDeEjemplo(solicitudes, reloj, catalogo), auditoria, solicitudes)), GestionSolicitudesHttp::atender);
+        // CU15 - Consulta de solicitudes de pruebas, sobre el repositorio compartido y auditada como lectura clínica
+        registrar(servidor, ConsultaSolicitudesHttp.RUTA_CONSULTA_SOLICITUDES,
+                new ConsultaSolicitudesControlador(new ConsultaSolicitudesServiceAuditado(
+                        FabricaConsultaSolicitudes.crearConDatosDeEjemplo(solicitudes), auditoria)),
+                ConsultaSolicitudesHttp::atender);
         // CU16 - Gestión de agendas de realización disponibles
         registrar(servidor, AgendasHttp.RUTA_AGENDAS, new AgendasControlador(FabricaGestionAgendas
                 .crearConDatosDeEjemplo(agendas, citas, reloj)), AgendasHttp::atender);

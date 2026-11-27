@@ -49,7 +49,7 @@ import es.uclm.esi.iso2.servidor.solicitud.SolicitudPruebaDiagnostica;
 import es.uclm.esi.iso2.servidor.solicitud.SolicitudRepositoryEnMemoria;
 
 /**
- * Tests de los decoradores que auditan el CU11, el CU14, el CU20 y el CU25 sin cambiar su código (CU35, D-22).
+ * Tests de los decoradores que auditan los casos de uso clínicos sin cambiar su código (CU35, D-22).
  * Los servicios auditados se sustituyen por dobles escritos a mano que devuelven o lanzan lo que se indique.
  */
 @DisplayName("CU35 - Decoradores de auditoría de los casos de uso clínicos")

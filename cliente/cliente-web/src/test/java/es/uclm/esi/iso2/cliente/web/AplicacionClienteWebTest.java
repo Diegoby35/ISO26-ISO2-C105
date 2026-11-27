@@ -93,6 +93,7 @@ class AplicacionClienteWebTest {
             HttpResponse<String> inicio = get("/");
             HttpResponse<String> cu11 = get("/solicitudes");
             HttpResponse<String> cu14 = get("/mis-solicitudes?idMedico=MED-1");
+            HttpResponse<String> cu15 = get("/consulta-solicitudes?idMedico=MED-1");
             HttpResponse<String> cu16 = get("/agendas");
             HttpResponse<String> cu17 = get("/consulta-agendas");
             HttpResponse<String> cu18 = get("/informes");
@@ -108,6 +109,7 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(inicio.body().contains("Radiodiagnóstico SESCAM")),
                     () -> assertTrue(cu11.body().contains("Solicitar prueba diagnóstica")),
                     () -> assertTrue(cu14.body().contains("Mis solicitudes de pruebas")),
+                    () -> assertTrue(cu15.body().contains("Consultar solicitudes de pruebas")),
                     () -> assertTrue(cu16.body().contains("Gestionar agenda de realización")),
                     () -> assertTrue(cu17.body().contains("Consultar agendas de realización")),
                     () -> assertTrue(cu18.body().contains("Crear el informe de una prueba")),
@@ -119,6 +121,21 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(cu35.body().contains("Auditoría de accesos a datos clínicos")),
                     () -> assertEquals(200, cu33.statusCode()),
                     () -> assertEquals(404, desconocida.statusCode()));
+        }
+
+        @Test
+        @DisplayName("CU15 consulta las solicitudes del CU11 desde el repositorio compartido y audita la lectura")
+        void consultaSolicitudesCompartidasYAuditadas() throws IOException, InterruptedException {
+            String consulta = "/consulta-solicitudes?idMedico=MED-1";
+            int antes = get(consulta).body().split("<tr>").length;
+            post("/solicitudes", "idMedico=MED-1&idPaciente=PAC-1&codigoTipoPrueba=MAMO"
+                    + "&indicacionClinica=Cribado&justificacion=Control&prioridad=ORDINARIA");
+            String despues = get(consulta).body();
+            String auditoria = get("/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-1").body();
+            assertAll(
+                    () -> assertEquals(antes + 1, despues.split("<tr>").length),
+                    () -> assertTrue(despues.contains("<td>PAC-1</td><td>MAMO</td>")),
+                    () -> assertTrue(auditoria.contains("<td>MED-1</td><td>CU15</td><td>CONSULTAR</td>")));
         }
 
         @Test

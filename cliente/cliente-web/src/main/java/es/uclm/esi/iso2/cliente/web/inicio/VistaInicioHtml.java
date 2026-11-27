@@ -15,6 +15,7 @@ import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.informes.VistaInformesHtml;
 import es.uclm.esi.iso2.cliente.web.medico.realizacion.VistaRealizacionHtml;
+import es.uclm.esi.iso2.cliente.web.medico.solicitudes.ConsultaSolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.VistaGestionSolicitudesHtml;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
@@ -44,6 +45,8 @@ public final class VistaInicioHtml {
                         enlace(SolicitudesHttp.RUTA_SOLICITUDES, "CU11 - Solicitar una prueba diagnóstica")
                                 + enlace(VistaGestionSolicitudesHtml.enlaceMisSolicitudes(medico),
                                         "CU14 - Gestionar mis solicitudes de pruebas")
+                                + enlace(ConsultaSolicitudesHttp.RUTA_CONSULTA_SOLICITUDES + "?idMedico=" + url(medico),
+                                        "CU15 - Consultar mis solicitudes de pruebas")
                                 + enlace(AgendasHttp.RUTA_AGENDAS + "?idMedico=" + url(medico) + "&amp;idAgenda=AG-RX-1",
                                         "CU16 - Gestionar la disponibilidad de una agenda")
                                 + enlace(ConsultaAgendasHttp.RUTA_CONSULTA_AGENDAS + "?idMedico=" + url(medico),

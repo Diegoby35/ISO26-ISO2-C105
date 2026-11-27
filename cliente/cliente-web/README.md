@@ -30,6 +30,16 @@ Datos de ejemplo (ficticios):
 
 Cualquier otro identificador de usuario (por ejemplo `ADM-1`) se rechaza por permisos. El campo "Médico" del formulario simula la identidad que daría el SSO.
 
+## CU15 - Consulta de solicitudes de pruebas
+
+La pantalla del médico vive junto al CU11 y al CU14 en `es.uclm.esi.iso2.cliente.web.medico.solicitudes`:
+
+- **Vista:** `VistaConsultaSolicitudesHtml` muestra filtros por paciente, rango de fechas y estado, y las solicitudes consultadas.
+- **Controlador y HTTP:** `ConsultaSolicitudesControlador` y `ConsultaSolicitudesHttp` atienden `/consulta-solicitudes` mediante GET; la consulta es de solo lectura.
+- **Modelo:** el servidor usa `ISolicitudRepository.buscarPorMedico` y el modelo compartido de D-10. El servicio valida los permisos y la lectura queda auditada como CONSULTAR (D-22).
+
+Las solicitudes creadas en `/solicitudes` (CU11) aparecen en esta consulta. Para probarla, abrir <http://localhost:8080/consulta-solicitudes?idMedico=MED-1>; las trazas se pueden revisar en `/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-1`.
+
 ## CU16 - Gestión de agendas de realización disponibles
 
 MVC en el paquete `es.uclm.esi.iso2.cliente.web.medico.agendas` (actor médico, funcionalidad agendas):
@@ -107,6 +117,6 @@ MVC en el paquete `es.uclm.esi.iso2.cliente.web.administrador.auditoria` (actor 
 - **Controlador:** `AuditoriaControlador` llama al contrato del servidor (`IAuditoriaAccesosService`).
 - **HTTP:** `AuditoriaHttp` atiende la ruta `/auditoria` (solo GET).
 
-Los servicios del CU11, el CU14, el CU18, el CU20 y el CU25 se registran envueltos en sus decoradores de auditoría (D-22), así que todo lo que se haga en esas pantallas aparece aquí.
+Los servicios del CU11, el CU14, el CU15, el CU18, el CU20 y el CU25 se registran envueltos en sus decoradores de auditoría (D-22), así que todo lo que se haga en esas pantallas aparece aquí.
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-1> (también desde el menú del administrador). Datos de ejemplo (ficticios): el paciente `PAC-1` tiene cuatro accesos, uno de ellos denegado (`MED-2` intentando ver una solicitud), y `PAC-2` uno. Para ver un acceso nuevo, crear una solicitud en `/solicitudes` (por ejemplo, `MED-1` para `PAC-1`) o intentarlo con un médico que no tiene al paciente a cargo (`MED-1` para `PAC-2`) y volver a consultar. También quedan trazados los accesos del médico al registrar la realización de una prueba (`/realizacion`, por ejemplo la `CITA-EJ-5` de `PAC-3`). Cualquier usuario que no sea `ADMIN-1` se rechaza por permisos.
