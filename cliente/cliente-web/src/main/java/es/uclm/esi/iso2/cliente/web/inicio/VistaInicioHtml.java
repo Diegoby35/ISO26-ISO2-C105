@@ -15,6 +15,7 @@ import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.informes.VistaInformesHtml;
 import es.uclm.esi.iso2.cliente.web.medico.realizacion.VistaRealizacionHtml;
+import es.uclm.esi.iso2.cliente.web.medico.seguimiento.VistaSeguimientoHtml;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.ConsultaSolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.VistaGestionSolicitudesHtml;
@@ -43,6 +44,8 @@ public final class VistaInicioHtml {
                 + seccion("Paciente", "<li>Todavía no hay casos de uso del paciente integrados.</li>\n")
                 + seccion("Médico (" + medico + ", " + FabricaGestionAgendas.OTRO_MEDICO_EJEMPLO + ")",
                         enlace(SolicitudesHttp.RUTA_SOLICITUDES, "CU11 - Solicitar una prueba diagnóstica")
+                                + enlace(VistaSeguimientoHtml.enlaceSeguimiento(medico, "PAC-1"),
+                                        "CU12 - Prescribir pruebas de seguimiento")
                                 + enlace(VistaGestionSolicitudesHtml.enlaceMisSolicitudes(medico),
                                         "CU14 - Gestionar mis solicitudes de pruebas")
                                 + enlace(ConsultaSolicitudesHttp.RUTA_CONSULTA_SOLICITUDES + "?idMedico=" + url(medico),
