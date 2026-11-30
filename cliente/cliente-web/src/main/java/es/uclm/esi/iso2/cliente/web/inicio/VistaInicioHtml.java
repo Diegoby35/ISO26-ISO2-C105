@@ -6,6 +6,7 @@ import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.pie;
 import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.url;
 
 import es.uclm.esi.iso2.cliente.web.administracion.agendas.AgendaDiariaHttp;
+import es.uclm.esi.iso2.cliente.web.administracion.cancelaciones.VistaCancelacionesHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.listaespera.VistaListaEsperaHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.pacientes.VistaPacientesHtml;
@@ -64,6 +65,8 @@ public final class VistaInicioHtml {
                                 "CU23 - Dar de alta y modificar datos de los pacientes")
                                 + enlace(CitasHttp.RUTA_CITAS + "?idAdministrativo=" + url(administrativo),
                                         "CU25 - Programar, reprogramar y consultar citas")
+                                + enlace(VistaCancelacionesHtml.enlaceCancelaciones(administrativo, "PAC-2"),
+                                        "CU26 - Cancelar una cita")
                                 + enlace(AgendaDiariaHttp.RUTA_AGENDA_DIARIA + "?idAdministrativo=" + url(administrativo),
                                         "CU27 - Gestionar la agenda diaria de los médicos")
                                 + enlace(VistaListaEsperaHtml.enlaceListaEspera(administrativo),

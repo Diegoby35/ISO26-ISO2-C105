@@ -8,6 +8,8 @@ import com.sun.net.httpserver.HttpServer;
 
 import es.uclm.esi.iso2.cliente.web.administracion.agendas.AgendaDiariaControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.agendas.AgendaDiariaHttp;
+import es.uclm.esi.iso2.cliente.web.administracion.cancelaciones.CancelacionesControlador;
+import es.uclm.esi.iso2.cliente.web.administracion.cancelaciones.CancelacionesHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.listaespera.ListaEsperaControlador;
@@ -41,6 +43,7 @@ import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudPruebaControlado
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.agendas.FabricaGestionAgendaDiaria;
+import es.uclm.esi.iso2.servidor.administracion.cancelaciones.FabricaCancelacionCitas;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
 import es.uclm.esi.iso2.servidor.administracion.listaespera.FabricaGestionListaEspera;
 import es.uclm.esi.iso2.servidor.administracion.pacientes.FabricaGestionPacientes;
@@ -52,6 +55,7 @@ import es.uclm.esi.iso2.servidor.auditoria.AccesoClinicoRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.auditoria.AuditoriaClinica;
 import es.uclm.esi.iso2.servidor.auditoria.IAccesoClinicoRepository;
 import es.uclm.esi.iso2.servidor.auditoria.IAuditoriaClinica;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.CancelacionCitasServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.ConsultaSolicitudesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CreacionInformesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionCitasAdminServiceAuditado;
@@ -63,6 +67,7 @@ import es.uclm.esi.iso2.servidor.auditoria.integracion.RegistroRealizacionServic
 import es.uclm.esi.iso2.servidor.auditoria.integracion.SolicitudPruebasServiceAuditado;
 import es.uclm.esi.iso2.servidor.catalogo.CatalogoPruebasEnMemoria;
 import es.uclm.esi.iso2.servidor.catalogo.ICatalogoPruebasEditable;
+import es.uclm.esi.iso2.servidor.cancelacion.CancelacionRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.cita.CitaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
 import es.uclm.esi.iso2.servidor.configuracion.HorarioCitacion;
@@ -201,6 +206,10 @@ public final class AplicacionClienteWeb {
         // CU25 - Creación y reprogramación de citas por el administrativo
         registrar(servidor, CitasHttp.RUTA_CITAS, new CitasControlador(new GestionCitasAdminServiceAuditado(FabricaGestionCitasAdmin
                 .crearConDatosDeEjemplo(citas, reloj, parametrosCitacion, eventosAgendaMedico), auditoria, citas)), CitasHttp::atender);
+        // CU26 - Cancelación de una cita por el administrativo, sobre las citas compartidas y auditada
+        registrar(servidor, CancelacionesHttp.RUTA_CANCELACIONES, new CancelacionesControlador(new CancelacionCitasServiceAuditado(
+                FabricaCancelacionCitas.crearConDatosDeEjemplo(citas, new CancelacionRepositoryEnMemoria(), reloj),
+                auditoria, citas)), CancelacionesHttp::atender);
         // CU27 - Gestión de agenda diaria de los médicos
         registrar(servidor, AgendaDiariaHttp.RUTA_AGENDA_DIARIA,
                 new AgendaDiariaControlador(FabricaGestionAgendaDiaria.crearConDatosDeEjemplo(
