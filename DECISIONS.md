@@ -462,13 +462,20 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Pendiente del equipo:** que las vistas del paciente (CU01, CU03, CU04) no muestren las citas `CANCELADA` como pendientes (CA2: "al paciente ya no le aparece"), y si un hueco liberado debe ofrecerse a la lista de espera (CU28, D-29).
 - **Versión:** `servidor` y `cliente-web` pasan a `1.16.0-SNAPSHOT`.
 
-### D-33 — Cuenta de autor de los commits de Diego Pérez
+### D-33 — Cuentas de autor de los commits (Diego, Carla y Pablo Menchén)
 
-- **Contexto:** la D-30 pide hacer los commits con la cuenta de la universidad. Entre el 03/10 y el 30/11/2026, Diego hizo commits con su correo personal `dieguitopeca@gmail.com` y los nombres de autor `Diegoby35` y `Diegoby_35` (28 en `develop`, 30 contando todas las ramas). La profesora indicó que se documentara a quién corresponden.
-- **Decisión:** los commits de `dieguitopeca@gmail.com` son de **Diego Pérez Camacho**, cuya cuenta de la universidad es `Diego.Perez22@alu.uclm.es`. Son la misma persona y la misma cuenta de GitHub (@Diegoby35), que los vincula a su perfil.
-- **Historial:** no se reescribe (D-30). El fichero `.mailmap` de la raíz asocia ese correo a la cuenta de la universidad, así que `git shortlog -sne` y `git log --use-mailmap` muestran a Diego con un solo nombre y correo. GitHub no usa `.mailmap`, pero vincula los dos correos a la misma cuenta.
-- **A partir del 30/11/2026:** el repositorio y la Wiki usan `Diego.Perez22@alu.uclm.es` (primer commit con esa cuenta: `aeb3741`).
-- **Pendiente del equipo:** si otros miembros tienen commits con cuentas personales (por ejemplo, correos `@gmail.com` o *noreply* de GitHub), que confirmen la correspondencia y la añadan a esta decisión y al `.mailmap`.
+- **Contexto:** la D-30 pide hacer los commits con la cuenta de la universidad. Parte del historial se hizo con cuentas personales, y la profesora indicó que se documentara a quién corresponden.
+- **Decisión:** estos correos corresponden a estos miembros (los recuentos son de todas las ramas, con los de `develop` entre paréntesis):
+
+  | Correo usado en el commit | Nombre de autor | Commits | Fechas | Corresponde a | Cuenta de la universidad | Cuenta de GitHub |
+  |---|---|---|---|---|---|---|
+  | `dieguitopeca@gmail.com` | `Diegoby35`, `Diegoby_35` | 30 (28) | 03/10 – 30/11/2026 | **Diego Pérez Camacho** | `Diego.Perez22@alu.uclm.es` | @Diegoby35, la misma que con la cuenta de la universidad |
+  | `207023007+carlarr19@users.noreply.github.com` | Carla Rodríguez Romero | 16 (15) | 17/11 – 27/11/2026 | **Carla Rodríguez Romero** | `carla.rodriguez8@alu.uclm.es` | @carlarr19, la misma que con la cuenta de la universidad |
+  | `pmenchen521@gmail.com` | `pabMs-005` | 12 (7) | 09/11 – 17/11/2026 | **Pablo Menchén Sánchez** (pendiente de que lo confirme) | `Pablo.Menchen1@alu.uclm.es` | @pabMs-005, **distinta** de su cuenta habitual @pabloMenchen06 |
+
+- **Historial:** no se reescribe (D-30). El fichero `.mailmap` de la raíz asocia cada correo a la cuenta de la universidad, así que `git shortlog -sne` y `git log --use-mailmap` muestran a cada persona con un solo nombre y correo. GitHub no usa `.mailmap`: une los commits de Diego y de Carla porque son de la misma cuenta, pero muestra los de `pmenchen521@gmail.com` a nombre de @pabMs-005.
+- **A partir del 30/11/2026:** cada miembro configura `user.email` con su cuenta `@alu.uclm.es` en el repositorio. Diego lo usa desde el commit `aeb3741`.
+- **Pendiente del equipo:** que Pablo Menchén confirme que la cuenta @pabMs-005 y `pmenchen521@gmail.com` son suyas, y que Carla configure `carla.rodriguez8@alu.uclm.es` como correo de sus commits.
 
 ## Límites de la línea base
 
