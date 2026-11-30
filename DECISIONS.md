@@ -471,11 +471,11 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
   |---|---|---|---|---|---|---|
   | `dieguitopeca@gmail.com` | `Diegoby35`, `Diegoby_35` | 30 (28) | 03/10 – 30/11/2026 | **Diego Pérez Camacho** | `Diego.Perez22@alu.uclm.es` | @Diegoby35, la misma que con la cuenta de la universidad |
   | `207023007+carlarr19@users.noreply.github.com` | Carla Rodríguez Romero | 16 (15) | 17/11 – 27/11/2026 | **Carla Rodríguez Romero** | `carla.rodriguez8@alu.uclm.es` | @carlarr19, la misma que con la cuenta de la universidad |
-  | `pmenchen521@gmail.com` | `pabMs-005` | 12 (7) | 09/11 – 17/11/2026 | **Pablo Menchén Sánchez** (pendiente de que lo confirme) | `Pablo.Menchen1@alu.uclm.es` | @pabMs-005, **distinta** de su cuenta habitual @pabloMenchen06 |
+  | `pmenchen521@gmail.com` | `pabMs-005` | 12 (7) | 09/11 – 17/11/2026 | **Pablo Menchén Sánchez** | `Pablo.Menchen1@alu.uclm.es` | @pabMs-005, una segunda cuenta suya; su cuenta principal es **@pabloMenchen06** |
 
-- **Historial:** no se reescribe (D-30). El fichero `.mailmap` de la raíz asocia cada correo a la cuenta de la universidad, así que `git shortlog -sne` y `git log --use-mailmap` muestran a cada persona con un solo nombre y correo. GitHub no usa `.mailmap`: une los commits de Diego y de Carla porque son de la misma cuenta, pero muestra los de `pmenchen521@gmail.com` a nombre de @pabMs-005.
+- **Historial:** no se reescribe (D-30). El fichero `.mailmap` de la raíz asocia cada correo a la cuenta de la universidad, así que `git shortlog -sne` y `git log --use-mailmap` muestran a cada persona con un solo nombre y correo. GitHub no usa `.mailmap`: une los commits de Diego y de Carla porque son de la misma cuenta, pero muestra los de `pmenchen521@gmail.com` a nombre de @pabMs-005, la segunda cuenta de Pablo.
 - **A partir del 30/11/2026:** cada miembro configura `user.email` con su cuenta `@alu.uclm.es` en el repositorio. Diego lo usa desde el commit `aeb3741`.
-- **Pendiente del equipo:** que Pablo Menchén confirme que la cuenta @pabMs-005 y `pmenchen521@gmail.com` son suyas, y que Carla configure `carla.rodriguez8@alu.uclm.es` como correo de sus commits.
+- **Pendiente del equipo:** que Carla configure `carla.rodriguez8@alu.uclm.es` como correo de sus commits. La correspondencia de Pablo Menchén está confirmada por el equipo (30/11/2026): su cuenta buena es @pabloMenchen06.
 
 ## Límites de la línea base
 
