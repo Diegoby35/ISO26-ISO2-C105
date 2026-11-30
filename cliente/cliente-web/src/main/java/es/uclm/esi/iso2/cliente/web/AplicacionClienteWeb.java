@@ -10,6 +10,8 @@ import es.uclm.esi.iso2.cliente.web.administracion.agendas.AgendaDiariaControlad
 import es.uclm.esi.iso2.cliente.web.administracion.agendas.AgendaDiariaHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
+import es.uclm.esi.iso2.cliente.web.administracion.listaespera.ListaEsperaControlador;
+import es.uclm.esi.iso2.cliente.web.administracion.listaespera.ListaEsperaHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.pacientes.PacientesControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.pacientes.PacientesHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaControlador;
@@ -40,6 +42,7 @@ import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.agendas.FabricaGestionAgendaDiaria;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
+import es.uclm.esi.iso2.servidor.administracion.listaespera.FabricaGestionListaEspera;
 import es.uclm.esi.iso2.servidor.administracion.pacientes.FabricaGestionPacientes;
 import es.uclm.esi.iso2.servidor.administrador.auditoria.FabricaAuditoriaAccesos;
 import es.uclm.esi.iso2.servidor.administrador.configuracion.FabricaConfiguracionSistema;
@@ -52,6 +55,7 @@ import es.uclm.esi.iso2.servidor.auditoria.IAuditoriaClinica;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.ConsultaSolicitudesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CreacionInformesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionCitasAdminServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionListaEsperaServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionPacientesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionSolicitudesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.PrescripcionSeguimientoServiceAuditado;
@@ -66,6 +70,8 @@ import es.uclm.esi.iso2.servidor.configuracion.IParametrosCitacionEditables;
 import es.uclm.esi.iso2.servidor.configuracion.ParametrosCitacionEnMemoria;
 import es.uclm.esi.iso2.servidor.informe.IInformeRepository;
 import es.uclm.esi.iso2.servidor.informe.InformeRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.listaespera.IListaEsperaRepository;
+import es.uclm.esi.iso2.servidor.listaespera.ListaEsperaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaConsultaAgendas;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
 import es.uclm.esi.iso2.servidor.medico.informes.FabricaCreacionInformes;
@@ -157,6 +163,7 @@ public final class AplicacionClienteWeb {
         IPacienteRepository pacientes = FabricaGestionPacientes.repositorioDeEjemplo();
         IParametrosCitacionEditables parametrosCitacion = new ParametrosCitacionEnMemoria(HorarioCitacion.deEjemplo());
         IEventoAgendaMedicoRepository eventosAgendaMedico = new EventoAgendaMedicoRepositoryEnMemoria();
+        IListaEsperaRepository listaEspera = new ListaEsperaRepositoryEnMemoria();
         servidor.createContext(PaginaHtml.RUTA_INICIO, InicioHttp::atender);
         // CU11 - Solicitud de pruebas diagnósticas
         registrar(servidor, SolicitudesHttp.RUTA_SOLICITUDES, new SolicitudPruebaControlador(new SolicitudPruebasServiceAuditado(
@@ -198,6 +205,11 @@ public final class AplicacionClienteWeb {
         registrar(servidor, AgendaDiariaHttp.RUTA_AGENDA_DIARIA,
                 new AgendaDiariaControlador(FabricaGestionAgendaDiaria.crearConDatosDeEjemplo(
                         eventosAgendaMedico, reloj, citas, parametrosCitacion)), AgendaDiariaHttp::atender);
+        // CU28 - Gestión de la lista de espera
+        registrar(servidor, ListaEsperaHttp.RUTA_LISTA_ESPERA,
+                new ListaEsperaControlador(new GestionListaEsperaServiceAuditado(
+                        FabricaGestionListaEspera.crearConDatosDeEjemplo(listaEspera, solicitudes, pacientes, reloj),
+                        auditoria, listaEspera)), ListaEsperaHttp::atender);
         // CU32 - Configurar parámetros del sistema
         registrar(servidor, ConfiguracionHttp.RUTA_CONFIGURACION, new ConfiguracionControlador(
                 FabricaConfiguracionSistema.crearConDatosDeEjemplo(catalogo, parametrosCitacion)), ConfiguracionHttp::atender);

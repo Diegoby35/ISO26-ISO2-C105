@@ -6,7 +6,7 @@ Proyecto: Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica (SE
 
 ## Documentos que mandan (léelos antes de tocar código)
 - `GUIA_DESARROLLO_CU.md`: paquetes, naming, estructura de un CU, pruebas y cierre.
-- `DECISIONS.md`: decisiones D-xx vigentes (modelo común D-10, versionado y ramas D-29...). Si algo no está decidido, pregunta; no lo inventes.
+- `DECISIONS.md`: decisiones D-xx vigentes (modelo común D-10, versionado y ramas D-30...). Si algo no está decidido, pregunta; no lo inventes.
 - Plan, actas y especificaciones: Wiki del repositorio.
 
 ## Estructura
@@ -16,7 +16,7 @@ Maven multimódulo, Java 21: `pom.xml` padre (versión del **producto**), `servi
 - Solo unitarias, con JUnit 6 y **sin Mockito**: dobles escritos a mano.
 - JaCoCo exige ≥ 75 % por módulo; `mvn -B verify` desde la raíz debe pasar.
 
-## Ramas y versiones (D-29)
+## Ramas y versiones (D-30)
 - `feature/CUxx-*` desde `develop` y PR a `develop`. A `main` solo llegan `release/x.y.z` y `hotfix/x.y.z`; nunca `develop` ni `feature/*`.
 - Cada CU sube el MINOR de los módulos que modifica (sin saltar números); PATCH solo en correcciones o refactor sin cambio funcional.
 - Etiquetas `vX.Y.Z` solo del producto (pom padre). `hotfix/*` solo corrige versiones ya entregadas.

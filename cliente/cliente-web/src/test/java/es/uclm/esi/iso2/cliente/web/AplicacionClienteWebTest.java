@@ -100,6 +100,7 @@ class AplicacionClienteWebTest {
             HttpResponse<String> cu20 = get("/realizacion");
             HttpResponse<String> cu23 = get("/pacientes");
             HttpResponse<String> cu25 = get("/citas");
+            HttpResponse<String> cu28 = get("/lista-espera");
             HttpResponse<String> cu32 = get("/configuracion");
             HttpResponse<String> cu33 = get("/roles");
             HttpResponse<String> cu35 = get("/auditoria");
@@ -116,6 +117,7 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(cu20.body().contains("Registrar la realización de una prueba")),
                     () -> assertTrue(cu23.body().contains("Ver los pacientes")),
                     () -> assertTrue(cu25.body().contains("Gestión de citas")),
+                    () -> assertTrue(cu28.body().contains("Consultar lista de espera")),
                     () -> assertTrue(cu32.body().contains("Configuración de parámetros del sistema")),
                     () -> assertTrue(cu33.body().contains("Roles y permisos")),
                     () -> assertTrue(cu35.body().contains("Auditoría de accesos a datos clínicos")),

@@ -1,4 +1,20 @@
 #!/usr/bin/env python3
+
+"""
+Generador automático de REPO_MAP.md para agentes de IA (Ahorro de tokens).
+
+Escanea los módulos Java del proyecto (servidor, cliente-web, cliente-movil) y extrae
+un índice compacto con las clases, interfaces, records, enums, firmas de métodos y sus
+números de línea exactos (Lxx), ignorando compilados (target/) y archivos de sistema.
+
+Uso manual:
+    python scripts/generate_repo_map.py
+
+Actualización automática:
+    Se ejecuta solo mediante Git Hooks (post-commit, post-merge y post-checkout).
+    Para instalar los hooks en un clon nuevo, ejecuta: python scripts/install_hooks.py
+"""
+
 import os
 import re
 from pathlib import Path
