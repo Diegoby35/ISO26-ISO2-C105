@@ -1,7 +1,7 @@
 # AGENTS.md — Arquitectura y Reglas de Navegación
 
 ## 1. Protocolo de Ahorro de Tokens (OBLIGATORIO)
-- **Antes de explorar carpetas o buscar archivos:** Lee `REPO_MAP.md` (si existe) para localizar el archivo y el número de línea exacto (`Lxx`).
+- **Antes de explorar carpetas o buscar archivos:** Lee `REPO_MAP.md` para localizar el archivo y el número de línea exacto (`Lxx`).
 - **Lectura quirúrgica:** Nunca leas archivos completos si superan las 150 líneas; lee únicamente el rango de líneas de la función o clase indicada.
 - **Archivos ignorados:** No leas ni analices `target/`, `.git/`, `node_modules/`, `dist/`, `build/`, `.venv/`, archivos `.lock`, logs ni datos de prueba.
 - **Reconstrucción de rutas:** `REPO_MAP.md` agrupa los archivos bajo prefijos de módulo (`servidor [main]`, `cliente-web [main]`, etc.); antepón el prefijo indicado en la cabecera del mapa al abrir un archivo.
