@@ -38,6 +38,7 @@ class InicioHttpTest {
                 () -> assertTrue(html.contains("href=\"/realizacion?idMedico=MED-1&amp;idCita=CITA-EJ-4\"")),
                 () -> assertTrue(html.contains("href=\"/pacientes?idAdministrativo=ADMVO-1\"")),
                 () -> assertTrue(html.contains("href=\"/citas?idAdministrativo=ADMVO-1\"")),
+                () -> assertTrue(html.contains("href=\"/cancelaciones?idAdministrativo=ADMVO-1&amp;idPaciente=PAC-2\"")),
                 () -> assertTrue(html.contains("href=\"/agenda-diaria?idAdministrativo=ADMVO-1\"")),
                 () -> assertTrue(html.contains("href=\"/lista-espera?idAdministrativo=ADMVO-1\"")),
                 () -> assertTrue(html.contains("href=\"/configuracion?idAdministrador=ADMIN-1\"")),

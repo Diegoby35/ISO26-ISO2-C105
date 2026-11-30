@@ -120,3 +120,15 @@ MVC en el paquete `es.uclm.esi.iso2.cliente.web.administrador.auditoria` (actor 
 Los servicios del CU11, el CU14, el CU15, el CU18, el CU20 y el CU25 se registran envueltos en sus decoradores de auditoría (D-22), así que todo lo que se haga en esas pantallas aparece aquí.
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-1> (también desde el menú del administrador). Datos de ejemplo (ficticios): el paciente `PAC-1` tiene cuatro accesos, uno de ellos denegado (`MED-2` intentando ver una solicitud), y `PAC-2` uno. Para ver un acceso nuevo, crear una solicitud en `/solicitudes` (por ejemplo, `MED-1` para `PAC-1`) o intentarlo con un médico que no tiene al paciente a cargo (`MED-1` para `PAC-2`) y volver a consultar. También quedan trazados los accesos del médico al registrar la realización de una prueba (`/realizacion`, por ejemplo la `CITA-EJ-5` de `PAC-3`). Cualquier usuario que no sea `ADMIN-1` se rechaza por permisos.
+
+## CU26 - Cancelación de una cita
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.administracion.cancelaciones` (actor administrativo, funcionalidad cancelaciones), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
+
+- **Vista:** `VistaCancelacionesHtml` genera el acceso (administrativo y paciente), la tabla de citas que se pueden cancelar, con un formulario de motivo por cita, y el historial de cancelaciones del paciente.
+- **Controlador:** `CancelacionesControlador` llama al contrato del servidor (`ICancelacionCitasService`).
+- **HTTP:** `CancelacionesHttp` atiende la ruta `/cancelaciones` y `/cancelaciones/cancelar` (solo POST).
+
+La cita no se borra: queda `CANCELADA` con su motivo y su hueco se libera (D-30). Como usa las mismas citas que el CU25, después de cancelar se puede programar otra cita en ese hueco en `/citas`. Cada consulta y cancelación queda en la auditoría (`/auditoria`, CU35).
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/cancelaciones?idAdministrativo=ADMVO-1&idPaciente=PAC-2> (también desde el menú del administrativo). Datos de ejemplo (ficticios): `PAC-2` tiene dos citas futuras que se pueden cancelar (`CITA-CU26-1`, consulta con `MED-2`, y `CITA-CU26-2`, prueba en `SALA-RX-1`) y una realizada que no aparece (`CITA-CU26-3`). Para probarlo: cancelar `CITA-CU26-1` con un motivo, intentarlo sin motivo (no válido) o con `MED-1` como usuario (sin permisos).
