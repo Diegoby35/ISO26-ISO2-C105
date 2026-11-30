@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 /**
- * Registro de la cancelación de una cita (D-30). La cita no se borra (D-12): pasa a {@code CANCELADA} y este
+ * Registro de la cancelación de una cita (D-32). La cita no se borra (D-12): pasa a {@code CANCELADA} y este
  * registro guarda quién la canceló, cuándo, desde dónde y por qué, para la trazabilidad y para el CU04.
  *
  * @param id                   identificador del registro de cancelación

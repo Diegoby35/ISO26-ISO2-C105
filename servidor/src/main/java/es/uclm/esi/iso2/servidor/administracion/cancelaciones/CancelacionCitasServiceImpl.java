@@ -17,7 +17,7 @@ import es.uclm.esi.iso2.servidor.cita.EstadoCita;
 import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
 
 /**
- * Lógica del CU26 (D-30). Reutiliza el modelo compartido {@code cita} y el control de acceso del administrativo
+ * Lógica del CU26 (D-32). Reutiliza el modelo compartido {@code cita} y el control de acceso del administrativo
  * del CU25: la cita no se borra (D-12), se marca {@code CANCELADA} con {@link Cita#cancelar()} y se guarda un
  * {@link CancelacionCita} con el motivo. Como las comprobaciones de solapamiento solo cuentan las citas
  * programadas o reprogramadas, el hueco queda libre para otra cita (CU25) o para las agendas (CU16).

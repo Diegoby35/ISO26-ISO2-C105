@@ -129,6 +129,6 @@ MVC en el paquete `es.uclm.esi.iso2.cliente.web.administracion.cancelaciones` (a
 - **Controlador:** `CancelacionesControlador` llama al contrato del servidor (`ICancelacionCitasService`).
 - **HTTP:** `CancelacionesHttp` atiende la ruta `/cancelaciones` y `/cancelaciones/cancelar` (solo POST).
 
-La cita no se borra: queda `CANCELADA` con su motivo y su hueco se libera (D-30). Como usa las mismas citas que el CU25, después de cancelar se puede programar otra cita en ese hueco en `/citas`. Cada consulta y cancelación queda en la auditoría (`/auditoria`, CU35).
+La cita no se borra: queda `CANCELADA` con su motivo y su hueco se libera (D-32). Como usa las mismas citas que el CU25, después de cancelar se puede programar otra cita en ese hueco en `/citas`. Cada consulta y cancelación queda en la auditoría (`/auditoria`, CU35).
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/cancelaciones?idAdministrativo=ADMVO-1&idPaciente=PAC-2> (también desde el menú del administrativo). Datos de ejemplo (ficticios): `PAC-2` tiene dos citas futuras que se pueden cancelar (`CITA-CU26-1`, consulta con `MED-2`, y `CITA-CU26-2`, prueba en `SALA-RX-1`) y una realizada que no aparece (`CITA-CU26-3`). Para probarlo: cancelar `CITA-CU26-1` con un motivo, intentarlo sin motivo (no válido) o con `MED-1` como usuario (sin permisos).

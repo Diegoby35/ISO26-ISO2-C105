@@ -7,7 +7,7 @@ import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Registro de cancelaciones en memoria, de solo añadir (D-30). Seguro ante peticiones web concurrentes.
+ * Registro de cancelaciones en memoria, de solo añadir (D-32). Seguro ante peticiones web concurrentes.
  */
 public class CancelacionRepositoryEnMemoria implements ICancelacionRepository {
 

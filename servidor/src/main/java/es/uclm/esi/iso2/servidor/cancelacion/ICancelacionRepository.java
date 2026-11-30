@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Registro de las cancelaciones de citas (D-30). Solo se añaden: una cancelación no se modifica ni se borra.
+ * Registro de las cancelaciones de citas (D-32). Solo se añaden: una cancelación no se modifica ni se borra.
  */
 public interface ICancelacionRepository {
 

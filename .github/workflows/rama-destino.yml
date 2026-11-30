@@ -1,0 +1,19 @@
+# Política GitFlow: a main solo llegan ramas release/* y hotfix/*.
+name: Política de ramas hacia main
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  origen-permitido:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar rama de origen
+        env:
+          ORIGEN: ${{ github.head_ref }}
+        run: |
+          case "$ORIGEN" in
+            release/*|hotfix/*) echo "Origen permitido: $ORIGEN" ;;
+            *) echo "::error::A main solo se integran release/* o hotfix/* (origen: $ORIGEN). Nunca develop ni feature/*."; exit 1 ;;
+          esac

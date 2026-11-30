@@ -15,7 +15,7 @@ import es.uclm.esi.iso2.servidor.cita.Cita;
 import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
 
 /**
- * Decorador del CU26 que audita las consultas y cancelaciones de citas (CU35, D-22, D-30).
+ * Decorador del CU26 que audita las consultas y cancelaciones de citas (CU35, D-22, D-32).
  *
  * <p>Consultar las citas de un paciente deja un CONSULTAR por cada cita cancelable mostrada (las cancelaciones
  * del historial ya se trazaron al hacerse) y cancelar deja un MODIFICAR sobre la cita. Si se deniega por permisos,

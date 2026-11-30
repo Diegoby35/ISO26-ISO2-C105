@@ -12,7 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-@DisplayName("Registro de cancelaciones de citas (modelo compartido, D-30)")
+@DisplayName("Registro de cancelaciones de citas (modelo compartido, D-32)")
 class CancelacionRepositoryEnMemoriaTest {
 
     private static final LocalDateTime HOY = LocalDateTime.of(2026, 11, 30, 10, 0);

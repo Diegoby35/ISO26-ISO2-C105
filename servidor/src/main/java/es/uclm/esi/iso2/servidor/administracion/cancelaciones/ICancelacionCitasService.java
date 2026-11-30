@@ -1,7 +1,7 @@
 package es.uclm.esi.iso2.servidor.administracion.cancelaciones;
 
 /**
- * Contrato del CU26 - Cancelación de una cita por el personal administrativo (D-30).
+ * Contrato del CU26 - Cancelación de una cita por el personal administrativo (D-32).
  *
  * <p>Errores comunes (sección 3 de la guía): {@link SecurityException} si el usuario no es administrativo (se
  * comprueba antes que nada), {@link IllegalArgumentException} si faltan datos o no son válidos y
