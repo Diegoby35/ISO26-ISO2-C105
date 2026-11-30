@@ -442,6 +442,12 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
   - Los commits se hacen con la cuenta de la universidad. El historial anterior incluye commits con otras cuentas; no se reescribe y cada miembro configura `user.email` con su cuenta `@alu.uclm.es`.
 - **Pendiente del equipo:** aprobar el PR de `release/0.1.0`, decidir en reunión las nuevas fechas de las iteraciones pendientes y de las versiones `0.2.0` y `0.3.0` (se registrará en una decisión nueva), y activar en GitHub la protección de `main` (PR obligatorio con una aprobación).
 
+### D-31 — Registro de desviaciones y replanificación (Plan v3)
+
+- **Desviaciones:** las fechas originales del plan no se modifican. Cada iteración terminada recoge su inicio y fin reales y la versión de módulo asociada en `docs/PLANIFICACION_DESVIACIONES.md` (página «Iteraciones (PUD)» de la Wiki); el motivo de cada retraso se recoge en el acta correspondiente. La Release 1 se entregó con 13 de los 14 CU previstos: CU34 pasa a la Release 2.
+- **Replanificación:** las iteraciones pendientes se reparten entre los seis miembros con fechas de fin entre el 30/11 y el 11/12/2026 (detalle en el documento anterior). La Release 2 (`v0.2.0`) pasa a incluir 20 CU y se adelanta respecto al plan v2 (23/02/2027); la fecha de la Release 3 (`v0.3.0`) queda por decidir. El plan original se mantiene visible y el Plan v3 se publica como nueva versión.
+- **Pendiente del equipo:** confirmar los motivos de retraso redactados como propuesta, fijar la fecha de `v0.2.0` y `v0.3.0` en reunión y levantar acta de la reunión del 24/11.
+
 ## Límites de la línea base
 
 Las decisiones anteriores son una propuesta inicial para revisión del equipo. No constituyen aprobación de requisitos clínicos ni sustituyen las decisiones humanas que se deben justificar en la memoria. Las funcionalidades existentes en el código deben evaluarse frente a los casos de uso y sus contratos antes de considerarse completas.
