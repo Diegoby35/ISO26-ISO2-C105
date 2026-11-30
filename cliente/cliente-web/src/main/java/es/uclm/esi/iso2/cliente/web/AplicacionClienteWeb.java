@@ -29,6 +29,8 @@ import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasControlador;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasControlador;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
+import es.uclm.esi.iso2.cliente.web.medico.incidencias.IncidenciasControlador;
+import es.uclm.esi.iso2.cliente.web.medico.incidencias.IncidenciasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.informes.InformesControlador;
 import es.uclm.esi.iso2.cliente.web.medico.informes.InformesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.realizacion.RealizacionControlador;
@@ -63,6 +65,7 @@ import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionListaEsperaService
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionPacientesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionSolicitudesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.PrescripcionSeguimientoServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.RegistroIncidenciasServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.RegistroRealizacionServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.SolicitudPruebasServiceAuditado;
 import es.uclm.esi.iso2.servidor.catalogo.CatalogoPruebasEnMemoria;
@@ -73,12 +76,14 @@ import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
 import es.uclm.esi.iso2.servidor.configuracion.HorarioCitacion;
 import es.uclm.esi.iso2.servidor.configuracion.IParametrosCitacionEditables;
 import es.uclm.esi.iso2.servidor.configuracion.ParametrosCitacionEnMemoria;
+import es.uclm.esi.iso2.servidor.incidencia.IncidenciaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.informe.IInformeRepository;
 import es.uclm.esi.iso2.servidor.informe.InformeRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.listaespera.IListaEsperaRepository;
 import es.uclm.esi.iso2.servidor.listaespera.ListaEsperaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaConsultaAgendas;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
+import es.uclm.esi.iso2.servidor.medico.incidencias.FabricaRegistroIncidencias;
 import es.uclm.esi.iso2.servidor.medico.informes.FabricaCreacionInformes;
 import es.uclm.esi.iso2.servidor.medico.realizacion.FabricaRegistroRealizacion;
 import es.uclm.esi.iso2.servidor.medico.seguimiento.FabricaPrescripcionSeguimiento;
@@ -154,7 +159,9 @@ public final class AplicacionClienteWeb {
      * sola vez y se pasan a todos los casos de uso que los usan, para que lo que configura el administrador
      * en el CU32 se aplique al momento (D-25). Las fichas de paciente del CU23 son también el registro de
      * pacientes del CU11 y del CU18, y sus accesos se auditan como los demás (D-21). El CU12 usa el mismo
-     * catálogo y registro de pacientes, y sus prescripciones se auditan con su decorador (D-28).
+     * catálogo y registro de pacientes, y sus prescripciones se auditan con su decorador (D-28). El CU21 usa las
+     * mismas citas, solicitudes y catálogo que el CU20, para registrar incidencias de las pruebas que realiza el
+     * médico, y se audita con su decorador (D-35).
      */
     static void registrarRutas(HttpServer servidor, Clock reloj) {
         ICitaRepository citas = new CitaRepositoryEnMemoria();
@@ -195,6 +202,10 @@ public final class AplicacionClienteWeb {
         registrar(servidor, RealizacionHttp.RUTA_REALIZACION, new RealizacionControlador(new RegistroRealizacionServiceAuditado(
                 FabricaRegistroRealizacion.crearConDatosDeEjemplo(citas, solicitudes, realizaciones, reloj, catalogo),
                 auditoria, citas)), RealizacionHttp::atender);
+        // CU21 - Registro de incidencias de la prueba
+        registrar(servidor, IncidenciasHttp.RUTA_INCIDENCIAS, new IncidenciasControlador(new RegistroIncidenciasServiceAuditado(
+                FabricaRegistroIncidencias.crearConDatosDeEjemplo(citas, solicitudes, new IncidenciaRepositoryEnMemoria(),
+                        reloj, catalogo), auditoria, citas)), IncidenciasHttp::atender);
         // CU18 - Creación de informes de las pruebas
         registrar(servidor, InformesHttp.RUTA_INFORMES, new InformesControlador(new CreacionInformesServiceAuditado(
                 FabricaCreacionInformes.crearConDatosDeEjemplo(citas, solicitudes, realizaciones, informes,

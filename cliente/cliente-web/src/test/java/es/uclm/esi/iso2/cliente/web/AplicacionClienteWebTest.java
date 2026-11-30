@@ -363,6 +363,23 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(auditoria.contains("<td>MED-1</td><td>CU18</td><td>MODIFICAR</td>")));
         }
 
+        @Test
+        @DisplayName("CU21 registra una incidencia, redirige a la prueba y queda auditada (D-35)")
+        void incidenciaRegistradaYAuditada() throws IOException, InterruptedException {
+            // Ejecutar
+            HttpResponse<String> registro = post("/incidencias/registrar", "idMedico=MED-1&idCita=CITA-EJ-21A"
+                    + "&tipo=CLINICA&gravedad=URGENTE&descripcion=Reacci%C3%B3n+al+contraste");
+            String prueba = get(registro.headers().firstValue("Location").orElseThrow()).body();
+            String auditoria = get("/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-2").body();
+            // Comprobar
+            assertAll(
+                    () -> assertEquals(303, registro.statusCode()),
+                    () -> assertTrue(prueba.contains("Incidencia registrada correctamente")),
+                    () -> assertTrue(prueba.contains("Reacción al contraste")),
+                    () -> assertTrue(auditoria.contains("<td>MED-1</td><td>CU21</td><td>CREAR</td>")),
+                    () -> assertTrue(auditoria.contains("<td>MED-1</td><td>CU21</td><td>CONSULTAR</td>")));
+        }
+
         /** Fila de la tabla de solicitudes del CU14 que empieza por el identificador indicado. */
         private String filaDe(String idSolicitud, String html) {
             int inicio = html.indexOf("<td>" + idSolicitud + "</td>");
