@@ -19,7 +19,7 @@ MODULE_PREFIXES = [
 KEY_ROOT_DOCS = [
     "pom.xml",
     "GUIA_DESARROLLO_CU.md",
-    "decisions.md",
+    "DECISIONS.md",
     "Especificacion_CU.md",
 ]
 

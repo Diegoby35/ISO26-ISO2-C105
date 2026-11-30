@@ -113,7 +113,7 @@ Ubicados en `es.uclm.esi.iso2.servidor.<actor_o_modulo>.<funcionalidad>`:
 ```mermaid
 flowchart TD
     A["1. Leer Requisito y Criterios de Aceptación (CA)"] --> B["2. Diseñar Interfaces y DTOs (Contrato)"]
-    B --> C["3. Registrar Decisión en decisions.md (D-XX)"]
+    B --> C["3. Registrar Decisión en DECISIONS.md (D-XX)"]
     C --> D["4. Diseñar Casos de Prueba (CE, VL, ERR)"]
     D --> E["5. Implementar Servicio y Entidades de Dominio"]
     E --> F["6. Escribir Tests en JUnit 6 y Ejecutar Maven (mvn test)"]
@@ -133,7 +133,7 @@ En cuanto el contrato del paso 2 está fijado (interfaz `I*Service` y DTO), el s
 - [ ] ¿El caso de uso tiene su pantalla en `cliente-web` según la sección 7 (D-17)?
 - [ ] ¿Compila y pasan todos los tests con `mvn verify` desde la raíz (servidor y cliente, con el mínimo de cobertura de JaCoCo)?
 - [ ] ¿Se ha incrementado la versión MINOR de `servidor/pom.xml` y de `cliente/cliente-web/pom.xml` (`1.X.0-SNAPSHOT`), y el cliente depende de la nueva versión del servidor?
-- [ ] ¿Se ha actualizado `decisions.md` y `Especificacion_CU.md` con sus checkboxes RADIT marcados?
+- [ ] ¿Se ha actualizado `DECISIONS.md` y `Especificacion_CU.md` con sus checkboxes RADIT marcados?
 
 ---
 
@@ -236,7 +236,7 @@ Se agrupan los criterios de aceptación con `@Nested`, `@DisplayName` en españo
    mvn -pl cliente/cliente-web -am install
    ```
    y ejecutar `AplicacionClienteWeb`; abrir `http://localhost:8080/<ruta>` y recorrer el flujo principal y cada error.
-5. **Cierre**: `mvn verify` desde la raíz, versiones MINOR de `servidor` y `cliente-web`, `decisions.md` si hubo decisiones de pantalla (qué se muestra, a quién, por qué) y PR a `develop`.
+5. **Cierre**: `mvn verify` desde la raíz, versiones MINOR de `servidor` y `cliente-web`, `DECISIONS.md` si hubo decisiones de pantalla (qué se muestra, a quién, por qué) y PR a `develop`.
 
 ### 7.6. Instrucción para la IA
 

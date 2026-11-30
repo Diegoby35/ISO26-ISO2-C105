@@ -413,6 +413,19 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
   - Quién y cómo finaliza o modifica una prescripción (`FINALIZADA`), y si se puede cancelar.
   - Reglas para generar automáticamente las citas o solicitudes de cada revisión (D-07).
 
+### D-29 — Entrega de la Release 1 y criterio de versionado y ramas
+
+- **Qué ocurrió:** el 27/11 la Release 1 se cerró integrando `develop` directamente en `main` (#199) y corrigiendo después la versión con `hotfix/1.13.0` (#202), que se etiquetó `v1.13.0`. Eso incumplió el plan de configuración en cuatro puntos: (1) no se usó una rama `release/*`; (2) `develop` no puede integrarse directamente en `main`; (3) el hotfix se usó para introducir una versión pendiente, cuando solo debe corregir versiones ya entregadas; (4) `v1.13.0` es la versión del `servidor` y del `cliente-web`, no la del producto, que según el plan era `v0.1.0`. Además, el pom padre y los `<parent>` de los módulos seguían en `0.1.0-SNAPSHOT`.
+- **Decisión:** `main` ya contiene exactamente el código de la Release 1 (los 13 CU de P0), así que se rehace la entrega sin tocar su contenido: `release/0.1.0` desde `main` con el pom padre y los `<parent>` en `0.1.0`, PR a `main` aprobado por otra persona, etiqueta `v0.1.0`, publicación de la Release en GitHub con los CU y la versión de cada módulo, y vuelta a `develop`, que sube a `0.2.0-SNAPSHOT`. La etiqueta `v1.13.0` **no se borra**: queda como registro de lo ocurrido.
+- **Criterio a partir de ahora:**
+  - A `main` solo llegan ramas `release/x.y.z` y `hotfix/x.y.z`; nunca `develop` ni una `feature/*`.
+  - Las etiquetas `vX.Y.Z` son **solo del producto** (versión del pom padre). La versión de cada módulo vive en su `pom.xml` y se lista en las notas de la Release.
+  - `hotfix/*` solo corrige incidencias de versiones ya entregadas y sube el PATCH del producto; no introduce versiones pendientes.
+  - Cada CU sube el MINOR de los módulos que modifica, sin saltarse números. Los huecos que ya existen (`1.9.0` solo existió como SNAPSHOT y `1.11.0` no llegó a usarse) se dejan como están, porque el historial no se reescribe.
+  - Todo PR indica qué tareas ha hecho la IA y qué ha revisado o validado el equipo (plantilla de PR).
+  - Los commits se hacen con la cuenta de la universidad. El historial anterior incluye commits con otras cuentas; no se reescribe y cada miembro configura `user.email` con su cuenta `@alu.uclm.es`.
+- **Pendiente del equipo:** aprobar el PR de `release/0.1.0`, decidir en reunión las nuevas fechas de las iteraciones pendientes y de las versiones `0.2.0` y `0.3.0` (se registrará en una decisión nueva), y activar en GitHub la protección de `main` (PR obligatorio con una aprobación).
+
 ## Límites de la línea base
 
 Las decisiones anteriores son una propuesta inicial para revisión del equipo. No constituyen aprobación de requisitos clínicos ni sustituyen las decisiones humanas que se deben justificar en la memoria. Las funcionalidades existentes en el código deben evaluarse frente a los casos de uso y sus contratos antes de considerarse completas.
