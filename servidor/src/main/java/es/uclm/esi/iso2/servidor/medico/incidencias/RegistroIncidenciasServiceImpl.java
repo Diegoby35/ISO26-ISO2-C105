@@ -1,0 +1,155 @@
+package es.uclm.esi.iso2.servidor.medico.incidencias;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+
+import es.uclm.esi.iso2.servidor.catalogo.ICatalogoPruebas;
+import es.uclm.esi.iso2.servidor.catalogo.TipoPrueba;
+import es.uclm.esi.iso2.servidor.cita.Cita;
+import es.uclm.esi.iso2.servidor.cita.EstadoCita;
+import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
+import es.uclm.esi.iso2.servidor.cita.TipoCita;
+import es.uclm.esi.iso2.servidor.incidencia.IIncidenciaRepository;
+import es.uclm.esi.iso2.servidor.incidencia.IncidenciaPrueba;
+import es.uclm.esi.iso2.servidor.medico.solicitudes.IControlAccesoMedico;
+import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
+import es.uclm.esi.iso2.servidor.solicitud.SolicitudPruebaDiagnostica;
+
+/**
+ * Lógica del CU21 (D-35). Comprueba, por este orden, los permisos, los datos, la cita y si admite incidencias;
+ * después guarda la incidencia con la fecha del reloj del servidor y el médico como autor.
+ */
+public class RegistroIncidenciasServiceImpl implements IRegistroIncidenciasService {
+
+    static final String MOTIVO_CANCELADA = "La cita está cancelada: no se pueden registrar incidencias";
+    static final String MOTIVO_NO_EMPEZADA =
+            "La prueba todavía no ha empezado: solo se registran incidencias ocurridas durante la prueba";
+
+    private final IControlAccesoMedico controlAcceso;
+    private final ICitaRepository citas;
+    private final ISolicitudRepository solicitudes;
+    private final ICatalogoPruebas catalogo;
+    private final IIncidenciaRepository incidencias;
+    private final Clock reloj;
+
+    public RegistroIncidenciasServiceImpl(IControlAccesoMedico controlAcceso, ICitaRepository citas,
+                                          ISolicitudRepository solicitudes, ICatalogoPruebas catalogo,
+                                          IIncidenciaRepository incidencias, Clock reloj) {
+        this.controlAcceso = Objects.requireNonNull(controlAcceso);
+        this.citas = Objects.requireNonNull(citas);
+        this.solicitudes = Objects.requireNonNull(solicitudes);
+        this.catalogo = Objects.requireNonNull(catalogo);
+        this.incidencias = Objects.requireNonNull(incidencias);
+        this.reloj = Objects.requireNonNull(reloj);
+    }
+
+    @Override
+    public ResultadoIncidencias consultarPrueba(String idMedico, String idCita) {
+        comprobarPermisos(idMedico);
+        return resultado(cargar(idCita));
+    }
+
+    @Override
+    public ResultadoIncidencias registrarIncidencia(String idMedico, DatosIncidencia datos) {
+        comprobarPermisos(idMedico);
+        String descripcion = validarDatos(datos);
+        PruebaDeCita prueba = cargar(datos.idCita());
+        String motivo = motivoNoAnadir(prueba.cita());
+        if (motivo != null) {
+            throw new IllegalStateException(motivo);
+        }
+        incidencias.anadir(prueba.cita().getId(), idMedico.strip(), LocalDateTime.now(reloj), datos.tipo(),
+                datos.gravedad(), descripcion);
+        return resultado(prueba);
+    }
+
+    private void comprobarPermisos(String idMedico) {
+        if (idMedico == null || idMedico.isBlank() || !controlAcceso.esMedicoAutorizado(idMedico.strip())) {
+            throw new SecurityException("Solo un médico autorizado puede registrar y consultar incidencias de una prueba");
+        }
+    }
+
+    /** Comprueba los datos que no dependen de la cita y devuelve la descripción sin espacios en los extremos. */
+    private static String validarDatos(DatosIncidencia datos) {
+        if (datos == null) {
+            throw new IllegalArgumentException("Faltan los datos de la incidencia");
+        }
+        if (datos.tipo() == null) {
+            throw new IllegalArgumentException("Indique el tipo de la incidencia");
+        }
+        if (datos.gravedad() == null) {
+            throw new IllegalArgumentException("Indique la gravedad de la incidencia");
+        }
+        if (datos.descripcion() == null || datos.descripcion().isBlank()) {
+            throw new IllegalArgumentException("Describa la incidencia");
+        }
+        String descripcion = datos.descripcion().strip();
+        if (descripcion.length() > MAX_DESCRIPCION) {
+            throw new IllegalArgumentException(
+                    "La descripción no puede superar los " + MAX_DESCRIPCION + " caracteres");
+        }
+        return descripcion;
+    }
+
+    /** La cita, su solicitud y su tipo de prueba; falla si la cita no es una prueba con solicitud válida. */
+    private PruebaDeCita cargar(String idCita) {
+        if (idCita == null || idCita.isBlank()) {
+            throw new IllegalArgumentException("Indique la cita de la prueba");
+        }
+        Cita cita = citas.buscarPorId(idCita.strip())
+                .orElseThrow(() -> new IllegalArgumentException("La incidencia tiene que estar asociada a una cita existente"));
+        if (cita.getTipo() != TipoCita.PRUEBA_DIAGNOSTICA) {
+            throw new IllegalArgumentException("La cita no es de una prueba diagnóstica");
+        }
+        SolicitudPruebaDiagnostica solicitud = solicitudes.buscarPorId(cita.getIdSolicitud())
+                .orElseThrow(() -> new IllegalStateException("La cita no está vinculada a una solicitud de prueba"));
+        if (!solicitud.idPaciente().equals(cita.getIdPaciente())) {
+            throw new IllegalStateException("La solicitud vinculada a la cita es de otro paciente");
+        }
+        TipoPrueba tipo = catalogo.buscarPorCodigo(solicitud.codigoTipoPrueba())
+                .orElseThrow(() -> new IllegalStateException("El tipo de prueba de la solicitud no está en el catálogo"));
+        return new PruebaDeCita(cita, solicitud, tipo);
+    }
+
+    /**
+     * Por qué la cita no admite incidencias, o null si las admite. Solo se registran incidencias ocurridas
+     * durante la prueba: la cita tiene que estar realizada o, si sigue programada, su hora tiene que haber
+     * llegado según el reloj del servidor (la hora exacta de la cita ya cuenta).
+     */
+    private String motivoNoAnadir(Cita cita) {
+        if (cita.getEstado() == EstadoCita.CANCELADA) {
+            return MOTIVO_CANCELADA;
+        }
+        if (cita.getEstado() != EstadoCita.REALIZADA && cita.getFechaHora().isAfter(LocalDateTime.now(reloj))) {
+            return MOTIVO_NO_EMPEZADA;
+        }
+        return null;
+    }
+
+    private ResultadoIncidencias resultado(PruebaDeCita prueba) {
+        Cita cita = prueba.cita();
+        String motivo = motivoNoAnadir(cita);
+        return new ResultadoIncidencias(cita.getId(), prueba.solicitud().idSolicitud(), cita.getFechaHora(),
+                cita.getIdSalaOEquipo(), prueba.tipo().codigo(), prueba.tipo().nombre(), cita.getEstado(),
+                motivo == null, motivo, masRecientesPrimero(incidencias.buscarPorCita(cita.getId())));
+    }
+
+    /**
+     * De la más reciente a la más antigua. El repositorio las da en orden de registro; se invierte y se ordena de
+     * forma estable por fecha, así que a igual fecha va primero la última registrada.
+     */
+    private static List<IncidenciaPrueba> masRecientesPrimero(List<IncidenciaPrueba> registradas) {
+        List<IncidenciaPrueba> ordenadas = new ArrayList<>(registradas);
+        Collections.reverse(ordenadas);
+        ordenadas.sort(Comparator.comparing(IncidenciaPrueba::fechaRegistro).reversed());
+        return ordenadas;
+    }
+
+    private record PruebaDeCita(Cita cita, SolicitudPruebaDiagnostica solicitud, TipoPrueba tipo) {
+    }
+}
