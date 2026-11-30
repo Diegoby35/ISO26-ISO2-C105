@@ -462,6 +462,14 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Pendiente del equipo:** que las vistas del paciente (CU01, CU03, CU04) no muestren las citas `CANCELADA` como pendientes (CA2: "al paciente ya no le aparece"), y si un hueco liberado debe ofrecerse a la lista de espera (CU28, D-29).
 - **Versión:** `servidor` y `cliente-web` pasan a `1.16.0-SNAPSHOT`.
 
+### D-33 — Cuenta de autor de los commits de Diego Pérez
+
+- **Contexto:** la D-30 pide hacer los commits con la cuenta de la universidad. Entre el 03/10 y el 30/11/2026, Diego hizo commits con su correo personal `dieguitopeca@gmail.com` y los nombres de autor `Diegoby35` y `Diegoby_35` (28 en `develop`, 30 contando todas las ramas). La profesora indicó que se documentara a quién corresponden.
+- **Decisión:** los commits de `dieguitopeca@gmail.com` son de **Diego Pérez Camacho**, cuya cuenta de la universidad es `Diego.Perez22@alu.uclm.es`. Son la misma persona y la misma cuenta de GitHub (@Diegoby35), que los vincula a su perfil.
+- **Historial:** no se reescribe (D-30). El fichero `.mailmap` de la raíz asocia ese correo a la cuenta de la universidad, así que `git shortlog -sne` y `git log --use-mailmap` muestran a Diego con un solo nombre y correo. GitHub no usa `.mailmap`, pero vincula los dos correos a la misma cuenta.
+- **A partir del 30/11/2026:** el repositorio y la Wiki usan `Diego.Perez22@alu.uclm.es` (primer commit con esa cuenta: `aeb3741`).
+- **Pendiente del equipo:** si otros miembros tienen commits con cuentas personales (por ejemplo, correos `@gmail.com` o *noreply* de GitHub), que confirmen la correspondencia y la añadan a esta decisión y al `.mailmap`.
+
 ## Límites de la línea base
 
 Las decisiones anteriores son una propuesta inicial para revisión del equipo. No constituyen aprobación de requisitos clínicos ni sustituyen las decisiones humanas que se deben justificar en la memoria. Las funcionalidades existentes en el código deben evaluarse frente a los casos de uso y sus contratos antes de considerarse completas.
