@@ -3,6 +3,7 @@ package es.uclm.esi.iso2.cliente.web;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.time.Clock;
+import java.time.Duration;
 
 import com.sun.net.httpserver.HttpServer;
 
@@ -16,6 +17,8 @@ import es.uclm.esi.iso2.cliente.web.administracion.listaespera.ListaEsperaContro
 import es.uclm.esi.iso2.cliente.web.administracion.listaespera.ListaEsperaHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.pacientes.PacientesControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.pacientes.PacientesHttp;
+import es.uclm.esi.iso2.cliente.web.administracion.seguimiento.SeguimientoCitasControlador;
+import es.uclm.esi.iso2.cliente.web.administracion.seguimiento.SeguimientoCitasHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaControlador;
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.configuracion.ConfiguracionControlador;
@@ -47,6 +50,9 @@ import es.uclm.esi.iso2.servidor.administracion.cancelaciones.FabricaCancelacion
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
 import es.uclm.esi.iso2.servidor.administracion.listaespera.FabricaGestionListaEspera;
 import es.uclm.esi.iso2.servidor.administracion.pacientes.FabricaGestionPacientes;
+import es.uclm.esi.iso2.servidor.administracion.seguimiento.FabricaGeneracionCitasSeguimiento;
+import es.uclm.esi.iso2.servidor.administracion.seguimiento.IGeneracionCitasSeguimientoService;
+import es.uclm.esi.iso2.servidor.administracion.seguimiento.TemporizadorGeneracionSeguimiento;
 import es.uclm.esi.iso2.servidor.administrador.auditoria.FabricaAuditoriaAccesos;
 import es.uclm.esi.iso2.servidor.administrador.configuracion.FabricaConfiguracionSistema;
 import es.uclm.esi.iso2.servidor.agenda.AgendaRepositoryEnMemoria;
@@ -58,6 +64,7 @@ import es.uclm.esi.iso2.servidor.auditoria.IAuditoriaClinica;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CancelacionCitasServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.ConsultaSolicitudesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CreacionInformesServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.GeneracionCitasSeguimientoServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionCitasAdminServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionListaEsperaServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionPacientesServiceAuditado;
@@ -88,6 +95,8 @@ import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaSolicitudPruebas;
 import es.uclm.esi.iso2.servidor.paciente.IPacienteRepository;
 import es.uclm.esi.iso2.servidor.realizacion.IRealizacionRepository;
 import es.uclm.esi.iso2.servidor.realizacion.RealizacionRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.necesidadcita.NecesidadCitaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.seguimiento.IPrescripcionSeguimientoRepository;
 import es.uclm.esi.iso2.servidor.seguimiento.PrescripcionSeguimientoRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
 import es.uclm.esi.iso2.servidor.solicitud.SolicitudRepositoryEnMemoria;
@@ -104,6 +113,8 @@ import es.uclm.esi.iso2.servidor.agenda.medico.IEventoAgendaMedicoRepository;
 public final class AplicacionClienteWeb {
 
     static final int PUERTO_POR_DEFECTO = 8080;
+    /** Cada cuánto evalúa el temporizador del CU13 las prescripciones de seguimiento. */
+    static final Duration PERIODO_GENERACION_SEGUIMIENTO = Duration.ofHours(1);
 
     private static HttpServer servidorEnMarcha;
 
@@ -154,7 +165,8 @@ public final class AplicacionClienteWeb {
      * sola vez y se pasan a todos los casos de uso que los usan, para que lo que configura el administrador
      * en el CU32 se aplique al momento (D-25). Las fichas de paciente del CU23 son también el registro de
      * pacientes del CU11 y del CU18, y sus accesos se auditan como los demás (D-21). El CU12 usa el mismo
-     * catálogo y registro de pacientes, y sus prescripciones se auditan con su decorador (D-28).
+     * catálogo y registro de pacientes, y sus prescripciones se auditan con su decorador (D-28). El CU13 lee esas
+     * mismas prescripciones: se evalúan con un temporizador y, a mano, con el botón de la pantalla (D-34).
      */
     static void registrarRutas(HttpServer servidor, Clock reloj) {
         ICitaRepository citas = new CitaRepositoryEnMemoria();
@@ -169,14 +181,22 @@ public final class AplicacionClienteWeb {
         IParametrosCitacionEditables parametrosCitacion = new ParametrosCitacionEnMemoria(HorarioCitacion.deEjemplo());
         IEventoAgendaMedicoRepository eventosAgendaMedico = new EventoAgendaMedicoRepositoryEnMemoria();
         IListaEsperaRepository listaEspera = new ListaEsperaRepositoryEnMemoria();
+        IPrescripcionSeguimientoRepository prescripciones = new PrescripcionSeguimientoRepositoryEnMemoria();
         servidor.createContext(PaginaHtml.RUTA_INICIO, InicioHttp::atender);
         // CU11 - Solicitud de pruebas diagnósticas
         registrar(servidor, SolicitudesHttp.RUTA_SOLICITUDES, new SolicitudPruebaControlador(new SolicitudPruebasServiceAuditado(
                 FabricaSolicitudPruebas.crearConDatosDeEjemplo(solicitudes, catalogo, pacientes), auditoria)), SolicitudesHttp::atender);
         // CU12 - Prescripción de pruebas de seguimiento
         registrar(servidor, SeguimientoHttp.RUTA_SEGUIMIENTO, new SeguimientoControlador(new PrescripcionSeguimientoServiceAuditado(
-                FabricaPrescripcionSeguimiento.crearConDatosDeEjemplo(new PrescripcionSeguimientoRepositoryEnMemoria(),
+                FabricaPrescripcionSeguimiento.crearConDatosDeEjemplo(prescripciones,
                         catalogo, pacientes, reloj), auditoria)), SeguimientoHttp::atender);
+        // CU13 - Generación automática de citas de seguimiento (temporizador del servidor y consulta de admisión)
+        IGeneracionCitasSeguimientoService generacionSeguimiento = new GeneracionCitasSeguimientoServiceAuditado(
+                FabricaGeneracionCitasSeguimiento.crearConDatosDeEjemplo(prescripciones,
+                        new NecesidadCitaRepositoryEnMemoria(), catalogo, pacientes, reloj), auditoria);
+        registrar(servidor, SeguimientoCitasHttp.RUTA_SEGUIMIENTO_CITAS,
+                new SeguimientoCitasControlador(generacionSeguimiento), SeguimientoCitasHttp::atender);
+        arrancarGeneracionSeguimiento(generacionSeguimiento);
         // CU14 - Gestión de solicitudes de pruebas
         registrar(servidor, GestionSolicitudesHttp.RUTA_MIS_SOLICITUDES, new GestionSolicitudesControlador(new GestionSolicitudesServiceAuditado(
                 FabricaGestionSolicitudes.crearConDatosDeEjemplo(solicitudes, reloj, catalogo), auditoria, solicitudes)), GestionSolicitudesHttp::atender);
@@ -228,6 +248,12 @@ public final class AplicacionClienteWeb {
         // CU35 - Auditoría de accesos a datos clínicos
         registrar(servidor, AuditoriaHttp.RUTA_AUDITORIA, new AuditoriaControlador(
                 FabricaAuditoriaAccesos.crearConDatosDeEjemplo(accesos, reloj)), AuditoriaHttp::atender);
+    }
+
+    /** Evalúa las prescripciones cada {@link #PERIODO_GENERACION_SEGUIMIENTO}, la primera vez pasado un periodo (CU13). */
+    private static void arrancarGeneracionSeguimiento(IGeneracionCitasSeguimientoService servicio) {
+        TemporizadorGeneracionSeguimiento temporizador = new TemporizadorGeneracionSeguimiento(servicio);
+        temporizador.iniciar(PERIODO_GENERACION_SEGUIMIENTO);
     }
 
     private static <C> void registrar(HttpServer servidor, String ruta, C controlador, AtencionHttp<C> atencion) {
