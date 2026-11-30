@@ -413,6 +413,22 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
   - Quién y cómo finaliza o modifica una prescripción (`FINALIZADA`), y si se puede cancelar.
   - Reglas para generar automáticamente las citas o solicitudes de cada revisión (D-07).
 
+### D-29 — Gestión de la lista de espera por el administrativo (CU28)
+
+- **Contexto y actor:** el personal **administrativo** gestiona la lista de espera de pruebas diagnósticas (RF028 / CU28): consulta con filtros, da de alta solicitudes elegibles y retira entradas activas. Solo un usuario con credencial de administrativo (`IControlAccesoAdministrativo`, `SecurityException`) puede acceder a estas operaciones (CA5).
+- **Desacoplamiento (D-15):** el CU28 gestiona la lista de espera de forma independiente; no consulta ni modifica `IGestionAgendaDiariaService` ni `EventoAgendaMedico` ni crea/altera citas en `ICitaRepository`. La asignación de huecos y el adelantamiento en la cola quedan para el futuro caso de uso de cobertura de huecos.
+- **Paquetes:**
+  - Modelo compartido en `es.uclm.esi.iso2.servidor.listaespera`: `EntradaListaEspera`, `EstadoEntradaListaEspera` (`ACTIVA`, `RETIRADA`), `IListaEsperaRepository`, `ListaEsperaRepositoryEnMemoria`.
+  - Servicio en `es.uclm.esi.iso2.servidor.administracion.listaespera`: `IGestionListaEsperaService`, `GestionListaEsperaServiceImpl`, `DatosAltaListaEspera`, `DatosFiltroListaEspera`, `ResultadoEntradaListaEspera`, `ResultadoListaEspera`, `FabricaGestionListaEspera`.
+- **Modelo y ciclo de vida (CA1, CA4):**
+  - Cada entrada vincula `idEntrada`, `idPaciente`, `idSolicitud`, `codigoTipoPrueba` (tomado de la solicitud), `prioridad` (`URGENTE`, `PREFERENTE`, `ORDINARIA`), `observaciones` (opcionales, hasta 500 caracteres), `fechaInclusion` (`LocalDateTime` fijada mediante `Clock`) y `estado` (`ACTIVA` al crearse).
+  - La retirada es un **borrado lógico** (`ACTIVA → RETIRADA`) para preservar trazabilidad (D-12, D-19). Retirar una entrada inexistente lanza `IllegalArgumentException`, y retirar una ya retirada lanza `IllegalStateException`.
+- **Validaciones al añadir (CA2):** en este orden tras la autorización: datos obligatorios (`idPaciente`, `idSolicitud`, `prioridad` → `IllegalArgumentException`), existencia del paciente en `IPacienteRepository`, existencia de la solicitud en `ISolicitudRepository`, correspondencia paciente-solicitud, estado elegible de la solicitud (`EstadoSolicitud.PENDIENTE` → `IllegalStateException` si es `CITADA`, `REALIZADA`, `INFORMADA` o `CANCELADA`) y ausencia de entrada `ACTIVA` duplicada para la misma solicitud (`IllegalStateException`).
+- **Ordenación y filtros (CA3):** la consulta devuelve entradas `ACTIVA` ordenadas de mayor a menor urgencia (`URGENTE`, `PREFERENTE`, `ORDINARIA`) y, a igualdad de prioridad, por `fechaInclusion` ascendente (orden estricto de llegada). Admite filtros opcionales por `idPaciente`, `codigoTipoPrueba` y `prioridad`.
+- **Auditoría clínica (D-22):** se añade `TipoRecursoClinico.LISTA_ESPERA` y el decorador `GestionListaEsperaServiceAuditado` en `auditoria.integracion`: consulta (`CONSULTAR` por cada entrada mostrada), alta (`CREAR`) y retirada (`MODIFICAR`), además de `DENEGADO` en fallos de autorización.
+- **Cliente web y datos compartidos (D-17):** paquete `cliente.web.administracion.listaespera` (`ListaEsperaControlador`, `ListaEsperaHttp`, `VistaListaEsperaHtml`, `FormularioListaEspera`, `RespuestaListaEspera`), ruta `/lista-espera` (`/alta`, `/retirar`) y enlace en el menú del administrativo en `VistaInicioHtml`. En `AplicacionClienteWeb.registrarRutas` comparte `ISolicitudRepository` e `IPacienteRepository`.
+- **Versión:** `servidor` y `cliente-web` pasan a `1.15.0-SNAPSHOT`.
+
 ## Límites de la línea base
 
 Las decisiones anteriores son una propuesta inicial para revisión del equipo. No constituyen aprobación de requisitos clínicos ni sustituyen las decisiones humanas que se deben justificar en la memoria. Las funcionalidades existentes en el código deben evaluarse frente a los casos de uso y sus contratos antes de considerarse completas.

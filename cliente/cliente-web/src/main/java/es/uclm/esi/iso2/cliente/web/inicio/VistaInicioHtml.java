@@ -7,6 +7,7 @@ import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.url;
 
 import es.uclm.esi.iso2.cliente.web.administracion.agendas.AgendaDiariaHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
+import es.uclm.esi.iso2.cliente.web.administracion.listaespera.VistaListaEsperaHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.pacientes.VistaPacientesHtml;
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.VistaAuditoriaHtml;
 import es.uclm.esi.iso2.cliente.web.administrador.configuracion.VistaConfiguracionHtml;
@@ -64,7 +65,9 @@ public final class VistaInicioHtml {
                                 + enlace(CitasHttp.RUTA_CITAS + "?idAdministrativo=" + url(administrativo),
                                         "CU25 - Programar, reprogramar y consultar citas")
                                 + enlace(AgendaDiariaHttp.RUTA_AGENDA_DIARIA + "?idAdministrativo=" + url(administrativo),
-                                        "CU27 - Gestionar la agenda diaria de los médicos"))
+                                        "CU27 - Gestionar la agenda diaria de los médicos")
+                                + enlace(VistaListaEsperaHtml.enlaceListaEspera(administrativo),
+                                        "CU28 - Gestionar la lista de espera de pruebas"))
                 + seccion("Administrador (" + administrador + ")",
                         enlace(VistaConfiguracionHtml.enlaceConfiguracion(administrador),
                                 "CU32 - Configurar los parámetros del sistema")
