@@ -444,9 +444,11 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 
 ### D-31 — Registro de desviaciones y replanificación (Plan v3)
 
-- **Desviaciones:** las fechas originales del plan no se modifican. Cada iteración terminada recoge su inicio y fin reales y la versión de módulo asociada en `docs/PLANIFICACION_DESVIACIONES.md` (página «Iteraciones (PUD)» de la Wiki); el motivo de cada retraso se recoge en el acta correspondiente. La Release 1 se entregó con 13 de los 14 CU previstos: CU34 pasa a la Release 2.
-- **Replanificación:** las iteraciones pendientes se reparten entre los seis miembros con fechas de fin entre el 30/11 y el 11/12/2026 (detalle en el documento anterior). La Release 2 (`v0.2.0`) pasa a incluir 20 CU y a cerrarse el 11/12/2026 (plan v2: 23/02/2027); la Release 3 (`v0.3.0`, 5 CU) se cierra el 14/12/2026 (plan v2: 12/03/2027). El plan original se mantiene visible y el Plan v3 se publica como nueva versión.
-- **Pendiente del equipo:** confirmar los motivos de retraso redactados como propuesta, levantar acta de la reunión del 24/11.
+- **Plan de referencia:** el plan original es el de la Wiki ([Planificación](https://github.com/Diegoby35/ISO26-ISO2-C105/wiki/Planificaci%C3%B3n), apartados 5 y 6): Release 1 `v0.1.0` el 16/11/2026 con 13 CU, Release 2 `v0.2.0` el 03/12/2026 (incluye el CU34, iteración 32) y Release 3 `v0.3.0` el 07/12/2026. `docs/PLANIFICACION_DESVIACIONES.md` mide contra la v2 de la memoria y no es la referencia.
+- **Desviaciones:** las fechas originales del plan no se modifican. Cada iteración terminada recoge su inicio y fin reales y la versión de módulo asociada en la página [Iteraciones (PUD)](https://github.com/Diegoby35/ISO26-ISO2-C105/wiki/Iteraciones-(PUD)); el motivo de cada retraso se recoge en el acta correspondiente. La Release 1 se entregó con sus 13 CU, tarde (27/11, rehecha el 30/11, D-30).
+- **Replanificación:** las iteraciones pendientes se reparten entre los seis miembros con fechas de fin entre el 30/11 y el 11/12/2026. La Release 2 (`v0.2.0`), con el mismo contenido, se cierra el 11/12/2026 (plan original: 03/12/2026) y la Release 3 (`v0.3.0`, 5 CU) el 14/12/2026 (plan original: 07/12/2026). El plan original se mantiene visible y el Plan v3 está publicado en la Wiki ([Planificación, apartado 10](https://github.com/Diegoby35/ISO26-ISO2-C105/wiki/Planificaci%C3%B3n#10-plan-v3-replanificaci%C3%B3n-del-30112026)), con la columna «Fin replanificado» en Iteraciones (PUD).
+- **Hecho (30/11/2026):** acta de la reunión del 24/11 ([Acta nº 06](https://github.com/Diegoby35/ISO26-ISO2-C105/wiki/Acta-de-reuniones#acta-de-reuni%C3%B3n-n%C2%BA-06--seguimiento-de-la-release-1-y-registro-de-desviaciones)) con el registro de desviaciones y una propuesta de motivo para cada iteración.
+- **Pendiente del equipo:** que el responsable de cada CU confirme o corrija su motivo en el Acta nº 06.
 
 ### D-32 — Cancelación de una cita por el administrativo (CU26)
 

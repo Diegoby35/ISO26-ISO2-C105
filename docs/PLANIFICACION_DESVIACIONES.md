@@ -1,5 +1,7 @@
 # Iteraciones (PUD) y registro de desviaciones
 
+> **Aviso (30/11/2026, D-31):** este borrador mide contra la **v2 de la memoria**, no contra el plan original de la Wiki, que es la referencia (Release 1 el 16/11 con 13 CU, Release 2 el 03/12 con el CU34 y Release 3 el 07/12). Los datos vigentes están en la Wiki: [Iteraciones (PUD)](https://github.com/Diegoby35/ISO26-ISO2-C105/wiki/Iteraciones-(PUD)), [Planificación, apartado 10 (Plan v3)](https://github.com/Diegoby35/ISO26-ISO2-C105/wiki/Planificaci%C3%B3n#10-plan-v3-replanificaci%C3%B3n-del-30112026) y [Acta nº 06](https://github.com/Diegoby35/ISO26-ISO2-C105/wiki/Acta-de-reuniones#acta-de-reuni%C3%B3n-n%C2%BA-06--seguimiento-de-la-release-1-y-registro-de-desviaciones).
+
 Borrador para la Wiki. Las fechas **originales del plan no se modifican**: «Inicio» y «Fin previsto» son las del plan v2 de la memoria (apartado 4.4). Se añaden las fechas reales, sacadas del historial de Git (primer commit de la rama del CU y merge del PR a `develop`). Las diferencias son en días naturales (positivo = retraso, negativo = adelanto).
 
 ## 1. Release 1 (producto `v0.1.0`)
