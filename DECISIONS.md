@@ -445,8 +445,8 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 ### D-31 — Registro de desviaciones y replanificación (Plan v3)
 
 - **Desviaciones:** las fechas originales del plan no se modifican. Cada iteración terminada recoge su inicio y fin reales y la versión de módulo asociada en `docs/PLANIFICACION_DESVIACIONES.md` (página «Iteraciones (PUD)» de la Wiki); el motivo de cada retraso se recoge en el acta correspondiente. La Release 1 se entregó con 13 de los 14 CU previstos: CU34 pasa a la Release 2.
-- **Replanificación:** las iteraciones pendientes se reparten entre los seis miembros con fechas de fin entre el 30/11 y el 11/12/2026 (detalle en el documento anterior). La Release 2 (`v0.2.0`) pasa a incluir 20 CU y se adelanta respecto al plan v2 (23/02/2027); la fecha de la Release 3 (`v0.3.0`) queda por decidir. El plan original se mantiene visible y el Plan v3 se publica como nueva versión.
-- **Pendiente del equipo:** confirmar los motivos de retraso redactados como propuesta, fijar la fecha de `v0.2.0` y `v0.3.0` en reunión y levantar acta de la reunión del 24/11.
+- **Replanificación:** las iteraciones pendientes se reparten entre los seis miembros con fechas de fin entre el 30/11 y el 11/12/2026 (detalle en el documento anterior). La Release 2 (`v0.2.0`) pasa a incluir 20 CU y a cerrarse el 11/12/2026 (plan v2: 23/02/2027); la Release 3 (`v0.3.0`, 5 CU) se cierra el 14/12/2026 (plan v2: 12/03/2027). El plan original se mantiene visible y el Plan v3 se publica como nueva versión.
+- **Pendiente del equipo:** confirmar los motivos de retraso redactados como propuesta, levantar acta de la reunión del 24/11.
 
 ## Límites de la línea base
 

@@ -23,8 +23,6 @@ Borrador para la Wiki. Las fechas **originales del plan no se modifican**: «Ini
 
 La Release 1 se entregó con **13 de los 14 CU previstos**: CU34 (auditoría de actividades), adelantado a la iteración 4 en el plan v2, no se llegó a hacer y se replanifica en la Release 2. La versión es la del `servidor` al fusionar el PR (`cliente-web` va a la par). La release se cerró el **27/11** (`develop → main`, #199, y `hotfix/1.13.0`, #202) y se rehace como `v0.1.0` (D-30).
 
-> **Aviso:** la tutora habla de retrasos de 5 a 19 días en las iteraciones 1 a 13, con fechas previstas (p. ej. CU33: 03/11; CU18: 13/11–16/11) que no coinciden con el plan v2 de la memoria. Con las fechas de la memoria, el retraso se concentra en las primeras iteraciones (CU33, CU32, CU35, CU23) y el resto se entregó antes de lo previsto porque el orden de trabajo cambió. Si el plan que ella revisó es otro (el de la Wiki), basta sustituir las columnas «Inicio» y «Fin previsto».
-
 ## 2. Registro de desviaciones (iteraciones terminadas)
 
 | Iteración | Desviación | Motivo (propuesta, pendiente de validar por el equipo) |
@@ -48,13 +46,13 @@ El plan original (memoria, 4.4 y 4.5) se mantiene visible. Fechas acordadas por 
 | Óscar | CU12 lun 30/11 · CU13 vie 04/12 · CU10 mié 09/12 |
 | Carla | CU21 lun 30/11 · CU19 vie 04/12 · CU06 jue 10/12 |
 
-Cambios respecto al plan v2: la Release 2 pasa de 19 a **20 CU** (se incorpora CU34) y de martes 23/02/2027 a **viernes 11/12/2026 como fecha de fin del último CU** (CU24). El trabajo se hace en paralelo (6 personas) en lugar de una iteración tras otra. CU28 y CU12 ya están integrados en `develop` (30/11 y 28/11).
+Cambios respecto al plan v2: la Release 2 pasa de 19 a **20 CU** (se incorpora CU34) y de martes 23/02/2027 a **viernes 11/12/2026** (último CU: CU24). El trabajo se hace en paralelo (6 personas) en lugar de una iteración tras otra. CU28 y CU12 ya están integrados en `develop` (30/11 y 28/11).
 
 | Release | Plan original | Plan v3 |
 |---|---|---|
 | Release 1 `v0.1.0` | lun 21/12/2026 (14 CU) | 13 CU, cierre rehecho (D-30) |
-| Release 2 `v0.2.0` | mar 23/02/2027 (19 CU) | ⟨propuesta: lun 14/12/2026, tras el último CU del 11/12 y el cierre⟩ |
-| Release 3 `v0.3.0` | vie 12/03/2027 (`1.0.0`, 5 CU) | ⟨por decidir en reunión⟩ |
+| Release 2 `v0.2.0` | mar 23/02/2027 (19 CU) | **vie 11/12/2026** (20 CU) |
+| Release 3 `v0.3.0` | vie 12/03/2027 (`1.0.0`, 5 CU) | **lun 14/12/2026** (5 CU: CU08, CU09, CU22, CU37, CU38; pocos CU, de ahí la fecha) |
 
 ## 4. Plan de versiones: numeración real
 
