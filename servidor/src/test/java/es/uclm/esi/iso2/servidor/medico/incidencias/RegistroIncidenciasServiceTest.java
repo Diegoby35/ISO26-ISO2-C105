@@ -67,11 +67,23 @@ class RegistroIncidenciasServiceTest {
                 citas, solicitudes, CatalogoPruebasEnMemoria.conDatosDeEjemplo(), incidencias, RELOJ);
     }
 
-    /** Cita de prueba de PAC-1 con su solicitud de una ecografía abdominal pedida por MED-1. */
+    /**
+     * Cita de prueba de PAC-1 con su solicitud de una ecografía abdominal pedida por MED-1. La solicitud está en
+     * el estado coherente con la cita: realizada si la cita lo está, cancelada si la cita lo está y citada si no.
+     */
     private String cita(String idCita, LocalDateTime fechaHora, EstadoCita estado) {
+        EstadoSolicitud solicitud = switch (estado) {
+            case REALIZADA -> EstadoSolicitud.REALIZADA;
+            case CANCELADA -> EstadoSolicitud.CANCELADA;
+            default -> EstadoSolicitud.CITADA;
+        };
+        return cita(idCita, fechaHora, estado, solicitud);
+    }
+
+    private String cita(String idCita, LocalDateTime fechaHora, EstadoCita estado, EstadoSolicitud estadoSolicitud) {
         String idSolicitud = "SOL-" + idCita;
         solicitudes.guardar(new SolicitudPruebaDiagnostica(idSolicitud, "PAC-1", MEDICO, "ECO-ABD", "Dolor",
-                "Descartar litiasis", Prioridad.ORDINARIA, AHORA.minusDays(10), EstadoSolicitud.CITADA));
+                "Descartar litiasis", Prioridad.ORDINARIA, AHORA.minusDays(10), estadoSolicitud));
         citas.guardar(new Cita(idCita, "PAC-1", TipoCita.PRUEBA_DIAGNOSTICA, null, "SALA-ECO-1", fechaHora, estado,
                 idSolicitud));
         return idCita;
@@ -323,6 +335,44 @@ class RegistroIncidenciasServiceTest {
                     () -> assertEquals(admite, consulta.motivoNoAnadir() == null));
         }
 
+        @ParameterizedTest(name = "cita {0} con solicitud {1} → admite: {2}")
+        @CsvSource({
+                "PROGRAMADA, PENDIENTE,  true",
+                "PROGRAMADA, CITADA,     true",
+                "PROGRAMADA, REALIZADA,  false",
+                "PROGRAMADA, INFORMADA,  false",
+                "PROGRAMADA, CANCELADA,  false",
+                "REALIZADA,  REALIZADA,  true",
+                "REALIZADA,  INFORMADA,  true",
+                "REALIZADA,  PENDIENTE,  false",
+                "REALIZADA,  CITADA,     false"})
+        @DisplayName("CE: la cita y su solicitud tienen que ser coherentes, como en el CU20 (D-20)")
+        void coherencia(EstadoCita estadoCita, EstadoSolicitud estadoSolicitud, boolean admite) {
+            // Preparar
+            String idCita = cita("CITA-H", AHORA.minusHours(1), estadoCita, estadoSolicitud);
+            // Ejecutar
+            ResultadoIncidencias consulta = servicio.consultarPrueba(MEDICO, idCita);
+            // Comprobar
+            assertAll(
+                    () -> assertEquals(admite, consulta.puedeAnadirIncidencia()),
+                    () -> assertEquals(admite ? null : RegistroIncidenciasServiceImpl.MOTIVO_INCOHERENTE + estadoSolicitud,
+                            consulta.motivoNoAnadir()));
+        }
+
+        @Test
+        @DisplayName("ERR: con la cita y la solicitud incoherentes no se registra la incidencia")
+        void incoherenteNoRegistra() {
+            // Preparar
+            String idCita = cita("CITA-I", AHORA.minusHours(1), EstadoCita.REALIZADA, EstadoSolicitud.CITADA);
+            // Ejecutar
+            IllegalStateException error = assertThrows(IllegalStateException.class,
+                    () -> servicio.registrarIncidencia(MEDICO, datos(idCita)));
+            // Comprobar
+            assertAll(
+                    () -> assertEquals("La cita y su solicitud no son coherentes: la solicitud está CITADA", error.getMessage()),
+                    () -> assertTrue(incidencias.buscarPorCita(idCita).isEmpty()));
+        }
+
         @Test
         @DisplayName("ERR: una cita cancelada se consulta, pero no admite incidencias")
         void cancelada() {
@@ -367,7 +417,8 @@ class RegistroIncidenciasServiceTest {
             assertAll(
                     () -> assertEquals(List.of(new IncidenciaPrueba("INC-1", idCita, MEDICO, AHORA, TipoIncidencia.TECNICA,
                             GravedadIncidencia.ORDINARIA, "El equipo se reinició")), resultado.incidencias()),
-                    () -> assertEquals(resultado.incidencias(), incidencias.buscarPorCita(idCita)));
+                    () -> assertEquals(resultado.incidencias(), incidencias.buscarPorCita(idCita)),
+                    () -> assertEquals("INC-1", resultado.idIncidenciaRegistrada()));
         }
 
         @Test
@@ -379,7 +430,7 @@ class RegistroIncidenciasServiceTest {
             ResultadoIncidencias consulta = servicio.consultarPrueba(MEDICO, " " + idCita + " ");
             // Comprobar
             assertEquals(new ResultadoIncidencias(idCita, "SOL-" + idCita, AHORA.minusHours(3), "SALA-ECO-1", "ECO-ABD",
-                    "Ecografía abdominal", EstadoCita.PROGRAMADA, true, null, List.of()), consulta);
+                    "Ecografía abdominal", EstadoCita.PROGRAMADA, true, null, List.of(), null), consulta);
         }
 
         @Test
@@ -417,14 +468,14 @@ class RegistroIncidenciasServiceTest {
         void resultadoInmutable() {
             // Preparar
             ResultadoIncidencias resultado = new ResultadoIncidencias("C", "S", AHORA, "SALA", "ECO-ABD", "Eco",
-                    EstadoCita.REALIZADA, false, "motivo", null);
+                    EstadoCita.REALIZADA, false, "motivo", null, null);
             // Ejecutar y comprobar
             assertAll(
                     () -> assertTrue(resultado.incidencias().isEmpty()),
                     () -> assertThrows(UnsupportedOperationException.class, () -> resultado.incidencias().clear()),
                     () -> assertFalse(resultado.puedeAnadirIncidencia()),
                     () -> assertNull(new ResultadoIncidencias("C", "S", AHORA, "SALA", "ECO-ABD", "Eco",
-                            EstadoCita.REALIZADA, true, null, List.of()).motivoNoAnadir()));
+                            EstadoCita.REALIZADA, true, null, List.of(), null).motivoNoAnadir()));
         }
     }
 

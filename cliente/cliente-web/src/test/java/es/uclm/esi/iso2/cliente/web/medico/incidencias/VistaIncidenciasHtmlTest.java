@@ -28,7 +28,7 @@ class VistaIncidenciasHtmlTest {
 
     private static ResultadoIncidencias prueba(boolean admite, String motivo, List<IncidenciaPrueba> incidencias) {
         return new ResultadoIncidencias("CITA-1", "SOL-1", CITADA, "SALA-1", "ECO-ABD", "Ecografía abdominal",
-                EstadoCita.REALIZADA, admite, motivo, incidencias);
+                EstadoCita.REALIZADA, admite, motivo, incidencias, null);
     }
 
     private static String detalle(ResultadoIncidencias prueba, FormularioIncidencia formulario) {

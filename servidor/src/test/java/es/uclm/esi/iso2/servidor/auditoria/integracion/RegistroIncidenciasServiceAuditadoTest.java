@@ -44,22 +44,23 @@ class RegistroIncidenciasServiceAuditadoTest {
     private final CitaRepositoryEnMemoria citas = new CitaRepositoryEnMemoria();
     private RuntimeException error;
     private List<IncidenciaPrueba> incidencias = List.of();
+    private String registrada;
 
     private final IRegistroIncidenciasService real = new IRegistroIncidenciasService() {
         @Override
         public ResultadoIncidencias consultarPrueba(String idMedico, String idCita) {
-            return responder(() -> resultado(idCita));
+            return responder(() -> resultado(idCita, null));
         }
 
         @Override
         public ResultadoIncidencias registrarIncidencia(String idMedico, DatosIncidencia datos) {
-            return responder(() -> resultado(datos.idCita()));
+            return responder(() -> resultado(datos.idCita(), registrada));
         }
     };
 
-    private ResultadoIncidencias resultado(String idCita) {
+    private ResultadoIncidencias resultado(String idCita, String idRegistrada) {
         return new ResultadoIncidencias(idCita, "SOL-1", FECHA, "SALA-1", "ECO-ABD", "Ecografía abdominal",
-                EstadoCita.REALIZADA, true, null, incidencias);
+                EstadoCita.REALIZADA, true, null, incidencias, idRegistrada);
     }
 
     private <T> T responder(Supplier<T> resultado) {
@@ -80,10 +81,11 @@ class RegistroIncidenciasServiceAuditadoTest {
     }
 
     @Test
-    @DisplayName("CE: consultar deja un CONSULTAR sobre la cita y otro por incidencia; registrar, un CREAR sobre la nueva")
+    @DisplayName("CE: consultar deja un CONSULTAR sobre la cita y otro por incidencia; registrar, un CREAR sobre la que devuelve el servicio, sin depender del orden de la lista")
     void operacionesTrazadas() {
         // Preparar
         incidencias = List.of(incidencia("INC-2"), incidencia("INC-1"));
+        registrada = "INC-3";
         IRegistroIncidenciasService servicio = auditado();
         // Ejecutar
         servicio.consultarPrueba("MED-1", "CITA-1");
@@ -97,7 +99,7 @@ class RegistroIncidenciasServiceAuditadoTest {
                 () -> assertEquals(List.of(TipoRecursoClinico.CITA, TipoRecursoClinico.INCIDENCIA_PRUEBA,
                         TipoRecursoClinico.INCIDENCIA_PRUEBA, TipoRecursoClinico.INCIDENCIA_PRUEBA),
                         trazas.stream().map(AccesoClinico::recurso).toList()),
-                () -> assertEquals(List.of("CITA-1", "INC-2", "INC-1", "INC-2"),
+                () -> assertEquals(List.of("CITA-1", "INC-2", "INC-1", "INC-3"),
                         trazas.stream().map(AccesoClinico::idRecurso).toList()),
                 () -> assertTrue(trazas.stream().allMatch(t -> "CU21".equals(t.casoDeUso()) && "MED-1".equals(t.idUsuario())
                         && "PAC-2".equals(t.idPaciente()) && !t.denegado())));
@@ -142,7 +144,7 @@ class RegistroIncidenciasServiceAuditadoTest {
     }
 
     @Test
-    @DisplayName("VL: registrar sin incidencias en el resultado deja el CREAR sin identificador de recurso")
+    @DisplayName("VL: si el servicio no devuelve la incidencia registrada, el CREAR queda sin identificador de recurso")
     void creacionSinIncidenciasEnResultado() {
         // Preparar
         IRegistroIncidenciasService servicio = auditado();

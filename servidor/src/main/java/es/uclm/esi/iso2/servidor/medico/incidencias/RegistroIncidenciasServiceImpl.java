@@ -17,6 +17,7 @@ import es.uclm.esi.iso2.servidor.cita.TipoCita;
 import es.uclm.esi.iso2.servidor.incidencia.IIncidenciaRepository;
 import es.uclm.esi.iso2.servidor.incidencia.IncidenciaPrueba;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.IControlAccesoMedico;
+import es.uclm.esi.iso2.servidor.solicitud.EstadoSolicitud;
 import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
 import es.uclm.esi.iso2.servidor.solicitud.SolicitudPruebaDiagnostica;
 
@@ -29,6 +30,7 @@ public class RegistroIncidenciasServiceImpl implements IRegistroIncidenciasServi
     static final String MOTIVO_CANCELADA = "La cita está cancelada: no se pueden registrar incidencias";
     static final String MOTIVO_NO_EMPEZADA =
             "La prueba todavía no ha empezado: solo se registran incidencias ocurridas durante la prueba";
+    static final String MOTIVO_INCOHERENTE = "La cita y su solicitud no son coherentes: la solicitud está ";
 
     private final IControlAccesoMedico controlAcceso;
     private final ICitaRepository citas;
@@ -51,21 +53,28 @@ public class RegistroIncidenciasServiceImpl implements IRegistroIncidenciasServi
     @Override
     public ResultadoIncidencias consultarPrueba(String idMedico, String idCita) {
         comprobarPermisos(idMedico);
-        return resultado(cargar(idCita));
+        return resultado(cargar(idCita), null);
     }
 
+    /**
+     * Comprobar si la cita admite incidencias y guardarla se hace como una unidad, bloqueando el repositorio de
+     * citas compartido, como el CU20 (D-20): el CU20 no puede cambiar el estado de la cita entre la comprobación y
+     * el alta (D-35).
+     */
     @Override
     public ResultadoIncidencias registrarIncidencia(String idMedico, DatosIncidencia datos) {
         comprobarPermisos(idMedico);
         String descripcion = validarDatos(datos);
-        PruebaDeCita prueba = cargar(datos.idCita());
-        String motivo = motivoNoAnadir(prueba.cita());
-        if (motivo != null) {
-            throw new IllegalStateException(motivo);
+        synchronized (citas) {
+            PruebaDeCita prueba = cargar(datos.idCita());
+            String motivo = motivoNoAnadir(prueba);
+            if (motivo != null) {
+                throw new IllegalStateException(motivo);
+            }
+            IncidenciaPrueba nueva = incidencias.anadir(prueba.cita().getId(), idMedico.strip(),
+                    LocalDateTime.now(reloj), datos.tipo(), datos.gravedad(), descripcion);
+            return resultado(prueba, nueva.idIncidencia());
         }
-        incidencias.anadir(prueba.cita().getId(), idMedico.strip(), LocalDateTime.now(reloj), datos.tipo(),
-                datos.gravedad(), descripcion);
-        return resultado(prueba);
     }
 
     private void comprobarPermisos(String idMedico) {
@@ -119,24 +128,35 @@ public class RegistroIncidenciasServiceImpl implements IRegistroIncidenciasServi
     /**
      * Por qué la cita no admite incidencias, o null si las admite. Solo se registran incidencias ocurridas
      * durante la prueba: la cita tiene que estar realizada o, si sigue programada, su hora tiene que haber
-     * llegado según el reloj del servidor (la hora exacta de la cita ya cuenta).
+     * llegado según el reloj del servidor (la hora exacta de la cita ya cuenta). Además, la cita y su solicitud
+     * tienen que ser coherentes, como en el CU20 (D-20): una cita programada, con una solicitud pendiente o citada,
+     * y una realizada, con una solicitud realizada o informada.
      */
-    private String motivoNoAnadir(Cita cita) {
-        if (cita.getEstado() == EstadoCita.CANCELADA) {
+    private String motivoNoAnadir(PruebaDeCita prueba) {
+        EstadoCita cita = prueba.cita().getEstado();
+        EstadoSolicitud solicitud = prueba.solicitud().estado();
+        if (cita == EstadoCita.CANCELADA) {
             return MOTIVO_CANCELADA;
         }
-        if (cita.getEstado() != EstadoCita.REALIZADA && cita.getFechaHora().isAfter(LocalDateTime.now(reloj))) {
+        boolean coherente = cita == EstadoCita.REALIZADA
+                ? solicitud == EstadoSolicitud.REALIZADA || solicitud == EstadoSolicitud.INFORMADA
+                : solicitud == EstadoSolicitud.PENDIENTE || solicitud == EstadoSolicitud.CITADA;
+        if (!coherente) {
+            return MOTIVO_INCOHERENTE + solicitud;
+        }
+        if (cita != EstadoCita.REALIZADA && prueba.cita().getFechaHora().isAfter(LocalDateTime.now(reloj))) {
             return MOTIVO_NO_EMPEZADA;
         }
         return null;
     }
 
-    private ResultadoIncidencias resultado(PruebaDeCita prueba) {
+    /** @param registrada incidencia que se acaba de registrar; null al consultar */
+    private ResultadoIncidencias resultado(PruebaDeCita prueba, String registrada) {
         Cita cita = prueba.cita();
-        String motivo = motivoNoAnadir(cita);
+        String motivo = motivoNoAnadir(prueba);
         return new ResultadoIncidencias(cita.getId(), prueba.solicitud().idSolicitud(), cita.getFechaHora(),
                 cita.getIdSalaOEquipo(), prueba.tipo().codigo(), prueba.tipo().nombre(), cita.getEstado(),
-                motivo == null, motivo, masRecientesPrimero(incidencias.buscarPorCita(cita.getId())));
+                motivo == null, motivo, masRecientesPrimero(incidencias.buscarPorCita(cita.getId())), registrada);
     }
 
     /**

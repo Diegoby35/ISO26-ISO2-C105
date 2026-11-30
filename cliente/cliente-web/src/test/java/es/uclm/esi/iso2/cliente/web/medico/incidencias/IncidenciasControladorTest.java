@@ -32,7 +32,7 @@ class IncidenciasControladorTest {
 
     private static final ResultadoIncidencias PRUEBA = new ResultadoIncidencias("CITA-1", "SOL-1",
             LocalDateTime.of(2026, 11, 29, 9, 0), "SALA-1", "ECO-ABD", "Ecografía abdominal", EstadoCita.REALIZADA,
-            true, null, List.of());
+            true, null, List.of(), null);
 
     /** Doble del servicio escrito a mano: guarda la última llamada y devuelve o lanza lo que se le indique. */
     private static final class ServicioFalso implements IRegistroIncidenciasService {

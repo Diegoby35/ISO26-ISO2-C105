@@ -67,9 +67,8 @@ public class RegistroIncidenciasServiceAuditado implements IRegistroIncidenciasS
                     ResultadoAcceso.DENEGADO);
             throw e;
         }
-        String nueva = resultado.incidencias().isEmpty() ? null : resultado.incidencias().get(0).idIncidencia();
-        registrar(idMedico, resultado.idCita(), TipoRecursoClinico.INCIDENCIA_PRUEBA, nueva, OperacionClinica.CREAR,
-                ResultadoAcceso.PERMITIDO);
+        registrar(idMedico, resultado.idCita(), TipoRecursoClinico.INCIDENCIA_PRUEBA,
+                resultado.idIncidenciaRegistrada(), OperacionClinica.CREAR, ResultadoAcceso.PERMITIDO);
         return resultado;
     }
 
