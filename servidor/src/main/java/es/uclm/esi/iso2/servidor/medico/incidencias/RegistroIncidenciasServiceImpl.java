@@ -31,6 +31,8 @@ public class RegistroIncidenciasServiceImpl implements IRegistroIncidenciasServi
     static final String MOTIVO_NO_EMPEZADA =
             "La prueba todavía no ha empezado: solo se registran incidencias ocurridas durante la prueba";
     static final String MOTIVO_INCOHERENTE = "La cita y su solicitud no son coherentes: la solicitud está ";
+    static final String MOTIVO_REALIZADA_FUTURA =
+            "La cita figura como realizada, pero su día todavía no ha llegado: el estado no es coherente";
 
     private final IControlAccesoMedico controlAcceso;
     private final ICitaRepository citas;
@@ -130,7 +132,9 @@ public class RegistroIncidenciasServiceImpl implements IRegistroIncidenciasServi
      * durante la prueba: la cita tiene que estar realizada o, si sigue programada, su hora tiene que haber
      * llegado según el reloj del servidor (la hora exacta de la cita ya cuenta). Además, la cita y su solicitud
      * tienen que ser coherentes, como en el CU20 (D-20): una cita programada, con una solicitud pendiente o citada,
-     * y una realizada, con una solicitud realizada o informada.
+     * y una realizada, con una solicitud realizada o informada. Una cita realizada cuyo día todavía no ha llegado
+     * es incoherente: el CU20 no permite realizar una prueba antes del día de su cita (D-20), aunque sí antes de
+     * su hora ese mismo día.
      */
     private String motivoNoAnadir(PruebaDeCita prueba) {
         EstadoCita cita = prueba.cita().getEstado();
@@ -144,8 +148,13 @@ public class RegistroIncidenciasServiceImpl implements IRegistroIncidenciasServi
         if (!coherente) {
             return MOTIVO_INCOHERENTE + solicitud;
         }
-        if (cita != EstadoCita.REALIZADA && prueba.cita().getFechaHora().isAfter(LocalDateTime.now(reloj))) {
+        LocalDateTime ahora = LocalDateTime.now(reloj);
+        LocalDateTime citada = prueba.cita().getFechaHora();
+        if (cita != EstadoCita.REALIZADA && citada.isAfter(ahora)) {
             return MOTIVO_NO_EMPEZADA;
+        }
+        if (cita == EstadoCita.REALIZADA && citada.toLocalDate().isAfter(ahora.toLocalDate())) {
+            return MOTIVO_REALIZADA_FUTURA;
         }
         return null;
     }

@@ -316,7 +316,8 @@ class RegistroIncidenciasServiceTest {
         @ParameterizedTest(name = "{0} a las {1} (ahora 10:00) → admite: {2}")
         @CsvSource({
                 "REALIZADA,    2026-11-29T09:00, true",
-                "REALIZADA,    2026-11-30T11:00, true",
+                "REALIZADA,    2026-11-30T23:59, true",
+                "REALIZADA,    2026-12-01T00:00, false",
                 "PROGRAMADA,   2026-11-30T09:59, true",
                 "PROGRAMADA,   2026-11-30T10:00, true",
                 "PROGRAMADA,   2026-11-30T10:01, false",
@@ -451,7 +452,7 @@ class RegistroIncidenciasServiceTest {
 
         @ParameterizedTest(name = "estado {0}")
         @EnumSource(EstadoCita.class)
-        @DisplayName("CE: se pueden consultar las incidencias de una cita en cualquier estado")
+        @DisplayName("CE: se pueden consultar las incidencias de una cita futura en cualquier estado, aunque no admita nuevas")
         void consultaEnCualquierEstado(EstadoCita estado) {
             // Preparar
             String idCita = cita("CITA-Q", AHORA.plusDays(2), estado);
@@ -460,7 +461,21 @@ class RegistroIncidenciasServiceTest {
             // Comprobar
             assertAll(
                     () -> assertEquals(estado, consulta.estadoCita()),
-                    () -> assertEquals(estado == EstadoCita.REALIZADA, consulta.puedeAnadirIncidencia()));
+                    () -> assertFalse(consulta.puedeAnadirIncidencia()));
+        }
+
+        @Test
+        @DisplayName("ERR: una cita realizada cuyo día no ha llegado es incoherente y no admite incidencias")
+        void realizadaFutura() {
+            // Preparar
+            String idCita = cita("CITA-RF", AHORA.plusDays(1), EstadoCita.REALIZADA);
+            // Ejecutar
+            IllegalStateException error = assertThrows(IllegalStateException.class,
+                    () -> servicio.registrarIncidencia(MEDICO, datos(idCita)));
+            // Comprobar
+            assertAll(
+                    () -> assertEquals(RegistroIncidenciasServiceImpl.MOTIVO_REALIZADA_FUTURA, error.getMessage()),
+                    () -> assertTrue(incidencias.buscarPorCita(idCita).isEmpty()));
         }
 
         @Test
