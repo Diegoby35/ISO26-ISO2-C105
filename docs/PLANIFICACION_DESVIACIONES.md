@@ -52,4 +52,4 @@ La tabla de la memoria (apartado 2.4) usa versiones de módulo `0.x.0`. Se susti
 | Release 2 | v0.2.0 | 1.x.0 (a fijar tras cerrar la release) |
 | Release 3 | v1.0.0 (o v0.3.0 si se mantiene el plan indicado por la tutora) | 1.x.0 |
 
-Huecos históricos que no se reescriben (D-30): `1.9.0` solo existió como SNAPSHOT y `1.11.0` se usó sin haberse publicado `1.10.x` de forma continua; a partir de ahora no se saltan versiones.
+Huecos históricos que no se reescriben (D-30): `1.9.0` solo existió como SNAPSHOT en una rama y nunca se integró (se pasó de `1.8.0` a `1.10.0`); a partir de ahora no se saltan versiones.

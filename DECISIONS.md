@@ -437,7 +437,7 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
   - A `main` solo llegan ramas `release/x.y.z` y `hotfix/x.y.z`; nunca `develop` ni una `feature/*`.
   - Las etiquetas `vX.Y.Z` son **solo del producto** (versión del pom padre). La versión de cada módulo vive en su `pom.xml` y se lista en las notas de la Release.
   - `hotfix/*` solo corrige incidencias de versiones ya entregadas y sube el PATCH del producto; no introduce versiones pendientes.
-  - Cada CU sube el MINOR de los módulos que modifica, sin saltarse números. Los huecos que ya existen (`1.9.0` solo existió como SNAPSHOT y `1.11.0` no llegó a usarse) se dejan como están, porque el historial no se reescribe.
+  - Cada CU sube el MINOR de los módulos que modifica, sin saltarse números. Los huecos que ya existen (`1.9.0` solo existió como SNAPSHOT en una rama y nunca se integró: se pasó de `1.8.0` a `1.10.0`) se dejan como están, porque el historial no se reescribe.
   - Todo PR indica qué tareas ha hecho la IA y qué ha revisado o validado el equipo (plantilla de PR).
   - Los commits se hacen con la cuenta de la universidad. El historial anterior incluye commits con otras cuentas; no se reescribe y cada miembro configura `user.email` con su cuenta `@alu.uclm.es`.
 - **Pendiente del equipo:** aprobar el PR de `release/0.1.0`, decidir en reunión las nuevas fechas de las iteraciones pendientes y de las versiones `0.2.0` y `0.3.0` (se registrará en una decisión nueva), y activar en GitHub la protección de `main` (PR obligatorio con una aprobación).
