@@ -462,6 +462,21 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Pendiente del equipo:** que las vistas del paciente (CU01, CU03, CU04) no muestren las citas `CANCELADA` como pendientes (CA2: "al paciente ya no le aparece"), y si un hueco liberado debe ofrecerse a la lista de espera (CU28, D-29).
 - **Versión:** `servidor` y `cliente-web` pasan a `1.16.0-SNAPSHOT`.
 
+### D-33 — Cuentas de autor de los commits (Diego, Carla y Pablo Menchén)
+
+- **Contexto:** la D-30 pide hacer los commits con la cuenta de la universidad. Parte del historial se hizo con cuentas personales, y la profesora indicó que se documentara a quién corresponden.
+- **Decisión:** estos correos corresponden a estos miembros (los recuentos son de todas las ramas, con los de `develop` entre paréntesis):
+
+  | Correo usado en el commit | Nombre de autor | Commits | Fechas | Corresponde a | Cuenta de la universidad | Cuenta de GitHub |
+  |---|---|---|---|---|---|---|
+  | `dieguitopeca@gmail.com` | `Diegoby35`, `Diegoby_35` | 30 (28) | 03/10 – 30/11/2026 | **Diego Pérez Camacho** | `Diego.Perez22@alu.uclm.es` | @Diegoby35, la misma que con la cuenta de la universidad |
+  | `207023007+carlarr19@users.noreply.github.com` | Carla Rodríguez Romero | 16 (15) | 17/11 – 27/11/2026 | **Carla Rodríguez Romero** | `carla.rodriguez8@alu.uclm.es` | @carlarr19, la misma que con la cuenta de la universidad |
+  | `pmenchen521@gmail.com` | `pabMs-005` | 12 (7) | 09/11 – 17/11/2026 | **Pablo Menchén Sánchez** | `Pablo.Menchen1@alu.uclm.es` | @pabMs-005, una segunda cuenta suya; su cuenta principal es **@pabloMenchen06** |
+
+- **Historial:** no se reescribe (D-30). El fichero `.mailmap` de la raíz asocia cada correo a la cuenta de la universidad, así que `git shortlog -sne` y `git log --use-mailmap` muestran a cada persona con un solo nombre y correo. GitHub no usa `.mailmap`: une los commits de Diego y de Carla porque son de la misma cuenta, pero muestra los de `pmenchen521@gmail.com` a nombre de @pabMs-005, la segunda cuenta de Pablo.
+- **A partir del 30/11/2026:** cada miembro configura `user.email` con su cuenta `@alu.uclm.es` en el repositorio. Diego lo usa desde el commit `aeb3741`.
+- **Pendiente del equipo:** que Carla configure `carla.rodriguez8@alu.uclm.es` como correo de sus commits. La correspondencia de Pablo Menchén está confirmada por el equipo (30/11/2026): su cuenta buena es @pabloMenchen06.
+
 ## Límites de la línea base
 
 Las decisiones anteriores son una propuesta inicial para revisión del equipo. No constituyen aprobación de requisitos clínicos ni sustituyen las decisiones humanas que se deben justificar en la memoria. Las funcionalidades existentes en el código deben evaluarse frente a los casos de uso y sus contratos antes de considerarse completas.
