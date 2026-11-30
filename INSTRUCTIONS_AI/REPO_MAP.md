@@ -9,9 +9,9 @@
 
 ## Documentación y Build Raíz
 - `pom.xml`
-- `GUIA_DESARROLLO_CU.md`
-- `decisions.md`
-- `Especificacion_CU.md`
+- `INSTRUCTIONS_AI/GUIA_DESARROLLO_CU.md`
+- `INSTRUCTIONS_AI/`
+- `INSTRUCTIONS_AI/Especificacion_CU.md`
 
 ## servidor [main]
 - **`FabricaGestionRoles.java`**
@@ -66,6 +66,26 @@
     - L59: `R e s u l t a d o E v e n t o A g e n d a c o n s u l t a r E v e n t o ( S t r i n g i d A d m i n i ...`
 - **`administracion/agendas/ResultadoEventoAgenda.java`**
     - L21: `p u b l i c s t a t i c R e s u l t a d o E v e n t o A g e n d a d e s d e ( E v e n t o A g e n d a ...`
+- **`administracion/cancelaciones/CancelacionCitasServiceImpl.java`**
+    - L35: `p u b l i c C a n c e l a c i o n C i t a s S e r v i c e I m p l ( I C i t a R e p o s i t o r y c i ...`
+    - L44: `p u b l i c R e s u l t a d o C i t a s P a c i e n t e c o n s u l t a r C i t a s P a c i e n t e ( ...`
+    - L60: `p u b l i c R e s u l t a d o C a n c e l a c i o n c a n c e l a r C i t a ( S t r i n g i d A d m i ...`
+    - L94: `p r i v a t e S t r i n g v a l i d a r A d m i n i s t r a t i v o ( S t r i n g i d A d m i n i s t ...`
+    - L102: `p r i v a t e s t a t i c b o o l e a n e s A c t i v a ( C i t a c i t a )`
+    - L106: `p r i v a t e s t a t i c S t r i n g o b l i g a t o r i o ( S t r i n g v a l o r , S t r i n g m e ...`
+- **`administracion/cancelaciones/DatosCancelacion.java`**
+- **`administracion/cancelaciones/FabricaCancelacionCitas.java`**
+    - L30: `p r i v a t e F a b r i c a C a n c e l a c i o n C i t a s ( )`
+    - L33: `p u b l i c s t a t i c I C a n c e l a c i o n C i t a s S e r v i c e c r e a r C o n D a t o s D e ...`
+    - L38: `p u b l i c s t a t i c I C a n c e l a c i o n C i t a s S e r v i c e c r e a r C o n D a t o s D e ...`
+- **`administracion/cancelaciones/ICancelacionCitasService.java`**
+    - L18: `R e s u l t a d o C i t a s P a c i e n t e c o n s u l t a r C i t a s P a c i e n t e ( S t r i n g ...`
+    - L26: `R e s u l t a d o C a n c e l a c i o n c a n c e l a r C i t a ( S t r i n g i d A d m i n i s t r a ...`
+- **`administracion/cancelaciones/ResultadoCancelacion.java`**
+    - L22: `s t a t i c R e s u l t a d o C a n c e l a c i o n d e s d e ( C a n c e l a c i o n C i t a c a n c ...`
+- **`administracion/cancelaciones/ResultadoCitaCancelable.java`**
+    - L22: `s t a t i c R e s u l t a d o C i t a C a n c e l a b l e d e s d e ( C i t a c i t a )`
+- **`administracion/cancelaciones/ResultadoCitasPaciente.java`**
 - **`administracion/citas/ControlAccesoAdministrativoEnMemoria.java`**
     - L13: `p u b l i c C o n t r o l A c c e s o A d m i n i s t r a t i v o E n M e m o r i a ( S e t < S t r i ...`
     - L18: `p u b l i c b o o l e a n e s A d m i n i s t r a t i v o ( S t r i n g i d U s u a r i o )`
@@ -293,6 +313,11 @@
 - **`auditoria/OperacionClinica.java`**
 - **`auditoria/ResultadoAcceso.java`**
 - **`auditoria/TipoRecursoClinico.java`**
+- **`auditoria/integracion/CancelacionCitasServiceAuditado.java`**
+    - L33: `p u b l i c C a n c e l a c i o n C i t a s S e r v i c e A u d i t a d o ( I C a n c e l a c i o n C ...`
+    - L41: `p u b l i c R e s u l t a d o C i t a s P a c i e n t e c o n s u l t a r C i t a s P a c i e n t e ( ...`
+    - L57: `p u b l i c R e s u l t a d o C a n c e l a c i o n c a n c e l a r C i t a ( S t r i n g i d A d m i ...`
+    - L72: `p r i v a t e v o i d r e g i s t r a r ( S t r i n g i d U s u a r i o , S t r i n g i d P a c i e n ...`
 - **`auditoria/integracion/ConsultaSolicitudesServiceAuditado.java`**
     - L23: `p u b l i c C o n s u l t a S o l i c i t u d e s S e r v i c e A u d i t a d o ( I C o n s u l t a S ...`
     - L29: `p u b l i c L i s t < S o l i c i t u d P r u e b a D i a g n o s t i c a > c o n s u l t a r S o l i ...`
@@ -358,6 +383,19 @@
     - L29: `p u b l i c S o l i c i t u d P r u e b a s S e r v i c e A u d i t a d o ( I S o l i c i t u d P r u ...`
     - L35: `p u b l i c R e s u l t a d o S o l i c i t u d s o l i c i t a r P r u e b a ( S t r i n g i d M e d ...`
     - L51: `p u b l i c L i s t < T i p o P r u e b a > c o n s u l t a r C a t a l o g o ( )`
+- **`cancelacion/CancelacionCita.java`**
+    - L40: `p r i v a t e s t a t i c S t r i n g o b l i g a t o r i o ( S t r i n g v a l o r , S t r i n g m e ...`
+- **`cancelacion/CancelacionRepositoryEnMemoria.java`**
+    - L17: `p u b l i c s y n c h r o n i z e d C a n c e l a c i o n C i t a a n a d i r ( C a n c e l a c i o n ...`
+    - L27: `p u b l i c O p t i o n a l < C a n c e l a c i o n C i t a > b u s c a r P o r C i t a ( S t r i n g ...`
+    - L36: `p u b l i c L i s t < C a n c e l a c i o n C i t a > b u s c a r P o r P a c i e n t e ( S t r i n g ...`
+    - L48: `p u b l i c L i s t < C a n c e l a c i o n C i t a > o b t e n e r T o d a s ( )`
+- **`cancelacion/ICancelacionRepository.java`**
+    - L12: `C a n c e l a c i o n C i t a a n a d i r ( C a n c e l a c i o n C i t a c a n c e l a c i o n )`
+    - L15: `O p t i o n a l < C a n c e l a c i o n C i t a > b u s c a r P o r C i t a ( S t r i n g i d C i t a )`
+    - L18: `L i s t < C a n c e l a c i o n C i t a > b u s c a r P o r P a c i e n t e ( S t r i n g i d P a c i ...`
+    - L21: `L i s t < C a n c e l a c i o n C i t a > o b t e n e r T o d a s ( )`
+- **`cancelacion/OrigenCancelacion.java`**
 - **`catalogo/CatalogoPruebasEnMemoria.java`**
     - L21: `p u b l i c C a t a l o g o P r u e b a s E n M e m o r i a ( C o l l e c t i o n < T i p o P r u e b ...`
     - L29: `p u b l i c s t a t i c C a t a l o g o P r u e b a s E n M e m o r i a c o n D a t o s D e E j e m p ...`
@@ -726,13 +764,13 @@
 
 ## cliente-web [main]
 - **`AplicacionClienteWeb.java`**
-    - L105: `p r i v a t e A p l i c a c i o n C l i e n t e W e b ( )`
-    - L108: `p u b l i c s t a t i c v o i d m a i n ( S t r i n g [ ] a r g s ) t h r o w s I O E x c e p t i o n`
-    - L115: `s t a t i c v o i d d e t e n e r ( )`
-    - L123: `s t a t i c i n t p u e r t o ( S t r i n g [ ] a r g s )`
-    - L131: `s t a t i c H t t p S e r v e r i n i c i a r ( i n t p u e r t o , C l o c k r e l o j ) t h r o w s ...`
-    - L154: `s t a t i c v o i d r e g i s t r a r R u t a s ( H t t p S e r v e r s e r v i d o r , C l o c k r e ...`
-    - L224: `p r i v a t e s t a t i c < C > v o i d r e g i s t r a r ( H t t p S e r v e r s e r v i d o r , S t ...`
+    - L110: `p r i v a t e A p l i c a c i o n C l i e n t e W e b ( )`
+    - L113: `p u b l i c s t a t i c v o i d m a i n ( S t r i n g [ ] a r g s ) t h r o w s I O E x c e p t i o n`
+    - L120: `s t a t i c v o i d d e t e n e r ( )`
+    - L128: `s t a t i c i n t p u e r t o ( S t r i n g [ ] a r g s )`
+    - L136: `s t a t i c H t t p S e r v e r i n i c i a r ( i n t p u e r t o , C l o c k r e l o j ) t h r o w s ...`
+    - L159: `s t a t i c v o i d r e g i s t r a r R u t a s ( H t t p S e r v e r s e r v i d o r , C l o c k r e ...`
+    - L233: `p r i v a t e s t a t i c < C > v o i d r e g i s t r a r ( H t t p S e r v e r s e r v i d o r , S t ...`
 - **`administracion/agendas/AgendaDiariaControlador.java`**
     - L24: `p u b l i c A g e n d a D i a r i a C o n t r o l a d o r ( I G e s t i o n A g e n d a D i a r i a S ...`
     - L28: `p u b l i c R e s p u e s t a A g e n d a D i a r i a c o n s u l t a r ( S t r i n g i d A d m i n i ...`
@@ -768,6 +806,32 @@
     - L126: `p u b l i c s t a t i c S t r i n g p a n t a l l a M o d i f i c a r ( S t r i n g i d A d m i n , S ...`
     - L160: `p u b l i c s t a t i c S t r i n g p a n t a l l a E r r o r ( S t r i n g i d A d m i n , R e s p u ...`
     - L167: `p r i v a t e s t a t i c S t r i n g o p c i o n ( S t r i n g v a l o r , S t r i n g e t i q u e t ...`
+- **`administracion/cancelaciones/CancelacionesControlador.java`**
+    - L18: `p u b l i c C a n c e l a c i o n e s C o n t r o l a d o r ( I C a n c e l a c i o n C i t a s S e r ...`
+    - L23: `p u b l i c R e s p u e s t a C a n c e l a c i o n e s c o n s u l t a r ( S t r i n g i d A d m i n ...`
+    - L29: `p u b l i c R e s p u e s t a C a n c e l a c i o n e s c a n c e l a r ( S t r i n g i d A d m i n i ...`
+    - L34: `p r i v a t e s t a t i c R e s p u e s t a C a n c e l a c i o n e s l l a m a r ( S u p p l i e r < ...`
+    - L46: `p r i v a t e s t a t i c S t r i n g v a c i o A N u l l ( S t r i n g t e x t o )`
+- **`administracion/cancelaciones/CancelacionesHttp.java`**
+    - L25: `p r i v a t e C a n c e l a c i o n e s H t t p ( )`
+    - L28: `p u b l i c s t a t i c v o i d a t e n d e r ( H t t p E x c h a n g e i n t e r c a m b i o , C a n ...`
+    - L44: `p r i v a t e s t a t i c S t r i n g c a n c e l a r ( C a n c e l a c i o n e s C o n t r o l a d o ...`
+- **`administracion/cancelaciones/RespuestaCancelaciones.java`**
+    - L23: `p u b l i c s t a t i c R e s p u e s t a C a n c e l a c i o n e s c o n C i t a s ( R e s u l t a d ...`
+    - L27: `p u b l i c s t a t i c R e s p u e s t a C a n c e l a c i o n e s c o n C a n c e l a c i o n ( R e ...`
+    - L31: `p u b l i c s t a t i c R e s p u e s t a C a n c e l a c i o n e s e r r o r ( T i p o E r r o r t i ...`
+    - L35: `p u b l i c b o o l e a n e s C o r r e c t a ( )`
+- **`administracion/cancelaciones/VistaCancelacionesHtml.java`**
+    - L31: `p r i v a t e V i s t a C a n c e l a c i o n e s H t m l ( )`
+    - L35: `p u b l i c s t a t i c S t r i n g e n l a c e C a n c e l a c i o n e s ( S t r i n g i d A d m i n ...`
+    - L41: `p u b l i c s t a t i c S t r i n g a c c e s o ( S t r i n g i d A d m i n i s t r a t i v o , S t r ...`
+    - L55: `p u b l i c s t a t i c S t r i n g c i t a s ( S t r i n g i d A d m i n i s t r a t i v o , R e s p ...`
+    - L81: `p r i v a t e s t a t i c S t r i n g f o r m u l a r i o P a c i e n t e ( S t r i n g i d A d m i n ...`
+    - L88: `p r i v a t e s t a t i c S t r i n g t a b l a C a n c e l a b l e s ( S t r i n g i d A d m i n i s ...`
+    - L116: `p r i v a t e s t a t i c S t r i n g t a b l a C a n c e l a c i o n e s ( L i s t < R e s u l t a d ...`
+    - L134: `p r i v a t e s t a t i c S t r i n g f e c h a ( L o c a l D a t e T i m e f e c h a H o r a )`
+    - L138: `p r i v a t e s t a t i c S t r i n g m e n s a j e E r r o r ( R e s p u e s t a C a n c e l a c i o ...`
+    - L142: `p r i v a t e s t a t i c S t r i n g t i t u l o E r r o r ( T i p o E r r o r t i p o )`
 - **`administracion/citas/CitasControlador.java`**
     - L23: `p u b l i c C i t a s C o n t r o l a d o r ( I G e s t i o n C i t a s A d m i n S e r v i c e s e r ...`
     - L27: `p u b l i c R e s p u e s t a C i t a s p r o g r a m a r ( S t r i n g i d A d m i n i s t r a t i v ...`
@@ -979,11 +1043,11 @@
     - L16: `p r i v a t e I n i c i o H t t p ( )`
     - L19: `p u b l i c s t a t i c v o i d a t e n d e r ( H t t p E x c h a n g e i n t e r c a m b i o ) t h r ...`
 - **`inicio/VistaInicioHtml.java`**
-    - L35: `p r i v a t e V i s t a I n i c i o H t m l ( )`
-    - L38: `p u b l i c s t a t i c S t r i n g i n i c i o ( )`
-    - L82: `p u b l i c s t a t i c S t r i n g n o E n c o n t r a d a ( S t r i n g r u t a )`
-    - L87: `p r i v a t e s t a t i c S t r i n g s e c c i o n ( S t r i n g a c t o r , S t r i n g e l e m e n ...`
-    - L91: `p r i v a t e s t a t i c S t r i n g e n l a c e ( S t r i n g h r e f , S t r i n g t e x t o )`
+    - L36: `p r i v a t e V i s t a I n i c i o H t m l ( )`
+    - L39: `p u b l i c s t a t i c S t r i n g i n i c i o ( )`
+    - L85: `p u b l i c s t a t i c S t r i n g n o E n c o n t r a d a ( S t r i n g r u t a )`
+    - L90: `p r i v a t e s t a t i c S t r i n g s e c c i o n ( S t r i n g a c t o r , S t r i n g e l e m e n ...`
+    - L94: `p r i v a t e s t a t i c S t r i n g e n l a c e ( S t r i n g h r e f , S t r i n g t e x t o )`
 - **`medico/agendas/AgendasControlador.java`**
     - L21: `p u b l i c A g e n d a s C o n t r o l a d o r ( I G e s t i o n A g e n d a s S e r v i c e s e r v ...`
     - L25: `p u b l i c R e s p u e s t a A g e n d a v e r A g e n d a ( S t r i n g i d M e d i c o , S t r i n ...`
@@ -1203,6 +1267,8 @@
 - **`GestionRolesServiceTest.java`**
 - **`administracion/agendas/FabricaGestionAgendaDiariaTest.java`**
 - **`administracion/agendas/GestionAgendaDiariaServiceTest.java`**
+- **`administracion/cancelaciones/CancelacionCitasServiceTest.java`**
+- **`administracion/cancelaciones/FabricaCancelacionCitasTest.java`**
 - **`administracion/citas/FabricaGestionCitasAdminTest.java`**
 - **`administracion/citas/GestionCitasAdminServiceTest.java`**
 - **`administracion/citas/GestionCitasHorarioCitacionTest.java`**
@@ -1219,12 +1285,14 @@
 - **`agenda/medico/EventoAgendaMedicoRepositoryEnMemoriaTest.java`**
 - **`agenda/medico/EventoAgendaMedicoTest.java`**
 - **`auditoria/RegistroAccesosClinicosTest.java`**
+- **`auditoria/integracion/CancelacionCitasServiceAuditadoTest.java`**
 - **`auditoria/integracion/ConsultaSolicitudesServiceAuditadoTest.java`**
 - **`auditoria/integracion/CreacionInformesServiceAuditadoTest.java`**
 - **`auditoria/integracion/DecoradoresAuditoriaTest.java`**
 - **`auditoria/integracion/GestionListaEsperaServiceAuditadoTest.java`**
 - **`auditoria/integracion/GestionPacientesServiceAuditadoTest.java`**
 - **`auditoria/integracion/PrescripcionSeguimientoServiceAuditadoTest.java`**
+- **`cancelacion/CancelacionRepositoryEnMemoriaTest.java`**
 - **`catalogo/CatalogoPruebasEditableTest.java`**
 - **`catalogo/CatalogoPruebasEnMemoriaTest.java`**
 - **`catalogo/RequisitosPruebaTest.java`**
@@ -1263,6 +1331,9 @@
 - **`administracion/agendas/AgendaDiariaControladorTest.java`**
 - **`administracion/agendas/AgendaDiariaHttpTest.java`**
 - **`administracion/agendas/VistaAgendaDiariaHtmlTest.java`**
+- **`administracion/cancelaciones/CancelacionesControladorTest.java`**
+- **`administracion/cancelaciones/CancelacionesHttpTest.java`**
+- **`administracion/cancelaciones/VistaCancelacionesHtmlTest.java`**
 - **`administracion/citas/CitasControladorTest.java`**
 - **`administracion/citas/CitasHttpTest.java`**
 - **`administracion/citas/CitasSolicitudHttpTest.java`**
