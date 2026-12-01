@@ -117,6 +117,8 @@ public final class AplicacionClienteWeb {
     static final Duration PERIODO_GENERACION_SEGUIMIENTO = Duration.ofHours(1);
 
     private static HttpServer servidorEnMarcha;
+    /** Temporizador del CU13 de la última aplicación arrancada; {@link #detener()} lo para con el servidor. */
+    private static TemporizadorGeneracionSeguimiento temporizadorEnMarcha;
 
     private AplicacionClienteWeb() {
     }
@@ -127,11 +129,15 @@ public final class AplicacionClienteWeb {
                 + PaginaHtml.RUTA_INICIO);
     }
 
-    /** Para el servidor arrancado por {@link #main(String[])}, si lo hay. */
-    static void detener() {
+    /** Para el servidor arrancado por {@link #main(String[])}, si lo hay, y el temporizador del CU13. */
+    static synchronized void detener() {
         if (servidorEnMarcha != null) {
             servidorEnMarcha.stop(0);
             servidorEnMarcha = null;
+        }
+        if (temporizadorEnMarcha != null) {
+            temporizadorEnMarcha.detener();
+            temporizadorEnMarcha = null;
         }
     }
 
@@ -146,9 +152,18 @@ public final class AplicacionClienteWeb {
      */
     static HttpServer iniciar(int puerto, Clock reloj) throws IOException {
         HttpServer servidor = HttpServer.create(new InetSocketAddress("localhost", puerto), 0);
-        registrarRutas(servidor, reloj);
+        TemporizadorGeneracionSeguimiento temporizador = registrarRutas(servidor, reloj);
         servidor.start();
+        guardarTemporizador(temporizador);
         return servidor;
+    }
+
+    /** Guarda el temporizador para pararlo en {@link #detener()}; si había otro anterior, lo para. */
+    private static synchronized void guardarTemporizador(TemporizadorGeneracionSeguimiento temporizador) {
+        if (temporizadorEnMarcha != null) {
+            temporizadorEnMarcha.detener();
+        }
+        temporizadorEnMarcha = temporizador;
     }
 
     /**
@@ -167,8 +182,10 @@ public final class AplicacionClienteWeb {
      * pacientes del CU11 y del CU18, y sus accesos se auditan como los demás (D-21). El CU12 usa el mismo
      * catálogo y registro de pacientes, y sus prescripciones se auditan con su decorador (D-28). El CU13 lee esas
      * mismas prescripciones: se evalúan con un temporizador y, a mano, con el botón de la pantalla (D-34).
+     *
+     * @return el temporizador del CU13, ya en marcha, para que quien arranca el servidor lo pare con él
      */
-    static void registrarRutas(HttpServer servidor, Clock reloj) {
+    static TemporizadorGeneracionSeguimiento registrarRutas(HttpServer servidor, Clock reloj) {
         ICitaRepository citas = new CitaRepositoryEnMemoria();
         IAgendaRepository agendas = new AgendaRepositoryEnMemoria();
         ISolicitudRepository solicitudes = new SolicitudRepositoryEnMemoria();
@@ -196,7 +213,7 @@ public final class AplicacionClienteWeb {
                         new NecesidadCitaRepositoryEnMemoria(), catalogo, pacientes, reloj), auditoria);
         registrar(servidor, SeguimientoCitasHttp.RUTA_SEGUIMIENTO_CITAS,
                 new SeguimientoCitasControlador(generacionSeguimiento), SeguimientoCitasHttp::atender);
-        arrancarGeneracionSeguimiento(generacionSeguimiento);
+        TemporizadorGeneracionSeguimiento temporizador = arrancarGeneracionSeguimiento(generacionSeguimiento);
         // CU14 - Gestión de solicitudes de pruebas
         registrar(servidor, GestionSolicitudesHttp.RUTA_MIS_SOLICITUDES, new GestionSolicitudesControlador(new GestionSolicitudesServiceAuditado(
                 FabricaGestionSolicitudes.crearConDatosDeEjemplo(solicitudes, reloj, catalogo), auditoria, solicitudes)), GestionSolicitudesHttp::atender);
@@ -248,12 +265,15 @@ public final class AplicacionClienteWeb {
         // CU35 - Auditoría de accesos a datos clínicos
         registrar(servidor, AuditoriaHttp.RUTA_AUDITORIA, new AuditoriaControlador(
                 FabricaAuditoriaAccesos.crearConDatosDeEjemplo(accesos, reloj)), AuditoriaHttp::atender);
+        return temporizador;
     }
 
     /** Evalúa las prescripciones cada {@link #PERIODO_GENERACION_SEGUIMIENTO}, la primera vez pasado un periodo (CU13). */
-    private static void arrancarGeneracionSeguimiento(IGeneracionCitasSeguimientoService servicio) {
+    private static TemporizadorGeneracionSeguimiento arrancarGeneracionSeguimiento(
+            IGeneracionCitasSeguimientoService servicio) {
         TemporizadorGeneracionSeguimiento temporizador = new TemporizadorGeneracionSeguimiento(servicio);
         temporizador.iniciar(PERIODO_GENERACION_SEGUIMIENTO);
+        return temporizador;
     }
 
     private static <C> void registrar(HttpServer servidor, String ruta, C controlador, AtencionHttp<C> atencion) {

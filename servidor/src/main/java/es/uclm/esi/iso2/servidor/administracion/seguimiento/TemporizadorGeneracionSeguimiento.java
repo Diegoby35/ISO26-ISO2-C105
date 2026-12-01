@@ -5,6 +5,8 @@ import java.util.Objects;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Temporizador del CU13: llama periódicamente a
@@ -12,6 +14,8 @@ import java.util.concurrent.TimeUnit;
  * de uso (D-34). Un fallo en una ejecución no detiene las siguientes.
  */
 public class TemporizadorGeneracionSeguimiento {
+
+    private static final Logger LOGGER = Logger.getLogger(TemporizadorGeneracionSeguimiento.class.getName());
 
     private final IGeneracionCitasSeguimientoService servicio;
     private ScheduledExecutorService ejecutor;
@@ -29,6 +33,8 @@ public class TemporizadorGeneracionSeguimiento {
         try {
             return servicio.generarNecesidadesVencidas();
         } catch (RuntimeException e) {
+            LOGGER.log(Level.SEVERE, "Falló la generación automática de citas de seguimiento; se reintentará "
+                    + "en la siguiente ejecución.", e);
             return null;
         }
     }

@@ -15,9 +15,14 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -66,12 +71,39 @@ class TemporizadorFabricaYModeloTest {
     }
 
     @Test
-    @DisplayName("ERR: un fallo del servicio no se propaga")
+    @DisplayName("ERR: un fallo del servicio no se propaga y queda registrado con su causa")
     void fallo() {
         ServicioFalso servicio = new ServicioFalso();
         servicio.falla = true;
+        List<LogRecord> registros = new CopyOnWriteArrayList<>();
+        Handler manejador = new Handler() {
+            @Override
+            public void publish(LogRecord registro) {
+                registros.add(registro);
+            }
 
-        assertNull(new TemporizadorGeneracionSeguimiento(servicio).ejecutarUnaVez());
+            @Override
+            public void flush() {
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+        Logger logger = Logger.getLogger(TemporizadorGeneracionSeguimiento.class.getName());
+        logger.addHandler(manejador);
+        ResultadoGeneracionSeguimiento resultado;
+        try {
+            resultado = new TemporizadorGeneracionSeguimiento(servicio).ejecutarUnaVez();
+        } finally {
+            logger.removeHandler(manejador);
+        }
+
+        assertAll(
+                () -> assertNull(resultado),
+                () -> assertEquals(1, registros.size()),
+                () -> assertEquals(Level.SEVERE, registros.get(0).getLevel()),
+                () -> assertEquals("fallo simulado", registros.get(0).getThrown().getMessage()));
     }
 
     @Test
