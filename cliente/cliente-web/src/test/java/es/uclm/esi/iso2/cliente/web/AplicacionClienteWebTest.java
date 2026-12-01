@@ -70,6 +70,7 @@ class AplicacionClienteWebTest {
         @AfterEach
         void parar() {
             servidor.stop(0);
+            AplicacionClienteWeb.detener();
         }
 
         private HttpResponse<String> get(String ruta) throws IOException, InterruptedException {
