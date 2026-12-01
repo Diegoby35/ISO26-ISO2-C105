@@ -494,6 +494,15 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Pendiente del equipo:** que el CU25 (o la lista de espera, CU28) asigne las necesidades y las pase a `ASIGNADA`, y quién finaliza una prescripción cuando se cumplen todas sus revisiones (hoy la prescripción sigue `ACTIVA` y no genera más, porque se corta por el número de revisiones).
 - **Versión:** `servidor` y `cliente-web` pasan a `1.17.0-SNAPSHOT`.
 
+### D-35 — Recepción de notificaciones y recordatorios de citas (CU05)
+
+- **Contexto:** el paciente debe recibir recordatorios de sus citas con la antelación configurada e instrucciones de preparación previa en un formato claro (RF05 / CU05, issues #62, #85 y #86).
+- **Modelo compartido nuevo (D-10, D-15):** se crea es.uclm.esi.iso2.servidor.notificacion (NotificacionCita, CanalNotificacion, EstadoNotificacion, INotificacionCitaRepository, NotificacionCitaRepositoryEnMemoria) sin alterar Cita. El identificador de notificación es determinista (NOTIF-idCita-antelacionH-CANAL) con inserción atómica guardarSiNueva para evitar duplicados.
+- **Servicio** es.uclm.esi.iso2.servidor.paciente.notificaciones: INotificacionRecordatoriosService, NotificacionRecordatoriosServiceImpl, FabricaNotificacionRecordatorios, TemporizadorRecordatoriosCitas y DTOs (ResultadoNotificacionCita, ResultadoInstruccionesPreparacion, ResultadoProgramacionRecordatorios). Incluye programación según antelación, obtención de instrucciones desde CatalogoPruebas (RequisitosPrueba), remisión al canal (APP_MOVIL, CORREO_ELECTRONICO, SMS) y consulta por el paciente (ecibirRecordatorios, consultarInstruccionesPreparacion).
+- **Permisos y auditoría (D-22):** solo el propio paciente puede consultar sus recordatorios e instrucciones (SecurityException en caso contrario). Se añade TipoRecursoClinico.NOTIFICACION_CITA y el decorador NotificacionRecordatoriosServiceAuditado.
+- **Cliente web (D-17):** paquete es.uclm.esi.iso2.cliente.web.paciente.notificaciones (NotificacionesControlador, NotificacionesHttp, VistaNotificacionesHtml, RespuestaNotificaciones) con rutas /notificaciones-citas y /notificaciones-citas/procesar.
+- **Versión:** servidor y cliente-web pasan a 1.18.0-SNAPSHOT.
+
 ## Límites de la línea base
 
 Las decisiones anteriores son una propuesta inicial para revisión del equipo. No constituyen aprobación de requisitos clínicos ni sustituyen las decisiones humanas que se deben justificar en la memoria. Las funcionalidades existentes en el código deben evaluarse frente a los casos de uso y sus contratos antes de considerarse completas.
