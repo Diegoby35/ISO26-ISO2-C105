@@ -17,7 +17,8 @@ import es.uclm.esi.iso2.cliente.web.comun.IntercambioFalso;
 import es.uclm.esi.iso2.servidor.catalogo.CatalogoPruebasEnMemoria;
 import es.uclm.esi.iso2.servidor.cita.CitaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.incidencia.IncidenciaRepositoryEnMemoria;
-import es.uclm.esi.iso2.servidor.medico.incidencias.FabricaRegistroIncidencias;import es.uclm.esi.iso2.servidor.solicitud.SolicitudRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.medico.incidencias.FabricaRegistroIncidencias;
+import es.uclm.esi.iso2.servidor.solicitud.SolicitudRepositoryEnMemoria;
 
 /**
  * Tests de la atención de peticiones HTTP del CU21 con el servicio real de la fábrica y una fecha fija. Con hoy =
