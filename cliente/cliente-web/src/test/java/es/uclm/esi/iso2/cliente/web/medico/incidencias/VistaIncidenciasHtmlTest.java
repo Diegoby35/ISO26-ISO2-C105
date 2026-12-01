@@ -28,7 +28,7 @@ class VistaIncidenciasHtmlTest {
 
     private static ResultadoIncidencias prueba(boolean admite, String motivo, List<IncidenciaPrueba> incidencias) {
         return new ResultadoIncidencias("CITA-1", "SOL-1", CITADA, "SALA-1", "ECO-ABD", "Ecografía abdominal",
-                EstadoCita.REALIZADA, admite, motivo, incidencias, null);
+                EstadoCita.REALIZADA, admite, motivo, incidencias, null, "CLAVE-<1>");
     }
 
     private static String detalle(ResultadoIncidencias prueba, FormularioIncidencia formulario) {
@@ -53,15 +53,17 @@ class VistaIncidenciasHtmlTest {
     void conFormulario() {
         // Ejecutar
         String html = detalle(prueba(true, null, List.of()), new FormularioIncidencia("MED-1", "CITA-1", "PACIENTE",
-                "PREFERENTE", "Lo escrito"));
+                "MODERADA", "Lo escrito", null));
         // Comprobar
         assertAll(
                 () -> assertTrue(html.contains("Ecografía abdominal (ECO-ABD) · Citada el 29/11/2026 09:00")),
                 () -> assertTrue(html.contains("Solicitud: SOL-1")),
                 () -> assertTrue(html.contains("<form method=\"post\" action=\"/incidencias/registrar\">")),
                 () -> assertTrue(html.contains("<option value=\"PACIENTE\" selected>Del paciente</option>")),
-                () -> assertTrue(html.contains("<option value=\"PREFERENTE\" selected>Preferente</option>")),
+                () -> assertTrue(html.contains("<option value=\"MODERADA\" selected>Moderada</option>")),
                 () -> assertTrue(html.contains("<option value=\"TECNICA\">Técnica</option>")),
+                () -> assertTrue(html.contains("<option value=\"CRITICA\">Crítica</option>")),
+                () -> assertTrue(html.contains("name=\"claveEnvio\" value=\"CLAVE-&lt;1&gt;\"")),
                 () -> assertTrue(html.contains(">Lo escrito</textarea>")),
                 () -> assertTrue(html.contains("Esta prueba no tiene incidencias registradas.")));
     }
@@ -84,13 +86,13 @@ class VistaIncidenciasHtmlTest {
     void tabla(TipoIncidencia tipo) {
         // Preparar
         IncidenciaPrueba incidencia = new IncidenciaPrueba("INC-1", "CITA-1", "MED-2", CITADA.plusMinutes(30), tipo,
-                GravedadIncidencia.URGENTE, PELIGROSO);
+                GravedadIncidencia.GRAVE, PELIGROSO);
         // Ejecutar
         String html = detalle(prueba(true, null, List.of(incidencia)), FormularioIncidencia.soloPrueba("MED-1", "CITA-1"));
         // Comprobar
         assertAll(
                 () -> assertTrue(html.contains("<td>29/11/2026 09:30</td><td>MED-2</td>")),
-                () -> assertTrue(html.contains("<td>Urgente</td>")),
+                () -> assertTrue(html.contains("<td>Grave</td>")),
                 () -> assertTrue(html.contains("&lt;script&gt;alert(1)&lt;/script&gt;")),
                 () -> assertFalse(html.contains(PELIGROSO)));
     }

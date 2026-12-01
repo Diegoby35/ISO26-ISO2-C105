@@ -2,6 +2,8 @@ package es.uclm.esi.iso2.servidor.incidencia;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -11,6 +13,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public class IncidenciaRepositoryEnMemoria implements IIncidenciaRepository {
 
     private final List<IncidenciaPrueba> incidencias = new CopyOnWriteArrayList<>();
+    /** Identificadores de envío ya usados; el conjunto concurrente hace atómica la reserva (D-35). */
+    private final Set<String> clavesUsadas = ConcurrentHashMap.newKeySet();
     private long siguiente = 1;
 
     @Override
@@ -21,6 +25,11 @@ public class IncidenciaRepositoryEnMemoria implements IIncidenciaRepository {
         incidencias.add(incidencia);
         siguiente++;
         return incidencia;
+    }
+
+    @Override
+    public boolean reservarClaveEnvio(String claveEnvio) {
+        return claveEnvio != null && !claveEnvio.isBlank() && clavesUsadas.add(claveEnvio.strip());
     }
 
     @Override

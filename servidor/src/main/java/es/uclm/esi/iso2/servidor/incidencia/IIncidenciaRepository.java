@@ -19,4 +19,12 @@ public interface IIncidenciaRepository {
 
     /** Incidencias de una cita, en el orden en que se registraron; vacía si no hay o la cita es null. */
     List<IncidenciaPrueba> buscarPorCita(String idCita);
+
+    /**
+     * Reserva el identificador de envío de un formulario (D-35): la primera vez lo guarda y devuelve true; si ya se
+     * había usado (el formulario se envió dos veces, por ejemplo con un doble clic) devuelve false.
+     *
+     * @return true si es la primera vez que se usa; false si ya se usó o es null o vacío
+     */
+    boolean reservarClaveEnvio(String claveEnvio);
 }

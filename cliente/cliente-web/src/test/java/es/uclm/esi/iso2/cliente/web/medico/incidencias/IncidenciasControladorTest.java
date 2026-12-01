@@ -32,7 +32,7 @@ class IncidenciasControladorTest {
 
     private static final ResultadoIncidencias PRUEBA = new ResultadoIncidencias("CITA-1", "SOL-1",
             LocalDateTime.of(2026, 11, 29, 9, 0), "SALA-1", "ECO-ABD", "Ecografía abdominal", EstadoCita.REALIZADA,
-            true, null, List.of(), null);
+            true, null, List.of(), null, "K-2");
 
     /** Doble del servicio escrito a mano: guarda la última llamada y devuelve o lanza lo que se le indique. */
     private static final class ServicioFalso implements IRegistroIncidenciasService {
@@ -84,13 +84,13 @@ class IncidenciasControladorTest {
     void registrar() {
         // Ejecutar
         RespuestaIncidencias respuesta = controlador.registrar(new FormularioIncidencia("MED-2", "CITA-1",
-                " CLINICA ", "URGENTE", "  Reacción al contraste "));
+                " CLINICA ", "GRAVE", "  Reacción al contraste ", "K-1"));
         // Comprobar
         assertAll(
                 () -> assertTrue(respuesta.esCorrecta()),
                 () -> assertEquals("MED-2", servicio.ultimoMedico),
-                () -> assertEquals(new DatosIncidencia("CITA-1", TipoIncidencia.CLINICA, GravedadIncidencia.URGENTE,
-                        "  Reacción al contraste "), servicio.ultimosDatos));
+                () -> assertEquals(new DatosIncidencia("CITA-1", TipoIncidencia.CLINICA, GravedadIncidencia.GRAVE,
+                        "  Reacción al contraste ", "K-1"), servicio.ultimosDatos));
     }
 
     @ParameterizedTest(name = "valor [{0}]")
@@ -99,7 +99,7 @@ class IncidenciasControladorTest {
     @DisplayName("ERR: un tipo o una gravedad vacíos o no reconocidos se envían como null para que los rechace el servidor")
     void valoresNoReconocidos(String valor) {
         // Ejecutar
-        controlador.registrar(new FormularioIncidencia("MED-1", "CITA-1", valor, valor, "Algo"));
+        controlador.registrar(new FormularioIncidencia("MED-1", "CITA-1", valor, valor, "Algo", "K-1"));
         // Comprobar
         assertAll(
                 () -> assertNull(servicio.ultimosDatos.tipo()),

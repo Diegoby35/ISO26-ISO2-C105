@@ -30,8 +30,8 @@ class IncidenciasHttpTest {
 
     private static final Clock RELOJ =
             Clock.fixed(LocalDate.of(2026, 11, 30).atTime(10, 0).toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
-    private static final String REGISTRAR = "idMedico=MED-2&idCita=CITA-EJ-21A&tipo=PACIENTE&gravedad=URGENTE"
-            + "&descripcion=Mareo+durante+la+prueba";
+    private static final String REGISTRAR = "idMedico=MED-2&idCita=CITA-EJ-21A&tipo=PACIENTE&gravedad=GRAVE"
+            + "&descripcion=Mareo+durante+la+prueba&claveEnvio=ENVIO-1";
 
     private final IncidenciasControlador controlador = new IncidenciasControlador(FabricaRegistroIncidencias
             .crearConDatosDeEjemplo(new CitaRepositoryEnMemoria(), new SolicitudRepositoryEnMemoria(),
@@ -86,6 +86,19 @@ class IncidenciasHttpTest {
     }
 
     @Test
+    @DisplayName("Un doble clic (el mismo formulario dos veces) solo registra una incidencia y explica el segundo envío")
+    void dobleEnvio() throws IOException {
+        // Preparar
+        IncidenciasHttp.atender(IntercambioFalso.post("/incidencias/registrar", REGISTRAR), controlador);
+        // Ejecutar
+        String segundo = atender(IntercambioFalso.post("/incidencias/registrar", REGISTRAR));
+        // Comprobar
+        assertAll(
+                () -> assertTrue(segundo.contains("el formulario se envió dos veces")),
+                () -> assertEquals(1, segundo.split("<td>Mareo durante la prueba</td>").length - 1));
+    }
+
+    @Test
     @DisplayName("POST con datos incorrectos vuelve a la prueba con el error y lo escrito")
     void postConError() throws IOException {
         // Ejecutar
@@ -103,7 +116,7 @@ class IncidenciasHttpTest {
     void postSinAdmitir() throws IOException {
         // Ejecutar
         String futura = atender(IntercambioFalso.post("/incidencias/registrar",
-                "idMedico=MED-1&idCita=CITA-EJ-21B&tipo=TECNICA&gravedad=ORDINARIA&descripcion=Algo"));
+                "idMedico=MED-1&idCita=CITA-EJ-21B&tipo=TECNICA&gravedad=LEVE&descripcion=Algo&claveEnvio=ENVIO-2"));
         String cancelada = atender(IntercambioFalso.get("/incidencias?idMedico=MED-1&idCita=CITA-EJ-21C"));
         // Comprobar
         assertAll(
@@ -118,9 +131,9 @@ class IncidenciasHttpTest {
     void postSinPrueba() throws IOException {
         // Ejecutar
         String sinPermiso = atender(IntercambioFalso.post("/incidencias/registrar",
-                "idMedico=ADMVO-1&idCita=CITA-EJ-21A&tipo=TECNICA&gravedad=ORDINARIA&descripcion=Algo"));
+                "idMedico=ADMVO-1&idCita=CITA-EJ-21A&tipo=TECNICA&gravedad=LEVE&descripcion=Algo"));
         String inexistente = atender(IntercambioFalso.post("/incidencias/registrar",
-                "idMedico=MED-1&idCita=NO-EXISTE&tipo=TECNICA&gravedad=ORDINARIA&descripcion=Algo"));
+                "idMedico=MED-1&idCita=NO-EXISTE&tipo=TECNICA&gravedad=LEVE&descripcion=Algo&claveEnvio=ENVIO-3"));
         // Comprobar
         assertAll(
                 () -> assertTrue(sinPermiso.contains("Sin permisos")),

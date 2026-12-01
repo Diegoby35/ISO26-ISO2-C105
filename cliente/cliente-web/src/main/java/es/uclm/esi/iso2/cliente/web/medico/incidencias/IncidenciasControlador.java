@@ -29,7 +29,7 @@ public class IncidenciasControlador {
 
     public RespuestaIncidencias registrar(FormularioIncidencia formulario) {
         DatosIncidencia datos = new DatosIncidencia(formulario.idCita(), aTipo(formulario.tipo()),
-                aGravedad(formulario.gravedad()), formulario.descripcion());
+                aGravedad(formulario.gravedad()), formulario.descripcion(), formulario.claveEnvio());
         return llamar(() -> RespuestaIncidencias.correcta(servicio.registrarIncidencia(formulario.idMedico(), datos)));
     }
 

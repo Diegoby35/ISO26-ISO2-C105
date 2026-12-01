@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.servidor.incidencia;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -22,7 +23,7 @@ class IncidenciaRepositoryEnMemoriaTest {
     private final IncidenciaRepositoryEnMemoria repositorio = new IncidenciaRepositoryEnMemoria();
 
     private IncidenciaPrueba anadir(String idCita, String descripcion) {
-        return repositorio.anadir(idCita, "MED-1", AHORA, TipoIncidencia.TECNICA, GravedadIncidencia.ORDINARIA,
+        return repositorio.anadir(idCita, "MED-1", AHORA, TipoIncidencia.TECNICA, GravedadIncidencia.LEVE,
                 descripcion);
     }
 
@@ -32,13 +33,13 @@ class IncidenciaRepositoryEnMemoriaTest {
         // Ejecutar
         IncidenciaPrueba primera = anadir("CITA-1", "Primera");
         IncidenciaPrueba segunda = repositorio.anadir("CITA-1", "MED-2", AHORA.plusMinutes(5), TipoIncidencia.CLINICA,
-                GravedadIncidencia.URGENTE, "Segunda");
+                GravedadIncidencia.GRAVE, "Segunda");
         // Comprobar
         assertAll(
                 () -> assertEquals("INC-1", primera.idIncidencia()),
                 () -> assertEquals("INC-2", segunda.idIncidencia()),
                 () -> assertEquals(new IncidenciaPrueba("INC-2", "CITA-1", "MED-2", AHORA.plusMinutes(5),
-                        TipoIncidencia.CLINICA, GravedadIncidencia.URGENTE, "Segunda"), segunda));
+                        TipoIncidencia.CLINICA, GravedadIncidencia.GRAVE, "Segunda"), segunda));
     }
 
     @Test
@@ -73,6 +74,18 @@ class IncidenciaRepositoryEnMemoriaTest {
         List<IncidenciaPrueba> encontradas = repositorio.buscarPorCita("CITA-1");
         // Ejecutar y comprobar
         assertThrows(UnsupportedOperationException.class, encontradas::clear);
+    }
+
+    @Test
+    @DisplayName("CE y ERR: un identificador de envío solo se puede reservar una vez; nulo o vacío nunca")
+    void claveEnvio() {
+        // Ejecutar y comprobar
+        assertAll(
+                () -> assertTrue(repositorio.reservarClaveEnvio("ENVIO-1")),
+                () -> assertFalse(repositorio.reservarClaveEnvio(" ENVIO-1 ")),
+                () -> assertTrue(repositorio.reservarClaveEnvio("ENVIO-2")),
+                () -> assertFalse(repositorio.reservarClaveEnvio(null)),
+                () -> assertFalse(repositorio.reservarClaveEnvio("  ")));
     }
 
     @Test

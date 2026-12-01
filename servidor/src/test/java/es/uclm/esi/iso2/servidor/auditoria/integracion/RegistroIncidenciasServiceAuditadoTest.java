@@ -60,7 +60,7 @@ class RegistroIncidenciasServiceAuditadoTest {
 
     private ResultadoIncidencias resultado(String idCita, String idRegistrada) {
         return new ResultadoIncidencias(idCita, "SOL-1", FECHA, "SALA-1", "ECO-ABD", "Ecografía abdominal",
-                EstadoCita.REALIZADA, true, null, incidencias, idRegistrada);
+                EstadoCita.REALIZADA, true, null, incidencias, idRegistrada, "K-2");
     }
 
     private <T> T responder(Supplier<T> resultado) {
@@ -77,7 +77,7 @@ class RegistroIncidenciasServiceAuditadoTest {
     }
 
     private static IncidenciaPrueba incidencia(String id) {
-        return new IncidenciaPrueba(id, "CITA-1", "MED-1", FECHA, TipoIncidencia.TECNICA, GravedadIncidencia.ORDINARIA, "Algo");
+        return new IncidenciaPrueba(id, "CITA-1", "MED-1", FECHA, TipoIncidencia.TECNICA, GravedadIncidencia.LEVE, "Algo");
     }
 
     @Test
@@ -90,7 +90,7 @@ class RegistroIncidenciasServiceAuditadoTest {
         // Ejecutar
         servicio.consultarPrueba("MED-1", "CITA-1");
         servicio.registrarIncidencia("MED-1", new DatosIncidencia("CITA-1", TipoIncidencia.TECNICA,
-                GravedadIncidencia.ORDINARIA, "Algo"));
+                GravedadIncidencia.LEVE, "Algo", "K-1"));
         // Comprobar
         List<AccesoClinico> trazas = registro.obtenerTodas();
         assertAll(
@@ -115,7 +115,7 @@ class RegistroIncidenciasServiceAuditadoTest {
         SecurityException consultar = assertThrows(SecurityException.class, () -> servicio.consultarPrueba("X", "CITA-1"));
         assertThrows(SecurityException.class, () -> servicio.registrarIncidencia("X", null));
         assertThrows(SecurityException.class, () -> servicio.registrarIncidencia("X",
-                new DatosIncidencia(" ", null, null, null)));
+                new DatosIncidencia(" ", null, null, null, "K-1")));
         // Comprobar
         List<AccesoClinico> trazas = registro.obtenerTodas();
         assertAll(
@@ -138,7 +138,7 @@ class RegistroIncidenciasServiceAuditadoTest {
         assertThrows(IllegalArgumentException.class, () -> servicio.consultarPrueba("MED-1", "CITA-1"));
         error = new IllegalStateException("estado");
         assertThrows(IllegalStateException.class, () -> servicio.registrarIncidencia("MED-1",
-                new DatosIncidencia("CITA-1", TipoIncidencia.CLINICA, GravedadIncidencia.URGENTE, "Algo")));
+                new DatosIncidencia("CITA-1", TipoIncidencia.CLINICA, GravedadIncidencia.GRAVE, "Algo", "K-1")));
         // Comprobar
         assertTrue(registro.obtenerTodas().isEmpty());
     }
@@ -150,7 +150,7 @@ class RegistroIncidenciasServiceAuditadoTest {
         IRegistroIncidenciasService servicio = auditado();
         // Ejecutar
         servicio.registrarIncidencia("MED-1", new DatosIncidencia("CITA-1", TipoIncidencia.PACIENTE,
-                GravedadIncidencia.PREFERENTE, "Algo"));
+                GravedadIncidencia.MODERADA, "Algo", "K-1"));
         // Comprobar
         assertNull(registro.obtenerTodas().get(0).idRecurso());
     }

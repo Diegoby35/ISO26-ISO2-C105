@@ -93,8 +93,15 @@ class RegistroIncidenciasServiceTest {
         return cita("CITA-R", AHORA.minusHours(2), EstadoCita.REALIZADA);
     }
 
-    private static DatosIncidencia datos(String idCita) {
-        return new DatosIncidencia(idCita, TipoIncidencia.TECNICA, GravedadIncidencia.ORDINARIA, "El equipo se reinició");
+    private int envios;
+
+    /** Identificador de envío distinto en cada llamada, como el que da el servidor al abrir la prueba. */
+    private String clave() {
+        return "ENVIO-" + ++envios;
+    }
+
+    private DatosIncidencia datos(String idCita) {
+        return new DatosIncidencia(idCita, TipoIncidencia.TECNICA, GravedadIncidencia.LEVE, "El equipo se reinició", clave());
     }
 
     @Nested
@@ -149,7 +156,7 @@ class RegistroIncidenciasServiceTest {
         void sinTipo() {
             // Ejecutar
             IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () -> servicio
-                    .registrarIncidencia(MEDICO, new DatosIncidencia(citaRealizada(), null, GravedadIncidencia.URGENTE, "Algo")));
+                    .registrarIncidencia(MEDICO, new DatosIncidencia(citaRealizada(), null, GravedadIncidencia.GRAVE, "Algo", clave())));
             // Comprobar
             assertEquals("Indique el tipo de la incidencia", error.getMessage());
         }
@@ -159,7 +166,7 @@ class RegistroIncidenciasServiceTest {
         void sinGravedad() {
             // Ejecutar
             IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () -> servicio
-                    .registrarIncidencia(MEDICO, new DatosIncidencia(citaRealizada(), TipoIncidencia.CLINICA, null, "Algo")));
+                    .registrarIncidencia(MEDICO, new DatosIncidencia(citaRealizada(), TipoIncidencia.CLINICA, null, "Algo", clave())));
             // Comprobar
             assertEquals("Indique la gravedad de la incidencia", error.getMessage());
         }
@@ -174,7 +181,7 @@ class RegistroIncidenciasServiceTest {
             // Ejecutar
             IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () -> servicio
                     .registrarIncidencia(MEDICO, new DatosIncidencia(idCita, TipoIncidencia.PACIENTE,
-                            GravedadIncidencia.ORDINARIA, descripcion)));
+                            GravedadIncidencia.LEVE, descripcion, clave())));
             // Comprobar
             assertEquals("Describa la incidencia", error.getMessage());
         }
@@ -188,7 +195,7 @@ class RegistroIncidenciasServiceTest {
             String texto = "a".repeat(longitud);
             // Ejecutar
             ResultadoIncidencias resultado = servicio.registrarIncidencia(MEDICO, new DatosIncidencia(idCita,
-                    TipoIncidencia.TECNICA, GravedadIncidencia.ORDINARIA, " " + texto + " "));
+                    TipoIncidencia.TECNICA, GravedadIncidencia.LEVE, " " + texto + " ", clave()));
             // Comprobar
             assertEquals(texto, resultado.incidencias().get(0).descripcion());
         }
@@ -201,7 +208,7 @@ class RegistroIncidenciasServiceTest {
             // Ejecutar
             IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () -> servicio
                     .registrarIncidencia(MEDICO, new DatosIncidencia(idCita, TipoIncidencia.TECNICA,
-                            GravedadIncidencia.ORDINARIA, "a".repeat(IRegistroIncidenciasService.MAX_DESCRIPCION + 1))));
+                            GravedadIncidencia.LEVE, "a".repeat(IRegistroIncidenciasService.MAX_DESCRIPCION + 1), clave())));
             // Comprobar
             assertAll(
                     () -> assertEquals("La descripción no puede superar los 1000 caracteres", error.getMessage()),
@@ -209,18 +216,88 @@ class RegistroIncidenciasServiceTest {
         }
 
         @ParameterizedTest(name = "{0} / {1}")
-        @CsvSource({"TECNICA, URGENTE", "CLINICA, PREFERENTE", "PACIENTE, ORDINARIA"})
+        @CsvSource({"TECNICA, GRAVE", "CLINICA, MODERADA", "PACIENTE, LEVE", "CLINICA, CRITICA"})
         @DisplayName("CE: se guarda cada tipo y cada gravedad")
         void tiposYGravedades(TipoIncidencia tipo, GravedadIncidencia gravedad) {
             // Preparar
             String idCita = citaRealizada();
             // Ejecutar
             IncidenciaPrueba guardada = servicio.registrarIncidencia(MEDICO,
-                    new DatosIncidencia(idCita, tipo, gravedad, "Incidencia")).incidencias().get(0);
+                    new DatosIncidencia(idCita, tipo, gravedad, "Incidencia", clave())).incidencias().get(0);
             // Comprobar
             assertAll(
                     () -> assertEquals(tipo, guardada.tipo()),
                     () -> assertEquals(gravedad, guardada.gravedad()));
+        }
+    }
+
+    @Nested
+    @DisplayName("Identificador de envío (doble clic)")
+    class IdentificadorDeEnvio {
+
+        @ParameterizedTest(name = "clave [{0}]")
+        @NullAndEmptySource
+        @ValueSource(strings = {"   "})
+        @DisplayName("ERR: sin identificador de envío no se registra")
+        void sinClave(String claveEnvio) {
+            // Preparar
+            String idCita = citaRealizada();
+            // Ejecutar
+            IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () -> servicio
+                    .registrarIncidencia(MEDICO, new DatosIncidencia(idCita, TipoIncidencia.TECNICA,
+                            GravedadIncidencia.LEVE, "Algo", claveEnvio)));
+            // Comprobar
+            assertAll(
+                    () -> assertEquals(RegistroIncidenciasServiceImpl.MENSAJE_SIN_CLAVE, error.getMessage()),
+                    () -> assertTrue(incidencias.buscarPorCita(idCita).isEmpty()));
+        }
+
+        @Test
+        @DisplayName("ERR: el mismo formulario enviado dos veces solo registra una incidencia")
+        void dobleEnvio() {
+            // Preparar
+            String idCita = citaRealizada();
+            DatosIncidencia datos = new DatosIncidencia(idCita, TipoIncidencia.TECNICA, GravedadIncidencia.LEVE,
+                    "Algo", "ENVIO-UNICO");
+            servicio.registrarIncidencia(MEDICO, datos);
+            // Ejecutar
+            IllegalStateException error = assertThrows(IllegalStateException.class,
+                    () -> servicio.registrarIncidencia(MEDICO, datos));
+            // Comprobar
+            assertAll(
+                    () -> assertEquals(RegistroIncidenciasServiceImpl.MOTIVO_REENVIO, error.getMessage()),
+                    () -> assertEquals(1, incidencias.buscarPorCita(idCita).size()));
+        }
+
+        @Test
+        @DisplayName("CE: si la cita no admite la incidencia, el identificador no se gasta y sirve al reintentar")
+        void claveNoGastada() {
+            // Preparar
+            String idCita = cita("CITA-G", AHORA.plusHours(1), EstadoCita.PROGRAMADA);
+            DatosIncidencia datos = new DatosIncidencia(idCita, TipoIncidencia.PACIENTE, GravedadIncidencia.MODERADA,
+                    "No se presenta", "ENVIO-REINTENTO");
+            assertThrows(IllegalStateException.class, () -> servicio.registrarIncidencia(MEDICO, datos));
+            citas.guardar(new Cita(idCita, "PAC-1", TipoCita.PRUEBA_DIAGNOSTICA, null, "SALA-ECO-1",
+                    AHORA.minusMinutes(1), EstadoCita.PROGRAMADA, "SOL-" + idCita));
+            // Ejecutar
+            ResultadoIncidencias resultado = servicio.registrarIncidencia(MEDICO, datos);
+            // Comprobar
+            assertEquals(1, resultado.incidencias().size());
+        }
+
+        @Test
+        @DisplayName("CE: cada consulta y cada registro dan un identificador de envío nuevo")
+        void claveNueva() {
+            // Preparar
+            String idCita = citaRealizada();
+            // Ejecutar
+            String primera = servicio.consultarPrueba(MEDICO, idCita).claveEnvio();
+            String segunda = servicio.consultarPrueba(MEDICO, idCita).claveEnvio();
+            String tras = servicio.registrarIncidencia(MEDICO, datos(idCita)).claveEnvio();
+            // Comprobar
+            assertAll(
+                    () -> assertFalse(primera.isBlank()),
+                    () -> assertEquals(3, java.util.Set.of(primera, segunda, tras).size()));
         }
     }
 
@@ -417,7 +494,7 @@ class RegistroIncidenciasServiceTest {
             // Comprobar
             assertAll(
                     () -> assertEquals(List.of(new IncidenciaPrueba("INC-1", idCita, MEDICO, AHORA, TipoIncidencia.TECNICA,
-                            GravedadIncidencia.ORDINARIA, "El equipo se reinició")), resultado.incidencias()),
+                            GravedadIncidencia.LEVE, "El equipo se reinició")), resultado.incidencias()),
                     () -> assertEquals(resultado.incidencias(), incidencias.buscarPorCita(idCita)),
                     () -> assertEquals("INC-1", resultado.idIncidenciaRegistrada()));
         }
@@ -431,7 +508,8 @@ class RegistroIncidenciasServiceTest {
             ResultadoIncidencias consulta = servicio.consultarPrueba(MEDICO, " " + idCita + " ");
             // Comprobar
             assertEquals(new ResultadoIncidencias(idCita, "SOL-" + idCita, AHORA.minusHours(3), "SALA-ECO-1", "ECO-ABD",
-                    "Ecografía abdominal", EstadoCita.PROGRAMADA, true, null, List.of(), null), consulta);
+                    "Ecografía abdominal", EstadoCita.PROGRAMADA, true, null, List.of(), null, consulta.claveEnvio()),
+                    consulta);
         }
 
         @Test
@@ -439,8 +517,8 @@ class RegistroIncidenciasServiceTest {
         void orden() {
             // Preparar
             String idCita = citaRealizada();
-            incidencias.anadir(idCita, MEDICO, AHORA.minusMinutes(30), TipoIncidencia.CLINICA, GravedadIncidencia.URGENTE, "Antigua");
-            incidencias.anadir(idCita, MEDICO, AHORA, TipoIncidencia.TECNICA, GravedadIncidencia.ORDINARIA, "Igual");
+            incidencias.anadir(idCita, MEDICO, AHORA.minusMinutes(30), TipoIncidencia.CLINICA, GravedadIncidencia.GRAVE, "Antigua");
+            incidencias.anadir(idCita, MEDICO, AHORA, TipoIncidencia.TECNICA, GravedadIncidencia.LEVE, "Igual");
             // Ejecutar
             servicio.registrarIncidencia(MEDICO, datos(idCita));
             servicio.registrarIncidencia(MEDICO, datos(idCita));
@@ -483,14 +561,14 @@ class RegistroIncidenciasServiceTest {
         void resultadoInmutable() {
             // Preparar
             ResultadoIncidencias resultado = new ResultadoIncidencias("C", "S", AHORA, "SALA", "ECO-ABD", "Eco",
-                    EstadoCita.REALIZADA, false, "motivo", null, null);
+                    EstadoCita.REALIZADA, false, "motivo", null, null, "K-X");
             // Ejecutar y comprobar
             assertAll(
                     () -> assertTrue(resultado.incidencias().isEmpty()),
                     () -> assertThrows(UnsupportedOperationException.class, () -> resultado.incidencias().clear()),
                     () -> assertFalse(resultado.puedeAnadirIncidencia()),
                     () -> assertNull(new ResultadoIncidencias("C", "S", AHORA, "SALA", "ECO-ABD", "Eco",
-                            EstadoCita.REALIZADA, true, null, List.of(), null).motivoNoAnadir()));
+                            EstadoCita.REALIZADA, true, null, List.of(), null, "K-X").motivoNoAnadir()));
         }
     }
 

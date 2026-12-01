@@ -32,9 +32,10 @@ public final class VistaIncidenciasHtml {
             TipoIncidencia.CLINICA, "Clínica",
             TipoIncidencia.PACIENTE, "Del paciente");
     private static final Map<GravedadIncidencia, String> GRAVEDADES = Map.of(
-            GravedadIncidencia.URGENTE, "Urgente",
-            GravedadIncidencia.PREFERENTE, "Preferente",
-            GravedadIncidencia.ORDINARIA, "Ordinaria");
+            GravedadIncidencia.LEVE, "Leve",
+            GravedadIncidencia.MODERADA, "Moderada",
+            GravedadIncidencia.GRAVE, "Grave",
+            GravedadIncidencia.CRITICA, "Crítica");
 
     private VistaIncidenciasHtml() {
     }
@@ -106,7 +107,8 @@ public final class VistaIncidenciasHtml {
     private static String formularioIncidencia(FormularioIncidencia formulario, ResultadoIncidencias prueba) {
         StringBuilder html = new StringBuilder("<h2>Registrar una incidencia</h2>\n<form method=\"post\" action=\"")
                 .append(IncidenciasHttp.RUTA_REGISTRAR).append("\">\n")
-                .append(oculto("idMedico", formulario.idMedico())).append(oculto("idCita", prueba.idCita())).append('\n')
+                .append(oculto("idMedico", formulario.idMedico())).append(oculto("idCita", prueba.idCita()))
+                .append(oculto("claveEnvio", prueba.claveEnvio())).append('\n')
                 .append("<label for=\"tipo\">Tipo</label>\n<select id=\"tipo\" name=\"tipo\">\n")
                 .append(opcionVacia());
         for (TipoIncidencia tipo : TipoIncidencia.values()) {

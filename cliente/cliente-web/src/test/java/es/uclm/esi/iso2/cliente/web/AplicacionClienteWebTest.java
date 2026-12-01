@@ -369,7 +369,7 @@ class AplicacionClienteWebTest {
         void incidenciaRegistradaYAuditada() throws IOException, InterruptedException {
             // Ejecutar
             HttpResponse<String> registro = post("/incidencias/registrar", "idMedico=MED-1&idCita=CITA-EJ-21A"
-                    + "&tipo=CLINICA&gravedad=URGENTE&descripcion=Reacci%C3%B3n+al+contraste");
+                    + "&tipo=CLINICA&gravedad=GRAVE&descripcion=Reacci%C3%B3n+al+contraste&claveEnvio=ENVIO-APP");
             String prueba = get(registro.headers().firstValue("Location").orElseThrow()).body();
             String auditoria = get("/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-2").body();
             // Comprobar

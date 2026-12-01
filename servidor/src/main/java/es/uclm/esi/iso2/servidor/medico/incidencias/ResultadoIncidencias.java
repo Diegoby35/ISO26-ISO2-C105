@@ -23,6 +23,8 @@ import es.uclm.esi.iso2.servidor.incidencia.IncidenciaPrueba;
  * @param incidencias           incidencias de la cita, de la más reciente a la más antigua
  * @param idIncidenciaRegistrada incidencia que se acaba de registrar; null al consultar. Así quien llama (por
  *                               ejemplo, la auditoría) la identifica sin depender del orden de la lista
+ * @param claveEnvio            identificador de envío nuevo para el formulario de esta pantalla; el cliente lo
+ *                               devuelve al registrar y el servidor solo lo acepta una vez (D-35)
  */
 public record ResultadoIncidencias(
         String idCita,
@@ -35,7 +37,8 @@ public record ResultadoIncidencias(
         boolean puedeAnadirIncidencia,
         String motivoNoAnadir,
         List<IncidenciaPrueba> incidencias,
-        String idIncidenciaRegistrada) {
+        String idIncidenciaRegistrada,
+        String claveEnvio) {
 
     public ResultadoIncidencias {
         incidencias = incidencias == null ? List.of() : List.copyOf(incidencias);

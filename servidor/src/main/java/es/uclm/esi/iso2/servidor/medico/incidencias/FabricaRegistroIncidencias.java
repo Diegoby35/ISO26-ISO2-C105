@@ -75,7 +75,7 @@ public final class FabricaRegistroIncidencias {
         citas.guardar(new Cita(CITA_CANCELADA, "PAC-3", TipoCita.PRUEBA_DIAGNOSTICA, null, "SALA-RX-2",
                 ayer.atTime(13, 0), EstadoCita.CANCELADA, "SOL-EJ-21C"));
         incidencias.anadir(CITA_PASADA, MEDICO_EJEMPLO, ayer.atTime(11, 30), TipoIncidencia.TECNICA,
-                GravedadIncidencia.ORDINARIA, "La prueba empezó 20 minutos tarde por la calibración del ecógrafo.");
+                GravedadIncidencia.LEVE, "La prueba empezó 20 minutos tarde por la calibración del ecógrafo.");
         return new RegistroIncidenciasServiceImpl(
                 new ControlAccesoMedicoEnMemoria(Set.of(MEDICO_EJEMPLO, OTRO_MEDICO_EJEMPLO)),
                 citas, solicitudes, catalogo, incidencias, reloj);

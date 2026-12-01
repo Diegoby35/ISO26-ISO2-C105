@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 import es.uclm.esi.iso2.servidor.catalogo.ICatalogoPruebas;
 import es.uclm.esi.iso2.servidor.catalogo.TipoPrueba;
@@ -33,6 +34,10 @@ public class RegistroIncidenciasServiceImpl implements IRegistroIncidenciasServi
     static final String MOTIVO_INCOHERENTE = "La cita y su solicitud no son coherentes: la solicitud está ";
     static final String MOTIVO_REALIZADA_FUTURA =
             "La cita figura como realizada, pero su día todavía no ha llegado: el estado no es coherente";
+    static final String MOTIVO_REENVIO =
+            "Esta incidencia ya se había registrado: el formulario se envió dos veces";
+    static final String MENSAJE_SIN_CLAVE =
+            "Falta el identificador de envío del formulario: vuelva a abrir la prueba";
 
     private final IControlAccesoMedico controlAcceso;
     private final ICitaRepository citas;
@@ -61,7 +66,8 @@ public class RegistroIncidenciasServiceImpl implements IRegistroIncidenciasServi
     /**
      * Comprobar si la cita admite incidencias y guardarla se hace como una unidad, bloqueando el repositorio de
      * citas compartido, como el CU20 (D-20): el CU20 no puede cambiar el estado de la cita entre la comprobación y
-     * el alta (D-35).
+     * el alta (D-35). El identificador de envío se reserva justo antes de guardar: si la cita no admite la
+     * incidencia, no se gasta y el médico puede volver a intentarlo con el mismo formulario.
      */
     @Override
     public ResultadoIncidencias registrarIncidencia(String idMedico, DatosIncidencia datos) {
@@ -72,6 +78,9 @@ public class RegistroIncidenciasServiceImpl implements IRegistroIncidenciasServi
             String motivo = motivoNoAnadir(prueba);
             if (motivo != null) {
                 throw new IllegalStateException(motivo);
+            }
+            if (!incidencias.reservarClaveEnvio(datos.claveEnvio())) {
+                throw new IllegalStateException(MOTIVO_REENVIO);
             }
             IncidenciaPrueba nueva = incidencias.anadir(prueba.cita().getId(), idMedico.strip(),
                     LocalDateTime.now(reloj), datos.tipo(), datos.gravedad(), descripcion);
@@ -103,6 +112,9 @@ public class RegistroIncidenciasServiceImpl implements IRegistroIncidenciasServi
         if (descripcion.length() > MAX_DESCRIPCION) {
             throw new IllegalArgumentException(
                     "La descripción no puede superar los " + MAX_DESCRIPCION + " caracteres");
+        }
+        if (datos.claveEnvio() == null || datos.claveEnvio().isBlank()) {
+            throw new IllegalArgumentException(MENSAJE_SIN_CLAVE);
         }
         return descripcion;
     }
@@ -165,7 +177,8 @@ public class RegistroIncidenciasServiceImpl implements IRegistroIncidenciasServi
         String motivo = motivoNoAnadir(prueba);
         return new ResultadoIncidencias(cita.getId(), prueba.solicitud().idSolicitud(), cita.getFechaHora(),
                 cita.getIdSalaOEquipo(), prueba.tipo().codigo(), prueba.tipo().nombre(), cita.getEstado(),
-                motivo == null, motivo, masRecientesPrimero(incidencias.buscarPorCita(cita.getId())), registrada);
+                motivo == null, motivo, masRecientesPrimero(incidencias.buscarPorCita(cita.getId())), registrada,
+                UUID.randomUUID().toString());
     }
 
     /**
