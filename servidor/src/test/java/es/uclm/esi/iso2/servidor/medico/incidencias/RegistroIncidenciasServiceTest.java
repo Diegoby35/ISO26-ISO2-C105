@@ -286,6 +286,41 @@ class RegistroIncidenciasServiceTest {
         }
 
         @Test
+        @DisplayName("ERR: si falla el guardado, el identificador se libera y el mismo formulario sirve al reintentar")
+        void claveLiberadaSiFallaElGuardado() {
+            // Preparar: un repositorio que falla al guardar la primera vez (doble hecho a mano)
+            IncidenciaRepositoryEnMemoria fallaUnaVez = new IncidenciaRepositoryEnMemoria() {
+                private boolean fallado;
+
+                @Override
+                public synchronized IncidenciaPrueba anadir(String idCita, String idMedico, LocalDateTime fecha,
+                                                            TipoIncidencia tipo, GravedadIncidencia gravedad,
+                                                            String descripcion) {
+                    if (!fallado) {
+                        fallado = true;
+                        throw new IllegalStateException("Fallo al guardar");
+                    }
+                    return super.anadir(idCita, idMedico, fecha, tipo, gravedad, descripcion);
+                }
+            };
+            IRegistroIncidenciasService conFallo = new RegistroIncidenciasServiceImpl(
+                    new ControlAccesoMedicoEnMemoria(Set.of(MEDICO)), citas, solicitudes,
+                    CatalogoPruebasEnMemoria.conDatosDeEjemplo(), fallaUnaVez, RELOJ);
+            String idCita = citaRealizada();
+            DatosIncidencia datos = new DatosIncidencia(idCita, TipoIncidencia.TECNICA, GravedadIncidencia.GRAVE,
+                    "Se apaga el equipo", "ENVIO-FALLO");
+            IllegalStateException error = assertThrows(IllegalStateException.class,
+                    () -> conFallo.registrarIncidencia(MEDICO, datos));
+            // Ejecutar
+            ResultadoIncidencias resultado = conFallo.registrarIncidencia(MEDICO, datos);
+            // Comprobar
+            assertAll(
+                    () -> assertEquals("Fallo al guardar", error.getMessage()),
+                    () -> assertEquals(1, resultado.incidencias().size()),
+                    () -> assertFalse(fallaUnaVez.reservarClaveEnvio("ENVIO-FALLO")));
+        }
+
+        @Test
         @DisplayName("CE: cada consulta y cada registro dan un identificador de envío nuevo")
         void claveNueva() {
             // Preparar

@@ -33,6 +33,13 @@ public class IncidenciaRepositoryEnMemoria implements IIncidenciaRepository {
     }
 
     @Override
+    public void liberarClaveEnvio(String claveEnvio) {
+        if (claveEnvio != null) {
+            clavesUsadas.remove(claveEnvio.strip());
+        }
+    }
+
+    @Override
     public List<IncidenciaPrueba> buscarPorCita(String idCita) {
         if (idCita == null) {
             return List.of();

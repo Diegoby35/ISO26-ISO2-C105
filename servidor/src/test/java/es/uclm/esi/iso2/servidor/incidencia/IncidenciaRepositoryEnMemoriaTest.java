@@ -89,6 +89,21 @@ class IncidenciaRepositoryEnMemoriaTest {
     }
 
     @Test
+    @DisplayName("CE y ERR: un identificador liberado se puede volver a reservar; liberar uno nulo o no reservado no falla")
+    void liberarClaveEnvio() {
+        // Preparar
+        repositorio.reservarClaveEnvio("ENVIO-1");
+        // Ejecutar
+        repositorio.liberarClaveEnvio(" ENVIO-1 ");
+        repositorio.liberarClaveEnvio(null);
+        repositorio.liberarClaveEnvio("NO-RESERVADA");
+        // Comprobar
+        assertAll(
+                () -> assertTrue(repositorio.reservarClaveEnvio("ENVIO-1")),
+                () -> assertTrue(repositorio.reservarClaveEnvio("NO-RESERVADA")));
+    }
+
+    @Test
     @DisplayName("ERR: una incidencia sin descripción no se puede construir")
     void incidenciaIncompleta() {
         // Ejecutar

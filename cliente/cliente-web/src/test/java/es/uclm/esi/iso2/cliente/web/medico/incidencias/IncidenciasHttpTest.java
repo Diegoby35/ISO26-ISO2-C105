@@ -17,8 +17,7 @@ import es.uclm.esi.iso2.cliente.web.comun.IntercambioFalso;
 import es.uclm.esi.iso2.servidor.catalogo.CatalogoPruebasEnMemoria;
 import es.uclm.esi.iso2.servidor.cita.CitaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.incidencia.IncidenciaRepositoryEnMemoria;
-import es.uclm.esi.iso2.servidor.medico.incidencias.FabricaRegistroIncidencias;
-import es.uclm.esi.iso2.servidor.solicitud.SolicitudRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.medico.incidencias.FabricaRegistroIncidencias;import es.uclm.esi.iso2.servidor.solicitud.SolicitudRepositoryEnMemoria;
 
 /**
  * Tests de la atención de peticiones HTTP del CU21 con el servicio real de la fábrica y una fecha fija. Con hoy =
@@ -33,9 +32,10 @@ class IncidenciasHttpTest {
     private static final String REGISTRAR = "idMedico=MED-2&idCita=CITA-EJ-21A&tipo=PACIENTE&gravedad=GRAVE"
             + "&descripcion=Mareo+durante+la+prueba&claveEnvio=ENVIO-1";
 
+    private final IncidenciaRepositoryEnMemoria incidencias = new IncidenciaRepositoryEnMemoria();
     private final IncidenciasControlador controlador = new IncidenciasControlador(FabricaRegistroIncidencias
             .crearConDatosDeEjemplo(new CitaRepositoryEnMemoria(), new SolicitudRepositoryEnMemoria(),
-                    new IncidenciaRepositoryEnMemoria(), RELOJ, CatalogoPruebasEnMemoria.conDatosDeEjemplo()));
+                    incidencias, RELOJ, CatalogoPruebasEnMemoria.conDatosDeEjemplo()));
 
     private String atender(IntercambioFalso intercambio) throws IOException {
         IncidenciasHttp.atender(intercambio, controlador);
@@ -88,14 +88,16 @@ class IncidenciasHttpTest {
     @Test
     @DisplayName("Un doble clic (el mismo formulario dos veces) solo registra una incidencia y explica el segundo envío")
     void dobleEnvio() throws IOException {
-        // Preparar
+        // Preparar: CITA-EJ-21A ya trae una incidencia de ejemplo
+        int antes = incidencias.buscarPorCita("CITA-EJ-21A").size();
         IncidenciasHttp.atender(IntercambioFalso.post("/incidencias/registrar", REGISTRAR), controlador);
         // Ejecutar
         String segundo = atender(IntercambioFalso.post("/incidencias/registrar", REGISTRAR));
-        // Comprobar
+        // Comprobar: se cuenta en el repositorio, no en el texto de la página
         assertAll(
-                () -> assertTrue(segundo.contains("el formulario se envió dos veces")),
-                () -> assertEquals(1, segundo.split("<td>Mareo durante la prueba</td>").length - 1));
+                () -> assertTrue(segundo.contains(
+                        "Esta incidencia ya se había registrado: el formulario se envió dos veces")),
+                () -> assertEquals(antes + 1, incidencias.buscarPorCita("CITA-EJ-21A").size()));
     }
 
     @Test

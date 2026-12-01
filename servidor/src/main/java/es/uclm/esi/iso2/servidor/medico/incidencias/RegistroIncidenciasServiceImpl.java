@@ -67,7 +67,8 @@ public class RegistroIncidenciasServiceImpl implements IRegistroIncidenciasServi
      * Comprobar si la cita admite incidencias y guardarla se hace como una unidad, bloqueando el repositorio de
      * citas compartido, como el CU20 (D-20): el CU20 no puede cambiar el estado de la cita entre la comprobación y
      * el alta (D-35). El identificador de envío se reserva justo antes de guardar: si la cita no admite la
-     * incidencia, no se gasta y el médico puede volver a intentarlo con el mismo formulario.
+     * incidencia, no se gasta y el médico puede volver a intentarlo con el mismo formulario; si falla el guardado,
+     * se libera.
      */
     @Override
     public ResultadoIncidencias registrarIncidencia(String idMedico, DatosIncidencia datos) {
@@ -82,8 +83,15 @@ public class RegistroIncidenciasServiceImpl implements IRegistroIncidenciasServi
             if (!incidencias.reservarClaveEnvio(datos.claveEnvio())) {
                 throw new IllegalStateException(MOTIVO_REENVIO);
             }
-            IncidenciaPrueba nueva = incidencias.anadir(prueba.cita().getId(), idMedico.strip(),
-                    LocalDateTime.now(reloj), datos.tipo(), datos.gravedad(), descripcion);
+            IncidenciaPrueba nueva;
+            try {
+                nueva = incidencias.anadir(prueba.cita().getId(), idMedico.strip(),
+                        LocalDateTime.now(reloj), datos.tipo(), datos.gravedad(), descripcion);
+            } catch (RuntimeException e) {
+                // No se ha guardado nada: se libera el identificador para que el médico pueda reintentar (D-35)
+                incidencias.liberarClaveEnvio(datos.claveEnvio());
+                throw e;
+            }
             return resultado(prueba, nueva.idIncidencia());
         }
     }

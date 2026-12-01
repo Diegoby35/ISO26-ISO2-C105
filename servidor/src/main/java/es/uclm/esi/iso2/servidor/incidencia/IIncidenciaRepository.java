@@ -27,4 +27,10 @@ public interface IIncidenciaRepository {
      * @return true si es la primera vez que se usa; false si ya se usó o es null o vacío
      */
     boolean reservarClaveEnvio(String claveEnvio);
+
+    /**
+     * Libera un identificador de envío reservado, para que se pueda volver a usar. Solo se usa si guardar la
+     * incidencia falla después de reservarlo (D-35); con null, vacío o uno no reservado no hace nada.
+     */
+    void liberarClaveEnvio(String claveEnvio);
 }
