@@ -521,6 +521,16 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Versión:** `servidor` y `cliente-web` pasan a `1.18.0-SNAPSHOT` (la `1.17.0` y la D-34 las reservó antes el CU13 de Óscar).
 - **Consulta por admisión (decidido):** la RF21 dice que las incidencias son *"visibles para admisión"*. Se harán visibles en el **CU31** (informes operativos de admisión), cuando le toque según el Plan v3: el CU21 deja el modelo compartido (`IIncidenciaRepository.buscarPorCita`) para que lo lea, y en cada iteración se trabaja solo en su caso de uso (enunciado). Qué campos ve admisión y cómo se audita esa lectura (D-22) se decidirán en la D del CU31.
 
+### D-36 — Sistema de prioridades en lista de espera (CU29)
+
+- **Contexto y actor:** el personal **administrativo** modifica la prioridad de una entrada activa de la lista de espera (RF029 / CU29), reutilizando `IControlAccesoAdministrativo` (`SecurityException` antes que los datos).
+- **Reutilización del dominio (D-10):** se reutiliza el enum `Prioridad` (`URGENTE`, `PREFERENTE`, `ORDINARIA`) de `es.uclm.esi.iso2.servidor.solicitud` y el paquete `es.uclm.esi.iso2.servidor.administracion.listaespera` (D-29) sin duplicar entidades ni alterar `SolicitudPruebaDiagnostica` ni citas/agendas.
+- **Operación y reglas:** `IGestionListaEsperaService.modificarPrioridad` y `EntradaListaEspera.conPrioridad` actualizan la prioridad y opcionalmente las observaciones/motivo (hasta 500 caracteres; si viene vacío o nulo, se conservan las existentes) preservando intacta la `fechaInclusion` original para mantener el orden FIFO dentro de la nueva prioridad. Rechaza id/prioridad nulos o entrada inexistente (`IllegalArgumentException`) y entradas `RETIRADA` o con la misma prioridad actual (`IllegalStateException`).
+- **Auditoría (D-22):** `GestionListaEsperaServiceAuditado` registra la operación como `CU29` con `OperacionClinica.MODIFICAR` sobre `TipoRecursoClinico.LISTA_ESPERA` (`PERMITIDO` o `DENEGADO`).
+- **Cliente web (D-17):** se amplía `cliente.web.administracion.listaespera` (`ListaEsperaControlador`, `ListaEsperaHttp`, `VistaListaEsperaHtml`) con el formulario de cambio de prioridad por fila activa en `/lista-espera` (`POST /lista-espera/prioridad`), devolviendo al instante el listado reordenado.
+- **Versión:** `servidor` y `cliente-web` pasan a `1.19.0-SNAPSHOT`.
+
+
 ## Límites de la línea base
 
 Las decisiones anteriores son una propuesta inicial para revisión del equipo. No constituyen aprobación de requisitos clínicos ni sustituyen las decisiones humanas que se deben justificar en la memoria. Las funcionalidades existentes en el código deben evaluarse frente a los casos de uso y sus contratos antes de considerarse completas.
