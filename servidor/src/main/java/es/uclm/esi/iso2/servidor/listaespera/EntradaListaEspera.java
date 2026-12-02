@@ -45,6 +45,25 @@ public record EntradaListaEspera(
                 prioridad, observaciones, fechaInclusion, EstadoEntradaListaEspera.RETIRADA);
     }
 
+    /**
+     * Devuelve una copia de la entrada con la nueva prioridad y observaciones actualizadas,
+     * conservando intacta la {@code fechaInclusion} original (CU29).
+     *
+     * @throws IllegalStateException si la entrada está retirada o ya tiene esa prioridad
+     */
+    public EntradaListaEspera conPrioridad(Prioridad nuevaPrioridad, String nuevasObservaciones) {
+        if (!estaActiva()) {
+            throw new IllegalStateException("No se puede modificar la prioridad de una entrada retirada");
+        }
+        Objects.requireNonNull(nuevaPrioridad, "La prioridad es obligatoria");
+        if (this.prioridad == nuevaPrioridad) {
+            throw new IllegalStateException("La entrada ya tiene asignada la prioridad " + nuevaPrioridad);
+        }
+        return new EntradaListaEspera(
+                idEntrada, idPaciente, idSolicitud, codigoTipoPrueba,
+                nuevaPrioridad, nuevasObservaciones, fechaInclusion, estado);
+    }
+
     public boolean estaActiva() {
         return estado == EstadoEntradaListaEspera.ACTIVA;
     }

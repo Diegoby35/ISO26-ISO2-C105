@@ -1,7 +1,9 @@
 package es.uclm.esi.iso2.servidor.administracion.listaespera;
 
+import es.uclm.esi.iso2.servidor.solicitud.Prioridad;
+
 /**
- * Contrato de servicio del servidor para el CU28 - Gestión de la lista de espera.
+ * Contrato de servicio del servidor para el CU28 y CU29 - Gestión y prioridades de la lista de espera.
  * <p>
  * Permite al personal administrativo autorizado consultar la lista de espera ordenada
  * por prioridad y orden de llegada, incluir nuevas solicitudes elegibles y retirar entradas
@@ -44,4 +46,19 @@ public interface IGestionListaEsperaService {
      * @throws IllegalStateException si la entrada ya estaba retirada
      */
     ResultadoEntradaListaEspera retirarEntrada(String idAdministrativo, String idEntrada);
+
+    /**
+     * Modifica la prioridad de una entrada activa de la lista de espera conservando su fecha de inclusión (CU29).
+     *
+     * @param idAdministrativo identificador del usuario administrativo
+     * @param idEntrada identificador de la entrada a priorizar
+     * @param nuevaPrioridad nueva prioridad a asignar
+     * @param motivoCambio motivo u observación opcional del cambio
+     * @return detalle de la entrada actualizada
+     * @throws SecurityException si el usuario no posee credencial administrativa
+     * @throws IllegalArgumentException si falta el id o la prioridad, el motivo supera el límite o la entrada no existe
+     * @throws IllegalStateException si la entrada está retirada o ya tiene la prioridad indicada
+     */
+    ResultadoEntradaListaEspera modificarPrioridad(String idAdministrativo, String idEntrada,
+                                                   Prioridad nuevaPrioridad, String motivoCambio);
 }
