@@ -19,6 +19,8 @@ import es.uclm.esi.iso2.cliente.web.administracion.pacientes.PacientesControlado
 import es.uclm.esi.iso2.cliente.web.administracion.pacientes.PacientesHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.seguimiento.SeguimientoCitasControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.seguimiento.SeguimientoCitasHttp;
+import es.uclm.esi.iso2.cliente.web.administrador.actividad.ActividadControlador;
+import es.uclm.esi.iso2.cliente.web.administrador.actividad.ActividadHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaControlador;
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.configuracion.ConfiguracionControlador;
@@ -55,6 +57,8 @@ import es.uclm.esi.iso2.servidor.administracion.pacientes.FabricaGestionPaciente
 import es.uclm.esi.iso2.servidor.administracion.seguimiento.FabricaGeneracionCitasSeguimiento;
 import es.uclm.esi.iso2.servidor.administracion.seguimiento.IGeneracionCitasSeguimientoService;
 import es.uclm.esi.iso2.servidor.administracion.seguimiento.TemporizadorGeneracionSeguimiento;
+import es.uclm.esi.iso2.servidor.actividad.EventoSistemaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.administrador.actividad.FabricaAuditoriaSistema;
 import es.uclm.esi.iso2.servidor.administrador.auditoria.FabricaAuditoriaAccesos;
 import es.uclm.esi.iso2.servidor.administrador.configuracion.FabricaConfiguracionSistema;
 import es.uclm.esi.iso2.servidor.agenda.AgendaRepositoryEnMemoria;
@@ -273,6 +277,9 @@ public final class AplicacionClienteWeb {
         // CU33 - Gestión de roles y permisos
         registrar(servidor, RolesHttp.RUTA_ROLES,
                 new RolesControlador(FabricaGestionRoles.crearConDatosDeEjemplo()), RolesHttp::atender);
+        // CU34 - Auditoría de actividades del sistema
+        registrar(servidor, ActividadHttp.RUTA_ACTIVIDAD, new ActividadControlador(FabricaAuditoriaSistema
+                .crearConDatosDeEjemplo(new EventoSistemaRepositoryEnMemoria(), reloj)), ActividadHttp::atender);
         // CU35 - Auditoría de accesos a datos clínicos
         registrar(servidor, AuditoriaHttp.RUTA_AUDITORIA, new AuditoriaControlador(
                 FabricaAuditoriaAccesos.crearConDatosDeEjemplo(accesos, reloj)), AuditoriaHttp::atender);
