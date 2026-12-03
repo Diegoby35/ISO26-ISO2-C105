@@ -6,21 +6,28 @@ import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.pie;
 import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.url;
 
 import es.uclm.esi.iso2.cliente.web.administracion.agendas.AgendaDiariaHttp;
+import es.uclm.esi.iso2.cliente.web.administracion.cancelaciones.VistaCancelacionesHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
+import es.uclm.esi.iso2.cliente.web.administracion.listaespera.VistaListaEsperaHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.pacientes.VistaPacientesHtml;
+import es.uclm.esi.iso2.cliente.web.administracion.seguimiento.VistaSeguimientoCitasHtml;
+import es.uclm.esi.iso2.cliente.web.administrador.actividad.VistaActividadHtml;
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.VistaAuditoriaHtml;
 import es.uclm.esi.iso2.cliente.web.administrador.configuracion.VistaConfiguracionHtml;
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
+import es.uclm.esi.iso2.cliente.web.medico.incidencias.VistaIncidenciasHtml;
 import es.uclm.esi.iso2.cliente.web.medico.informes.VistaInformesHtml;
 import es.uclm.esi.iso2.cliente.web.medico.realizacion.VistaRealizacionHtml;
+import es.uclm.esi.iso2.cliente.web.medico.seguimiento.VistaSeguimientoHtml;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.ConsultaSolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.VistaGestionSolicitudesHtml;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
+import es.uclm.esi.iso2.servidor.medico.incidencias.FabricaRegistroIncidencias;
 import es.uclm.esi.iso2.servidor.medico.informes.FabricaCreacionInformes;
 import es.uclm.esi.iso2.servidor.medico.realizacion.FabricaRegistroRealizacion;
 
@@ -43,6 +50,8 @@ public final class VistaInicioHtml {
                 + seccion("Paciente", "<li>Todavía no hay casos de uso del paciente integrados.</li>\n")
                 + seccion("Médico (" + medico + ", " + FabricaGestionAgendas.OTRO_MEDICO_EJEMPLO + ")",
                         enlace(SolicitudesHttp.RUTA_SOLICITUDES, "CU11 - Solicitar una prueba diagnóstica")
+                                + enlace(VistaSeguimientoHtml.enlaceSeguimiento(medico, "PAC-1"),
+                                        "CU12 - Prescribir pruebas de seguimiento")
                                 + enlace(VistaGestionSolicitudesHtml.enlaceMisSolicitudes(medico),
                                         "CU14 - Gestionar mis solicitudes de pruebas")
                                 + enlace(ConsultaSolicitudesHttp.RUTA_CONSULTA_SOLICITUDES + "?idMedico=" + url(medico),
@@ -54,19 +63,29 @@ public final class VistaInicioHtml {
                                 + enlace(VistaInformesHtml.enlacePrueba(medico, FabricaCreacionInformes.PRUEBA_SIN_INFORME),
                                         "CU18 - Crear el informe de una prueba realizada")
                                 + enlace(VistaRealizacionHtml.enlaceCita(medico, FabricaRegistroRealizacion.CITA_SIN_REQUISITOS),
-                                        "CU20 - Registrar la realización de una prueba"))
+                                        "CU20 - Registrar la realización de una prueba")
+                                + enlace(VistaIncidenciasHtml.enlacePrueba(medico, FabricaRegistroIncidencias.CITA_PASADA),
+                                        "CU21 - Registrar incidencias de una prueba"))
                 + seccion("Administrativo (" + administrativo + ")",
                         enlace(VistaPacientesHtml.enlacePacientes(administrativo),
                                 "CU23 - Dar de alta y modificar datos de los pacientes")
                                 + enlace(CitasHttp.RUTA_CITAS + "?idAdministrativo=" + url(administrativo),
                                         "CU25 - Programar, reprogramar y consultar citas")
+                                + enlace(VistaCancelacionesHtml.enlaceCancelaciones(administrativo, "PAC-2"),
+                                        "CU26 - Cancelar una cita")
                                 + enlace(AgendaDiariaHttp.RUTA_AGENDA_DIARIA + "?idAdministrativo=" + url(administrativo),
-                                        "CU27 - Gestionar la agenda diaria de los médicos"))
+                                        "CU27 - Gestionar la agenda diaria de los médicos")
+                                + enlace(VistaListaEsperaHtml.enlaceListaEspera(administrativo),
+                                        "CU28 - Gestionar la lista de espera de pruebas")
+                                + enlace(VistaSeguimientoCitasHtml.enlaceSeguimientoCitas(administrativo),
+                                        "CU13 - Citas de seguimiento pendientes de asignar"))
                 + seccion("Administrador (" + administrador + ")",
                         enlace(VistaConfiguracionHtml.enlaceConfiguracion(administrador),
                                 "CU32 - Configurar los parámetros del sistema")
                                 + enlace(RolesHttp.RUTA_ROLES + "?idAdministrador=" + url(administrador),
                                         "CU33 - Gestionar roles y permisos")
+                                + enlace(VistaActividadHtml.enlaceActividad(administrador),
+                                        "CU34 - Auditar las actividades del sistema")
                                 + enlace(VistaAuditoriaHtml.enlaceAuditoria(administrador, "PAC-1"),
                                         "CU35 - Auditar los accesos a los datos clínicos de un paciente"))
                 + pie();
