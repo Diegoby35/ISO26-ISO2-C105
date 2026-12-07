@@ -17,6 +17,7 @@ import es.uclm.esi.iso2.cliente.web.administrador.configuracion.VistaConfiguraci
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
+import es.uclm.esi.iso2.cliente.web.medico.consultainformes.VistaConsultaInformesHtml;
 import es.uclm.esi.iso2.cliente.web.medico.incidencias.VistaIncidenciasHtml;
 import es.uclm.esi.iso2.cliente.web.medico.informes.VistaInformesHtml;
 import es.uclm.esi.iso2.cliente.web.medico.realizacion.VistaRealizacionHtml;
@@ -62,6 +63,8 @@ public final class VistaInicioHtml {
                                         "CU17 - Consultar las agendas de realización disponibles")
                                 + enlace(VistaInformesHtml.enlacePrueba(medico, FabricaCreacionInformes.PRUEBA_SIN_INFORME),
                                         "CU18 - Crear el informe de una prueba realizada")
+                                + enlace(VistaConsultaInformesHtml.enlaceBusqueda(medico),
+                                        "CU19 - Consultar informes e imágenes de mis pacientes")
                                 + enlace(VistaRealizacionHtml.enlaceCita(medico, FabricaRegistroRealizacion.CITA_SIN_REQUISITOS),
                                         "CU20 - Registrar la realización de una prueba")
                                 + enlace(VistaIncidenciasHtml.enlacePrueba(medico, FabricaRegistroIncidencias.CITA_PASADA),

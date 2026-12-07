@@ -77,6 +77,26 @@ Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/informes> (ta
 
 Las pruebas que se registran en el CU20 (`/realizacion`) se pueden informar después aquí. Por ejemplo, `CITA-EJ-4` con `MED-1`.
 
+## CU19 - Consulta de informes e imágenes
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.medico.consultainformes` (actor médico, funcionalidad consulta de informes), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
+
+- **Vista:** `VistaConsultaInformesHtml` genera los filtros y la tabla de informes, el informe abierto y el visor del estudio de imagen.
+- **Controlador:** `ConsultaInformesControlador` llama al contrato del servidor (`IConsultaInformesService`).
+- **HTTP:** `ConsultaInformesHttp` atiende la ruta `/consulta-informes` (`/informe`, `/imagenes`), todo por GET y de solo lectura.
+
+El médico solo ve los informes de sus pacientes y, de cada prueba, la última versión firmada (D-23). Puede filtrar por paciente, por un rango de fechas desde–hasta y por tipo de prueba. Los pacientes dados de baja en el CU24 salen marcados "de baja" (D-37). Desde el informe, "Ver las imágenes de la prueba" muestra el estudio y sus series. Las imágenes vienen de un RIS/PACS simulado hasta que se integre el CU36 (D-40).
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/consulta-informes?idMedico=MED-1> (también desde el menú del médico). Datos de ejemplo (ficticios):
+
+| Cita | Prueba | Médicos que la ven | Imágenes |
+|---|---|---|---|
+| `CITA-CU19-1` | Radiografía de tórax de `PAC-1`, hace cinco días | `MED-1` | Estudio con 2 series |
+| `CITA-CU19-2` | TAC abdominal de `PAC-3`, hace 40 días, corregido (2 versiones firmadas) | `MED-1` y `MED-2` | Ninguna (aviso) |
+| `CITA-EJ-7` | Mamografía de `PAC-2` firmada en el CU18 | `MED-2` | Estudio con 2 series |
+
+Los informes que se firman en el CU18 (`/informes`) se pueden consultar aquí al momento. Si `MED-1` intenta abrir `CITA-EJ-7`, se rechaza por permisos y queda en la auditoría del CU35.
+
 ## CU23 - Dar de alta y modificar datos de los pacientes
 
 MVC en el paquete `es.uclm.esi.iso2.cliente.web.administracion.pacientes` (actor administrativo, funcionalidad pacientes), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
@@ -129,7 +149,7 @@ MVC en el paquete `es.uclm.esi.iso2.cliente.web.administrador.auditoria` (actor 
 - **Controlador:** `AuditoriaControlador` llama al contrato del servidor (`IAuditoriaAccesosService`).
 - **HTTP:** `AuditoriaHttp` atiende la ruta `/auditoria` (solo GET).
 
-Los servicios del CU11, el CU14, el CU15, el CU18, el CU20 y el CU25 se registran envueltos en sus decoradores de auditoría (D-22), así que todo lo que se haga en esas pantallas aparece aquí.
+Los servicios del CU11, el CU14, el CU15, el CU18, el CU19, el CU20 y el CU25 se registran envueltos en sus decoradores de auditoría (D-22), así que todo lo que se haga en esas pantallas aparece aquí.
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-1> (también desde el menú del administrador). Datos de ejemplo (ficticios): el paciente `PAC-1` tiene cuatro accesos, uno de ellos denegado (`MED-2` intentando ver una solicitud), y `PAC-2` uno. Para ver un acceso nuevo, crear una solicitud en `/solicitudes` (por ejemplo, `MED-1` para `PAC-1`) o intentarlo con un médico que no tiene al paciente a cargo (`MED-1` para `PAC-2`) y volver a consultar. También quedan trazados los accesos del médico al registrar la realización de una prueba (`/realizacion`, por ejemplo la `CITA-EJ-5` de `PAC-3`). Cualquier usuario que no sea `ADMIN-1` se rechaza por permisos.
 

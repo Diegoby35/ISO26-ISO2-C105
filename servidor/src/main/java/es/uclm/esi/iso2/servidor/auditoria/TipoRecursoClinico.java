@@ -16,5 +16,7 @@ public enum TipoRecursoClinico {
     PRESCRIPCION_SEGUIMIENTO,
     LISTA_ESPERA,
     NECESIDAD_CITA,
-    INCIDENCIA_PRUEBA
+    INCIDENCIA_PRUEBA,
+    /** Estudio de imagen del RIS/PACS consultado desde un informe (CU19, D-40). */
+    ESTUDIO_IMAGEN
 }

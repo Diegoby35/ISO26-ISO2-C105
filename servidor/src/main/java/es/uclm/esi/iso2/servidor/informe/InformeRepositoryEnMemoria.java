@@ -33,4 +33,9 @@ public class InformeRepositoryEnMemoria implements IInformeRepository {
                 .sorted(Comparator.comparingInt(Informe::version))
                 .toList();
     }
+
+    @Override
+    public List<Informe> buscarTodos() {
+        return List.copyOf(informes.values());
+    }
 }
