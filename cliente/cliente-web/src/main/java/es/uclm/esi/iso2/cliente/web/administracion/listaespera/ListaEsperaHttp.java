@@ -17,6 +17,7 @@ public final class ListaEsperaHttp {
     public static final String RUTA_LISTA_ESPERA = "/lista-espera";
     public static final String RUTA_ALTA = RUTA_LISTA_ESPERA + "/alta";
     public static final String RUTA_RETIRAR = RUTA_LISTA_ESPERA + "/retirar";
+    public static final String RUTA_PRIORIDAD = RUTA_LISTA_ESPERA + "/prioridad";
 
     private ListaEsperaHttp() {
     }
@@ -34,6 +35,9 @@ public final class ListaEsperaHttp {
                     : VistaListaEsperaHtml.alta(idAdmin, FormularioListaEspera.vacio(), null);
         } else if (RUTA_RETIRAR.equals(ruta) && post) {
             html = retirar(controlador, idAdmin, campos.get("idEntrada"));
+        } else if (RUTA_PRIORIDAD.equals(ruta) && post) {
+            html = modificarPrioridad(controlador, idAdmin,
+                    campos.get("idEntrada"), campos.get("prioridad"), campos.get("motivo"));
         } else if (estaVacio(idAdmin)) {
             html = VistaListaEsperaHtml.acceso();
         } else {
@@ -62,7 +66,17 @@ public final class ListaEsperaHttp {
     }
 
     private static String retirar(ListaEsperaControlador controlador, String idAdmin, String idEntrada) {
-        RespuestaListaEspera respuesta = controlador.retirar(idAdmin, idEntrada);
+        return responderSobreListado(controlador, idAdmin, controlador.retirar(idAdmin, idEntrada));
+    }
+
+    private static String modificarPrioridad(ListaEsperaControlador controlador, String idAdmin,
+                                             String idEntrada, String prioridad, String motivo) {
+        return responderSobreListado(controlador, idAdmin,
+                controlador.modificarPrioridad(idAdmin, idEntrada, prioridad, motivo));
+    }
+
+    private static String responderSobreListado(ListaEsperaControlador controlador, String idAdmin,
+                                                RespuestaListaEspera respuesta) {
         RespuestaListaEspera lista = controlador.consultar(idAdmin, null, null, null);
         if (respuesta.esCorrecta()) {
             return VistaListaEsperaHtml.listado(idAdmin, null, null, null, lista, respuesta.entrada().aviso(), null);
