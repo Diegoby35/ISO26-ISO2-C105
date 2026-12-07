@@ -15,7 +15,7 @@ import es.uclm.esi.iso2.servidor.paciente.cancelaciones.ResultadoCitaPaciente;
 import es.uclm.esi.iso2.servidor.paciente.cancelaciones.ResultadoSolicitudCancelacion;
 
 /**
- * Decorador del CU04 que audita lo que hace el paciente con sus citas (CU35, D-22, D-39), igual que el del CU26:
+ * Decorador del CU04 que audita lo que hace el paciente con sus citas (CU35, D-22, D-40), igual que el del CU26:
  * consultar la agenda deja un CONSULTAR por cada cita pendiente mostrada (las cancelaciones ya se trazaron al
  * hacerse) y cancelar deja un MODIFICAR sobre la cita. Si se deniega por permisos, la traza va a nombre del
  * dueño de la cita (se lee del repositorio de citas, solo lectura). Los errores de datos o de estado no son

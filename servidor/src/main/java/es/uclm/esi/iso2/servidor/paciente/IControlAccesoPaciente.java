@@ -6,7 +6,7 @@ package es.uclm.esi.iso2.servidor.paciente;
  * <p>Aplica la inversión de dependencias (DIP) igual que {@code IControlAccesoMedico} o
  * {@code IControlAccesoAdministrativo}: el caso de uso no sabe cómo se identifica al paciente (SSO del SESCAM),
  * solo pregunta si el usuario es un paciente. El identificador del usuario paciente es su propio
- * identificador de paciente, así que un paciente solo puede pedir sus datos (D-38).</p>
+ * identificador de paciente, así que un paciente solo puede pedir sus datos (D-39).</p>
  */
 public interface IControlAccesoPaciente {
 

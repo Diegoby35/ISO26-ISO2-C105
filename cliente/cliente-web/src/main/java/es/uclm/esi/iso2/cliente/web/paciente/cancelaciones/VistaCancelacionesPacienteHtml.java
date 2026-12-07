@@ -24,7 +24,7 @@ import es.uclm.esi.iso2.servidor.paciente.cancelaciones.ResultadoSolicitudCancel
 /**
  * HTML del CU04 - Solicitud de cancelación de citas programadas. Todo dato externo pasa por {@code escapar}.
  * Solo muestra lo que trae el resultado del servidor: datos de planificación de las citas, sin información
- * clínica, y el motivo solo de las cancelaciones que pidió el propio paciente (D-05, D-39).
+ * clínica, y el motivo solo de las cancelaciones que pidió el propio paciente (D-05, D-40).
  */
 public final class VistaCancelacionesPacienteHtml {
 

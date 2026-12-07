@@ -17,8 +17,8 @@ import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
 import es.uclm.esi.iso2.servidor.paciente.IControlAccesoPaciente;
 
 /**
- * Lógica del CU04 (D-39). Reutiliza el modelo compartido de citas y el registro de cancelaciones del CU26
- * (D-32), con origen {@link OrigenCancelacion#PACIENTE}, y el control de acceso del paciente del CU07 (D-38).
+ * Lógica del CU04 (D-40). Reutiliza el modelo compartido de citas y el registro de cancelaciones del CU26
+ * (D-32), con origen {@link OrigenCancelacion#PACIENTE}, y el control de acceso del paciente del CU07 (D-39).
  * La cita no se borra (D-12): pasa a {@code CANCELADA}, deja de contar en las comprobaciones de solapamiento
  * (su hueco queda libre) y los recordatorios del CU05 la descartan por su estado.
  *
@@ -73,7 +73,7 @@ public class CancelacionCitasPacienteServiceImpl implements ICancelacionCitasPac
             throw new IllegalArgumentException("El motivo no puede superar los " + MAX_MOTIVO + " caracteres.");
         }
         synchronized (citas) {
-            // Una cita que no existe y una de otro paciente dan el mismo error, sin identificadores (D-38)
+            // Una cita que no existe y una de otro paciente dan el mismo error, sin identificadores (D-39)
             Cita cita = citas.buscarPorId(idCita)
                     .filter(c -> idPaciente.equals(c.getIdPaciente()))
                     .orElseThrow(() -> new SecurityException("La cita no existe o no es suya."));

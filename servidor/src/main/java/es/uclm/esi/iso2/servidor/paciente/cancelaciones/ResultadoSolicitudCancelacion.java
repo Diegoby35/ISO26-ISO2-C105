@@ -7,7 +7,7 @@ import es.uclm.esi.iso2.servidor.cancelacion.CancelacionCita;
 import es.uclm.esi.iso2.servidor.cancelacion.OrigenCancelacion;
 
 /**
- * Solicitud de cancelación finalizada, tal como la ve el paciente (CU04, D-39). Las solicitudes se resuelven en
+ * Solicitud de cancelación finalizada, tal como la ve el paciente (CU04, D-40). Las solicitudes se resuelven en
  * el momento, así que todas están finalizadas: la cita ya está cancelada.
  *
  * @param idCancelacion        registro de la cancelación

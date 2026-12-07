@@ -21,6 +21,8 @@ import es.uclm.esi.iso2.cliente.web.administracion.pacientes.PacientesControlado
 import es.uclm.esi.iso2.cliente.web.administracion.pacientes.PacientesHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.seguimiento.SeguimientoCitasControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.seguimiento.SeguimientoCitasHttp;
+import es.uclm.esi.iso2.cliente.web.administrador.actividad.ActividadControlador;
+import es.uclm.esi.iso2.cliente.web.administrador.actividad.ActividadHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaControlador;
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.configuracion.ConfiguracionControlador;
@@ -62,6 +64,8 @@ import es.uclm.esi.iso2.servidor.administracion.pacientes.FabricaGestionPaciente
 import es.uclm.esi.iso2.servidor.administracion.seguimiento.FabricaGeneracionCitasSeguimiento;
 import es.uclm.esi.iso2.servidor.administracion.seguimiento.IGeneracionCitasSeguimientoService;
 import es.uclm.esi.iso2.servidor.administracion.seguimiento.TemporizadorGeneracionSeguimiento;
+import es.uclm.esi.iso2.servidor.actividad.EventoSistemaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.administrador.actividad.FabricaAuditoriaSistema;
 import es.uclm.esi.iso2.servidor.administrador.auditoria.FabricaAuditoriaAccesos;
 import es.uclm.esi.iso2.servidor.administrador.configuracion.FabricaConfiguracionSistema;
 import es.uclm.esi.iso2.servidor.agenda.AgendaRepositoryEnMemoria;
@@ -204,9 +208,9 @@ public final class AplicacionClienteWeb {
      * que realiza el médico, y se audita con su decorador (D-35). El CU24 da de baja sobre las mismas fichas que
      * el CU23, así que el paciente deja de salir en su listado al momento, y se audita con su decorador (D-37). El
      * CU07 muestra al paciente las pruebas que registra el CU20 y el informe vigente que firma el CU18, con las
-     * mismas citas, solicitudes, realizaciones, informes, fichas y catálogo, y se audita con su decorador (D-38) El CU04
-     * cancela sobre las mismas citas y el mismo registro de cancelaciones que el CU26, así que el administrativo
-     * ve las cancelaciones del paciente y el hueco queda libre para el CU25, y se audita con su decorador (D-39).
+     * mismas citas, solicitudes, realizaciones, informes, fichas y catálogo, y se audita con su decorador (D-39). El
+     * CU04 cancela sobre las mismas citas y el mismo registro de cancelaciones que el CU26, así que el administrativo
+     * ve las cancelaciones del paciente y el hueco queda libre para el CU25, y se audita con su decorador (D-40).
      *
      * @return el temporizador del CU13, ya en marcha, para que quien arranca el servidor lo pare con él
      */
@@ -304,6 +308,9 @@ public final class AplicacionClienteWeb {
         // CU33 - Gestión de roles y permisos
         registrar(servidor, RolesHttp.RUTA_ROLES,
                 new RolesControlador(FabricaGestionRoles.crearConDatosDeEjemplo()), RolesHttp::atender);
+        // CU34 - Auditoría de actividades del sistema
+        registrar(servidor, ActividadHttp.RUTA_ACTIVIDAD, new ActividadControlador(FabricaAuditoriaSistema
+                .crearConDatosDeEjemplo(new EventoSistemaRepositoryEnMemoria(), reloj)), ActividadHttp::atender);
         // CU35 - Auditoría de accesos a datos clínicos
         registrar(servidor, AuditoriaHttp.RUTA_AUDITORIA, new AuditoriaControlador(
                 FabricaAuditoriaAccesos.crearConDatosDeEjemplo(accesos, reloj)), AuditoriaHttp::atender);

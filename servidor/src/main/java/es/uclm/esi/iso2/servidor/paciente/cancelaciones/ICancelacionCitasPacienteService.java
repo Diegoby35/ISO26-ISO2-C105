@@ -3,9 +3,9 @@ package es.uclm.esi.iso2.servidor.paciente.cancelaciones;
 /**
  * CU04 - Solicitud de cancelación de citas programadas (RF04). El paciente ve sus citas pendientes, elige una,
  * indica el motivo y solicita cancelarla. La solicitud se resuelve en el momento: la cita pasa a
- * {@code CANCELADA}, su hueco queda libre y la solicitud queda finalizada en la agenda del paciente (D-39).
+ * {@code CANCELADA}, su hueco queda libre y la solicitud queda finalizada en la agenda del paciente (D-40).
  *
- * <p>El paciente se identifica con su propio identificador (SSO simulado, D-38), así que solo puede ver y
+ * <p>El paciente se identifica con su propio identificador (SSO simulado, D-39), así que solo puede ver y
  * cancelar sus citas. Excepciones estándar: {@link SecurityException} si el usuario no es un paciente o la
  * cita no es suya, {@link IllegalArgumentException} si faltan datos y {@link IllegalStateException} si la cita
  * ya no se puede cancelar.</p>

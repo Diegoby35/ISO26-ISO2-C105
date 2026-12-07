@@ -21,7 +21,7 @@ import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
 
 /**
  * Implementación del CU07 sobre los modelos compartidos de citas, solicitudes, realizaciones e informes. No
- * escribe nada: solo lee (D-38).
+ * escribe nada: solo lee (D-39).
  *
  * <p>Una prueba realizada es una cita de prueba diagnóstica en estado {@code REALIZADA} (D-20). Su fecha es la
  * que registró el médico al realizarla; si no hay registro, la de la cita. El tipo de prueba sale de la

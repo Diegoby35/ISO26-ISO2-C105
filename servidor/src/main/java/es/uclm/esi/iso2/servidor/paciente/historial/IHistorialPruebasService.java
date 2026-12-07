@@ -3,7 +3,7 @@ package es.uclm.esi.iso2.servidor.paciente.historial;
 /**
  * CU07 - Consulta del historial de pruebas realizadas (RF07). El paciente ve las pruebas diagnósticas que se le
  * han realizado, de la más reciente a la más antigua, y puede abrir cada una para ver su resultado: el informe
- * vigente, es decir, la última versión firmada (D-23, D-38).
+ * vigente, es decir, la última versión firmada (D-23, D-39).
  *
  * <p>El paciente se identifica con su propio identificador (SSO simulado), así que solo puede consultar sus
  * pruebas. Excepciones estándar: {@link SecurityException} si el usuario no es un paciente o la prueba no es
