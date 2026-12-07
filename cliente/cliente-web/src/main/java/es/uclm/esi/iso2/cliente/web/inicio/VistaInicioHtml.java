@@ -26,6 +26,7 @@ import es.uclm.esi.iso2.cliente.web.medico.solicitudes.ConsultaSolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.VistaGestionSolicitudesHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.cancelaciones.VistaCancelacionesPacienteHtml;
+import es.uclm.esi.iso2.cliente.web.paciente.citas.VistaCitasPacienteHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.historial.VistaHistorialPruebasHtml;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
@@ -52,7 +53,9 @@ public final class VistaInicioHtml {
                 + "<p>Cliente web con comunicación simulada con el servidor (D-13). El usuario se indica en cada "
                 + "formulario mientras no exista el inicio de sesión (SSO simulado).</p>\n"
                 + seccion("Paciente (" + FabricaHistorialPruebas.PACIENTE_EJEMPLO + ")",
-                        enlace(VistaCancelacionesPacienteHtml.enlaceCancelarCitas(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
+                        enlace(VistaCitasPacienteHtml.enlaceCitas(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
+                                "CU01 - Consultar mis citas")
+                                + enlace(VistaCancelacionesPacienteHtml.enlaceCancelarCitas(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
                                 "CU04 - Cancelar una de mis citas")
                                 + enlace(VistaHistorialPruebasHtml.enlaceHistorial(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
                                         "CU07 - Consultar mi historial de pruebas realizadas"))

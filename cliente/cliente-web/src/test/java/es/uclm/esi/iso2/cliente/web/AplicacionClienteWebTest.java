@@ -14,6 +14,8 @@ import java.net.http.HttpResponse;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -93,6 +95,7 @@ class AplicacionClienteWebTest {
         void rutasRegistradas() throws IOException, InterruptedException {
             // Ejecutar
             HttpResponse<String> inicio = get("/");
+            HttpResponse<String> cu01 = get("/mis-citas");
             HttpResponse<String> cu04 = get("/cancelar-citas");
             HttpResponse<String> cu07 = get("/historial-pruebas");
             HttpResponse<String> cu11 = get("/solicitudes");
@@ -115,6 +118,7 @@ class AplicacionClienteWebTest {
             // Comprobar
             assertAll(
                     () -> assertTrue(inicio.body().contains("Radiodiagnóstico SESCAM")),
+                    () -> assertTrue(cu01.body().contains("Mis citas")),
                     () -> assertTrue(cu04.body().contains("Cancelar una cita")),
                     () -> assertTrue(cu07.body().contains("Mi historial de pruebas")),
                     () -> assertTrue(cu11.body().contains("Solicitar prueba diagnóstica")),
@@ -201,6 +205,30 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(administrativo.contains("PAC-3 (paciente)")),
                     () -> assertTrue(administrativo.contains("Viaje de trabajo")),
                     () -> assertTrue(auditoria.contains("<td>PAC-3</td><td>CU04</td><td>MODIFICAR</td>")));
+        }
+
+        @Test
+        @DisplayName("el paciente ve en sus citas (CU01) la que cancela (CU04) y las pruebas realizadas (CU07), y la consulta queda en la auditoría (CU35)")
+        void citasDelPacienteCompartidasYAuditadas() throws IOException, InterruptedException {
+            // Ejecutar: PAC-3 consulta sus citas, cancela una en el CU04 y vuelve a consultarlas
+            String antes = get("/mis-citas?idPaciente=PAC-3").body();
+            post("/cancelar-citas/solicitar", "idPaciente=PAC-3&idCita=CITA-CU04-1&motivo=Viaje+de+trabajo");
+            String despues = get("/mis-citas?idPaciente=PAC-3").body();
+            String auditoria = get("/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-3").body();
+            // Comprobar
+            assertAll(
+                    () -> assertEquals(numero(antes, "Próximas citas") - 1, numero(despues, "Próximas citas")),
+                    () -> assertEquals(numero(antes, "Otras citas (canceladas o pasadas sin realizar)") + 1,
+                            numero(despues, "Otras citas (canceladas o pasadas sin realizar)")),
+                    () -> assertTrue(despues.contains("Radiografía de tórax")),
+                    () -> assertTrue(auditoria.contains("<td>PAC-3</td><td>CU01</td><td>CONSULTAR</td><td>CITA</td>")));
+        }
+
+        /** Número de citas que la pantalla del CU01 indica en el título de un bloque, por ejemplo "Próximas citas (2)". */
+        private int numero(String html, String bloque) {
+            Matcher m = Pattern.compile(Pattern.quote(bloque) + " \\((\\d+)\\)").matcher(html);
+            assertTrue(m.find(), bloque);
+            return Integer.parseInt(m.group(1));
         }
 
         @Test

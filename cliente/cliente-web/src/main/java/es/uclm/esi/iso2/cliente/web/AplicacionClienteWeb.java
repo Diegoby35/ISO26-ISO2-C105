@@ -52,6 +52,8 @@ import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudPruebaControlado
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.paciente.cancelaciones.CancelacionesPacienteControlador;
 import es.uclm.esi.iso2.cliente.web.paciente.cancelaciones.CancelacionesPacienteHttp;
+import es.uclm.esi.iso2.cliente.web.paciente.citas.CitasPacienteControlador;
+import es.uclm.esi.iso2.cliente.web.paciente.citas.CitasPacienteHttp;
 import es.uclm.esi.iso2.cliente.web.paciente.historial.HistorialPruebasControlador;
 import es.uclm.esi.iso2.cliente.web.paciente.historial.HistorialPruebasHttp;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
@@ -76,6 +78,7 @@ import es.uclm.esi.iso2.servidor.auditoria.IAccesoClinicoRepository;
 import es.uclm.esi.iso2.servidor.auditoria.IAuditoriaClinica;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.BajaPacientesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CancelacionCitasPacienteServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.ConsultaCitasPacienteServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CancelacionCitasServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.ConsultaSolicitudesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CreacionInformesServiceAuditado;
@@ -114,6 +117,7 @@ import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaGestionSolicitudes;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaSolicitudPruebas;
 import es.uclm.esi.iso2.servidor.paciente.IPacienteRepository;
 import es.uclm.esi.iso2.servidor.paciente.cancelaciones.FabricaCancelacionCitasPaciente;
+import es.uclm.esi.iso2.servidor.paciente.citas.FabricaConsultaCitasPaciente;
 import es.uclm.esi.iso2.servidor.paciente.historial.FabricaHistorialPruebas;
 import es.uclm.esi.iso2.servidor.realizacion.IRealizacionRepository;
 import es.uclm.esi.iso2.servidor.realizacion.RealizacionRepositoryEnMemoria;
@@ -210,7 +214,9 @@ public final class AplicacionClienteWeb {
      * CU07 muestra al paciente las pruebas que registra el CU20 y el informe vigente que firma el CU18, con las
      * mismas citas, solicitudes, realizaciones, informes, fichas y catálogo, y se audita con su decorador (D-39). El
      * CU04 cancela sobre las mismas citas y el mismo registro de cancelaciones que el CU26, así que el administrativo
-     * ve las cancelaciones del paciente y el hueco queda libre para el CU25, y se audita con su decorador (D-40).
+     * ve las cancelaciones del paciente y el hueco queda libre para el CU25, y se audita con su decorador (D-40). El
+     * CU01 muestra al paciente todas sus citas (las que programa el CU25, cancelan el CU04 y el CU26 y realiza el
+     * CU20), con las mismas citas, solicitudes, fichas y catálogo, y se audita con su decorador (D-41).
      *
      * @return el temporizador del CU13, ya en marcha, para que quien arranca el servidor lo pare con él
      */
@@ -230,6 +236,10 @@ public final class AplicacionClienteWeb {
         IPrescripcionSeguimientoRepository prescripciones = new PrescripcionSeguimientoRepositoryEnMemoria();
         ICancelacionRepository cancelaciones = new CancelacionRepositoryEnMemoria();
         servidor.createContext(PaginaHtml.RUTA_INICIO, InicioHttp::atender);
+        // CU01 - Consulta de citas programadas por el paciente, sobre las citas compartidas y auditada
+        registrar(servidor, CitasPacienteHttp.RUTA_MIS_CITAS, new CitasPacienteControlador(
+                new ConsultaCitasPacienteServiceAuditado(FabricaConsultaCitasPaciente.crearConDatosDeEjemplo(citas,
+                        solicitudes, pacientes, catalogo, reloj), auditoria)), CitasPacienteHttp::atender);
         // CU04 - Solicitud de cancelación de citas por el paciente, con las mismas citas y cancelaciones que el CU26
         registrar(servidor, CancelacionesPacienteHttp.RUTA_CANCELAR_CITAS, new CancelacionesPacienteControlador(
                 new CancelacionCitasPacienteServiceAuditado(FabricaCancelacionCitasPaciente.crearConDatosDeEjemplo(

@@ -2,6 +2,18 @@
 
 Cliente web del Sistema Integral de Gestión de Radiodiagnóstico (SESCAM).
 
+## CU01 - Consulta de citas programadas
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.citas` (actor paciente, funcionalidad citas), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
+
+- **Vista:** `VistaCitasPacienteHtml` genera el acceso, los filtros (desde, hasta, tipo y estado) y las tres tablas: próximas, realizadas y otras (canceladas o pasadas sin realizar), con fecha, hora, lugar, tipo de prueba y estado.
+- **Controlador:** `CitasPacienteControlador` llama al contrato del servidor (`IConsultaCitasPacienteService`).
+- **HTTP:** `CitasPacienteHttp` atiende `/mis-citas`, solo por GET (no cambia datos).
+
+El paciente se identifica con su propio identificador (D-39) y solo ve sus citas; el lugar es la sala o el médico, porque el sistema no tiene centros (D-41). Usa las mismas citas que el CU25, el CU04, el CU26 y el CU20, y cada cita mostrada queda en la auditoría del CU35.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/mis-citas?idPaciente=PAC-3> (también desde el menú del paciente). Para probarlo: filtrar por tipo, estado o fechas; poner *desde* después de *hasta* (no válido); cancelar una cita en `/cancelar-citas?idPaciente=PAC-3` (CU04) y ver que pasa a *Otras*. Un usuario que no sea paciente (por ejemplo `MED-1`) se rechaza por permisos.
+
 ## CU11 - Solicitud de pruebas diagnósticas
 
 Está organizado como MVC en el paquete `es.uclm.esi.iso2.cliente.web.medico.solicitudes` (actor médico, funcionalidad solicitudes: los paquetes no se nombran por caso de uso). El arranque, `AplicacionClienteWeb`, está en `es.uclm.esi.iso2.cliente.web`:
