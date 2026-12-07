@@ -9,6 +9,8 @@ import com.sun.net.httpserver.HttpServer;
 
 import es.uclm.esi.iso2.cliente.web.administracion.agendas.AgendaDiariaControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.agendas.AgendaDiariaHttp;
+import es.uclm.esi.iso2.cliente.web.administracion.bajas.BajasControlador;
+import es.uclm.esi.iso2.cliente.web.administracion.bajas.BajasHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.cancelaciones.CancelacionesControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.cancelaciones.CancelacionesHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasControlador;
@@ -50,6 +52,7 @@ import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudPruebaControlado
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.agendas.FabricaGestionAgendaDiaria;
+import es.uclm.esi.iso2.servidor.administracion.bajas.FabricaBajaPacientes;
 import es.uclm.esi.iso2.servidor.administracion.cancelaciones.FabricaCancelacionCitas;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
 import es.uclm.esi.iso2.servidor.administracion.listaespera.FabricaGestionListaEspera;
@@ -67,6 +70,7 @@ import es.uclm.esi.iso2.servidor.auditoria.AccesoClinicoRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.auditoria.AuditoriaClinica;
 import es.uclm.esi.iso2.servidor.auditoria.IAccesoClinicoRepository;
 import es.uclm.esi.iso2.servidor.auditoria.IAuditoriaClinica;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.BajaPacientesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CancelacionCitasServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.ConsultaSolicitudesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CreacionInformesServiceAuditado;
@@ -192,7 +196,8 @@ public final class AplicacionClienteWeb {
      * catálogo y registro de pacientes, y sus prescripciones se auditan con su decorador (D-28). El CU13 lee esas
      * mismas prescripciones: se evalúan con un temporizador y, a mano, con el botón de la pantalla (D-34). El
      * CU21 usa las mismas citas, solicitudes y catálogo que el CU20, para registrar incidencias de las pruebas
-     * que realiza el médico, y se audita con su decorador (D-35).
+     * que realiza el médico, y se audita con su decorador (D-35). El CU24 da de baja sobre las mismas fichas que
+     * el CU23, así que el paciente deja de salir en su listado al momento, y se audita con su decorador (D-37).
      *
      * @return el temporizador del CU13, ya en marcha, para que quien arranca el servidor lo pare con él
      */
@@ -255,6 +260,9 @@ public final class AplicacionClienteWeb {
         // CU23 - Dar de alta y modificar datos de los pacientes
         registrar(servidor, PacientesHttp.RUTA_PACIENTES, new PacientesControlador(new GestionPacientesServiceAuditado(
                 FabricaGestionPacientes.crear(pacientes, reloj), auditoria)), PacientesHttp::atender);
+        // CU24 - Baja de un paciente, sobre las mismas fichas que el CU23 y auditada
+        registrar(servidor, BajasHttp.RUTA_BAJAS, new BajasControlador(new BajaPacientesServiceAuditado(
+                FabricaBajaPacientes.crear(pacientes, reloj), auditoria)), BajasHttp::atender);
         // CU25 - Creación y reprogramación de citas por el administrativo
         registrar(servidor, CitasHttp.RUTA_CITAS, new CitasControlador(new GestionCitasAdminServiceAuditado(FabricaGestionCitasAdmin
                 .crearConDatosDeEjemplo(citas, reloj, parametrosCitacion, eventosAgendaMedico), auditoria, citas)), CitasHttp::atender);

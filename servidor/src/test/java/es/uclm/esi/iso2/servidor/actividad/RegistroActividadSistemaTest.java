@@ -15,7 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-/** Tests del modelo compartido de la auditoría del sistema (CU34, D-36): evento, registro y repositorio. */
+/** Tests del modelo compartido de la auditoría del sistema (CU34, D-38): evento, registro y repositorio. */
 @DisplayName("CU34 - Registro de eventos del sistema")
 class RegistroActividadSistemaTest {
 

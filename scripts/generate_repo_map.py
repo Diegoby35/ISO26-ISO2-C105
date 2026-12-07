@@ -34,9 +34,9 @@ MODULE_PREFIXES = [
 
 KEY_ROOT_DOCS = [
     "pom.xml",
-    "GUIA_DESARROLLO_CU.md",
-    "DECISIONS.md",
-    "Especificacion_CU.md",
+    "INSTRUCTIONS_AI/GUIA_DESARROLLO_CU.md",
+    "INSTRUCTIONS_AI/",
+    "INSTRUCTIONS_AI/Especificacion_CU.md",
 ]
 
 TYPE_DECL_RE = re.compile(
@@ -318,6 +318,8 @@ def build_repo_map(root: Path) -> str:
 
 if __name__ == "__main__":
     repo_root = Path.cwd()
+    output_path = repo_root / "INSTRUCTIONS_AI" / "REPO_MAP.md"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     content = build_repo_map(repo_root)
-    (repo_root / "REPO_MAP.md").write_text(content, encoding="utf-8")
-    print(f"REPO_MAP.md generado correctamente ({len(content.splitlines())} líneas).")
+    output_path.write_text(content, encoding="utf-8")
+    print(f"INSTRUCTIONS_AI/REPO_MAP.md generado correctamente ({len(content.splitlines())} líneas).")

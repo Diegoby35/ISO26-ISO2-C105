@@ -12,13 +12,15 @@ import es.uclm.esi.iso2.servidor.auditoria.OperacionClinica;
 import es.uclm.esi.iso2.servidor.auditoria.ResultadoAcceso;
 import es.uclm.esi.iso2.servidor.auditoria.TipoRecursoClinico;
 import es.uclm.esi.iso2.servidor.listaespera.IListaEsperaRepository;
+import es.uclm.esi.iso2.servidor.solicitud.Prioridad;
 
 /**
- * Decorador del CU28 que audita las consultas, altas y retiradas de entradas en lista de espera (CU35, D-22, D-29).
+ * Decorador del CU28 y CU29 que audita las consultas, altas, retiradas y cambios de prioridad en lista de espera (CU35, D-22, D-29).
  */
 public class GestionListaEsperaServiceAuditado implements IGestionListaEsperaService {
 
     static final String CASO_DE_USO = "CU28";
+    static final String CASO_DE_USO_PRIORIDAD = "CU29";
 
     private final IGestionListaEsperaService servicio;
     private final IAuditoriaClinica auditoria;
@@ -79,9 +81,33 @@ public class GestionListaEsperaServiceAuditado implements IGestionListaEsperaSer
         }
     }
 
+    @Override
+    public ResultadoEntradaListaEspera modificarPrioridad(String idAdministrativo, String idEntrada,
+                                                          Prioridad nuevaPrioridad, String motivoCambio) {
+        try {
+            ResultadoEntradaListaEspera res = servicio.modificarPrioridad(
+                    idAdministrativo, idEntrada, nuevaPrioridad, motivoCambio);
+            registrar(CASO_DE_USO_PRIORIDAD, idAdministrativo, res.idPaciente(), res.idEntrada(),
+                    OperacionClinica.MODIFICAR, ResultadoAcceso.PERMITIDO);
+            return res;
+        } catch (SecurityException e) {
+            String paciente = listaEsperaRepository.buscarPorId(idEntrada)
+                    .map(entrada -> entrada.idPaciente())
+                    .orElse(null);
+            registrar(CASO_DE_USO_PRIORIDAD, idAdministrativo, paciente, idEntrada,
+                    OperacionClinica.MODIFICAR, ResultadoAcceso.DENEGADO);
+            throw e;
+        }
+    }
+
     private void registrar(String idUsuario, String idPaciente, String idRecurso,
                            OperacionClinica operacion, ResultadoAcceso resultado) {
-        auditoria.registrar(CASO_DE_USO, idUsuario, idPaciente, TipoRecursoClinico.LISTA_ESPERA,
+        registrar(CASO_DE_USO, idUsuario, idPaciente, idRecurso, operacion, resultado);
+    }
+
+    private void registrar(String casoDeUso, String idUsuario, String idPaciente, String idRecurso,
+                           OperacionClinica operacion, ResultadoAcceso resultado) {
+        auditoria.registrar(casoDeUso, idUsuario, idPaciente, TipoRecursoClinico.LISTA_ESPERA,
                 idRecurso, operacion, resultado);
     }
 }

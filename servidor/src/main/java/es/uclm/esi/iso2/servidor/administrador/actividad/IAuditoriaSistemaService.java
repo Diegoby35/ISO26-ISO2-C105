@@ -5,7 +5,7 @@ package es.uclm.esi.iso2.servidor.administrador.actividad;
  *
  * <p>El administrador del sistema consulta las acciones administrativas y los eventos de sesión de todos
  * los usuarios, filtrando por usuario, fecha o tipo de evento, para detectar anomalías o errores. Es solo
- * de lectura: los registros no se pueden modificar ni borrar (D-36).
+ * de lectura: los registros no se pueden modificar ni borrar (D-38).
  */
 public interface IAuditoriaSistemaService {
 

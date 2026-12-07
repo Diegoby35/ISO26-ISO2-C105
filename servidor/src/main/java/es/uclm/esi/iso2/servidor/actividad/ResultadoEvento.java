@@ -1,7 +1,7 @@
 package es.uclm.esi.iso2.servidor.actividad;
 
 /**
- * Cómo terminó la acción registrada (CU34, D-36). Los eventos denegados y fallidos son los que ayudan al
+ * Cómo terminó la acción registrada (CU34, D-38). Los eventos denegados y fallidos son los que ayudan al
  * administrador a detectar anomalías o errores.
  */
 public enum ResultadoEvento {

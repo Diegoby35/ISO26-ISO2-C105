@@ -1,7 +1,7 @@
 package es.uclm.esi.iso2.servidor.actividad;
 
 /**
- * Punto único para registrar eventos de la auditoría del sistema (CU34, D-36). Lo usa el propio CU34 para
+ * Punto único para registrar eventos de la auditoría del sistema (CU34, D-38). Lo usa el propio CU34 para
  * dejar constancia de cada consulta, y lo deben usar el inicio de sesión simulado (D-17) y las acciones
  * administrativas (CU32, CU33...) cuando sus responsables lo integren.
  */

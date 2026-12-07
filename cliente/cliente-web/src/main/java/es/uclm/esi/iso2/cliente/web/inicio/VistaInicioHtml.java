@@ -6,6 +6,7 @@ import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.pie;
 import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.url;
 
 import es.uclm.esi.iso2.cliente.web.administracion.agendas.AgendaDiariaHttp;
+import es.uclm.esi.iso2.cliente.web.administracion.bajas.VistaBajasHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.cancelaciones.VistaCancelacionesHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.listaespera.VistaListaEsperaHtml;
@@ -69,6 +70,7 @@ public final class VistaInicioHtml {
                 + seccion("Administrativo (" + administrativo + ")",
                         enlace(VistaPacientesHtml.enlacePacientes(administrativo),
                                 "CU23 - Dar de alta y modificar datos de los pacientes")
+                                + enlace(VistaBajasHtml.enlaceBajas(administrativo), "CU24 - Dar de baja a un paciente")
                                 + enlace(CitasHttp.RUTA_CITAS + "?idAdministrativo=" + url(administrativo),
                                         "CU25 - Programar, reprogramar y consultar citas")
                                 + enlace(VistaCancelacionesHtml.enlaceCancelaciones(administrativo, "PAC-2"),

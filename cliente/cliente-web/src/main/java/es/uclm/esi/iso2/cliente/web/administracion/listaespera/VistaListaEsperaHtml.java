@@ -120,7 +120,20 @@ public final class VistaListaEsperaHtml {
                     .append("</td><td>").append(escapar(e.observaciones()))
                     .append("</td><td>");
             if (e.retirable()) {
-                html.append("<form method=\"post\" action=\"").append(ListaEsperaHttp.RUTA_RETIRAR).append("\">")
+                String idEsc = escapar(e.idEntrada());
+                html.append("<form method=\"post\" action=\"").append(ListaEsperaHttp.RUTA_PRIORIDAD).append("\">")
+                        .append(oculto("idAdministrativo", idAdmin))
+                        .append(oculto("idEntrada", e.idEntrada()))
+                        .append("<label for=\"prioridad-").append(idEsc).append("\">Prioridad</label>")
+                        .append("<select id=\"prioridad-").append(idEsc).append("\" name=\"prioridad\">")
+                        .append(opcion("URGENTE", "Urgente", e.prioridad().name()))
+                        .append(opcion("PREFERENTE", "Preferente", e.prioridad().name()))
+                        .append(opcion("ORDINARIA", "Ordinaria", e.prioridad().name()))
+                        .append("</select>")
+                        .append("<label for=\"motivo-").append(idEsc).append("\">Motivo</label>")
+                        .append("<input id=\"motivo-").append(idEsc).append("\" name=\"motivo\" type=\"text\" value=\"\" placeholder=\"Motivo (opcional)\">")
+                        .append("<button type=\"submit\">Cambiar prioridad</button></form>")
+                        .append("<form method=\"post\" action=\"").append(ListaEsperaHttp.RUTA_RETIRAR).append("\">")
                         .append(oculto("idAdministrativo", idAdmin))
                         .append(oculto("idEntrada", e.idEntrada()))
                         .append("<button type=\"submit\">Retirar</button></form>");

@@ -2,6 +2,7 @@ package es.uclm.esi.iso2.cliente.web;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -100,6 +101,7 @@ class AplicacionClienteWebTest {
             HttpResponse<String> cu18 = get("/informes");
             HttpResponse<String> cu20 = get("/realizacion");
             HttpResponse<String> cu23 = get("/pacientes");
+            HttpResponse<String> cu24 = get("/bajas");
             HttpResponse<String> cu25 = get("/citas");
             HttpResponse<String> cu26 = get("/cancelaciones");
             HttpResponse<String> cu28 = get("/lista-espera");
@@ -119,6 +121,7 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(cu18.body().contains("Crear el informe de una prueba")),
                     () -> assertTrue(cu20.body().contains("Registrar la realización de una prueba")),
                     () -> assertTrue(cu23.body().contains("Ver los pacientes")),
+                    () -> assertTrue(cu24.body().contains("Dar de baja a un paciente")),
                     () -> assertTrue(cu25.body().contains("Gestión de citas")),
                     () -> assertTrue(cu26.body().contains("Cancelar una cita")),
                     () -> assertTrue(cu28.body().contains("Consultar lista de espera")),
@@ -287,6 +290,25 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(solicitud.contains("Solicitud registrada")),
                     () -> assertTrue(informe.contains("Guardar borrador")),
                     () -> assertTrue(auditoria.contains("<td>ADMVO-1</td><td>CU23</td><td>MODIFICAR</td><td>FICHA_PACIENTE</td>")));
+        }
+
+        @Test
+        @DisplayName("un paciente dado de baja (CU24) deja de salir en el listado del CU23, su ficha se conserva y la baja queda auditada (CU35)")
+        void pacienteDadoDeBaja() throws IOException, InterruptedException {
+            // Ejecutar
+            String baja = post("/bajas/confirmar", "idAdministrativo=ADMVO-1&idPaciente=PAC-2&motivo=Traslado").body();
+            String listadoCu23 = get("/pacientes?idAdministrativo=ADMVO-1").body();
+            String listadoCu24 = get("/bajas?idAdministrativo=ADMVO-1").body();
+            String ficha = get("/pacientes/ficha?idAdministrativo=ADMVO-1&idPaciente=PAC-2").body();
+            String auditoria = get("/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-2").body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(baja.contains("Paciente PAC-2 dado de baja.")),
+                    () -> assertFalse(listadoCu23.contains("<td>PAC-2</td>")),
+                    () -> assertTrue(listadoCu23.contains("<td>PAC-1</td>")),
+                    () -> assertFalse(listadoCu24.contains("<td>PAC-2</td>")),
+                    () -> assertTrue(ficha.contains("Ejemplo Dos")),
+                    () -> assertTrue(auditoria.contains("<td>ADMVO-1</td><td>CU24</td><td>MODIFICAR</td><td>FICHA_PACIENTE</td>")));
         }
 
         @Test

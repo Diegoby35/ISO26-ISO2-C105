@@ -5,7 +5,7 @@ import java.util.Objects;
 
 /**
  * Registro inmutable de una actividad del sistema: una acción administrativa o un evento de sesión de un
- * usuario (CU34, D-36). Es un {@code record}: una vez creado no se puede modificar, y el repositorio no
+ * usuario (CU34, D-38). Es un {@code record}: una vez creado no se puede modificar, y el repositorio no
  * ofrece forma de borrarlo.
  *
  * @param id        identificador del registro

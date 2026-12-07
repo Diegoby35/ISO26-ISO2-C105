@@ -3,7 +3,7 @@ package es.uclm.esi.iso2.servidor.actividad;
 import java.util.Objects;
 
 /**
- * Tipos de evento que registra la auditoría del sistema (CU34, D-36). Es el filtro "por evento" de la
+ * Tipos de evento que registra la auditoría del sistema (CU34, D-38). Es el filtro "por evento" de la
  * consulta del administrador. Cada tipo pertenece a una {@link CategoriaEvento} y tiene un nombre legible
  * para la pantalla.
  */

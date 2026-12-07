@@ -14,7 +14,7 @@ import es.uclm.esi.iso2.servidor.administrador.auditoria.IControlAccesoAdministr
 
 /**
  * Lógica del CU34: comprueba que es administrador, valida los filtros, devuelve los eventos sin alterarlos
- * y deja constancia de la propia consulta (auditoría de la auditoría, D-36).
+ * y deja constancia de la propia consulta (auditoría de la auditoría, D-38).
  */
 public class AuditoriaSistemaServiceImpl implements IAuditoriaSistemaService {
 
