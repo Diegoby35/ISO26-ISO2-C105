@@ -93,6 +93,7 @@ class AplicacionClienteWebTest {
         void rutasRegistradas() throws IOException, InterruptedException {
             // Ejecutar
             HttpResponse<String> inicio = get("/");
+            HttpResponse<String> cu07 = get("/historial-pruebas");
             HttpResponse<String> cu11 = get("/solicitudes");
             HttpResponse<String> cu14 = get("/mis-solicitudes?idMedico=MED-1");
             HttpResponse<String> cu15 = get("/consulta-solicitudes?idMedico=MED-1");
@@ -112,6 +113,7 @@ class AplicacionClienteWebTest {
             // Comprobar
             assertAll(
                     () -> assertTrue(inicio.body().contains("Radiodiagnóstico SESCAM")),
+                    () -> assertTrue(cu07.body().contains("Mi historial de pruebas")),
                     () -> assertTrue(cu11.body().contains("Solicitar prueba diagnóstica")),
                     () -> assertTrue(cu14.body().contains("Mis solicitudes de pruebas")),
                     () -> assertTrue(cu15.body().contains("Consultar solicitudes de pruebas")),
@@ -177,6 +179,22 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(programada.body().contains("Cita programada correctamente")),
                     () -> assertTrue(antes.contains("Huecos libres: 7 / 8")),
                     () -> assertTrue(despues.contains("Huecos libres: 6 / 8")));
+        }
+
+        @Test
+        @DisplayName("el paciente ve en su historial (CU07) el informe vigente y la consulta queda en la auditoría (CU35)")
+        void historialDelPacienteAuditado() throws IOException, InterruptedException {
+            // Ejecutar: PAC-3 abre su radiografía, que tiene el informe corregido (versión 2)
+            String historial = get("/historial-pruebas?idPaciente=PAC-3").body();
+            String detalle = get("/historial-pruebas/prueba?idPaciente=PAC-3&idCita=CITA-CU07-1").body();
+            String ajena = get("/historial-pruebas/prueba?idPaciente=PAC-3&idCita=CITA-CU07-5").body();
+            String auditoria = get("/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-3").body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(historial.contains("Radiografía de tórax")),
+                    () -> assertTrue(detalle.contains("versión 2, corregida")),
+                    () -> assertTrue(ajena.contains("Sin permisos")),
+                    () -> assertTrue(auditoria.contains("<td>PAC-3</td><td>CU07</td><td>CONSULTAR</td>")));
         }
 
         @Test
