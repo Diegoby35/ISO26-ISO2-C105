@@ -160,6 +160,106 @@ class PacienteRepositoryEnMemoriaTest {
         }
     }
 
+    @Nested
+    @DisplayName("Baja lógica (CU24)")
+    class Baja {
+
+        private static final LocalDate HOY = LocalDate.of(2026, 12, 7);
+
+        @Test
+        @DisplayName("CE: la ficha de baja se conserva y sigue existiendo, pero no sale entre las activas")
+        void bajaConservaLaFicha() {
+            // Preparar
+            repositorio.darDeAlta(ficha("PAC-2", "00000001R", "Luis", "Alonso"));
+            // Ejecutar
+            repositorio.darDeBaja(new BajaPaciente("PAC-1", HOY, "  Traslado a otra comunidad  "));
+            // Comprobar
+            assertAll(
+                    () -> assertEquals(List.of("PAC-2"),
+                            repositorio.buscarActivas().stream().map(FichaPaciente::idPaciente).toList()),
+                    () -> assertEquals(List.of("PAC-2", "PAC-1"),
+                            repositorio.buscarTodas().stream().map(FichaPaciente::idPaciente).toList()),
+                    () -> assertTrue(repositorio.existePaciente("PAC-1")),
+                    () -> assertTrue(repositorio.esPacienteDelMedico("PAC-1", "MED-1")),
+                    () -> assertEquals("Zamora", repositorio.buscarPorId("PAC-1").orElseThrow().apellidos()),
+                    () -> assertEquals(new BajaPaciente("PAC-1", HOY, "Traslado a otra comunidad"),
+                            repositorio.buscarBaja("PAC-1").orElseThrow()),
+                    () -> assertEquals(Optional.empty(), repositorio.buscarBaja("PAC-2")),
+                    () -> assertEquals(Optional.empty(), repositorio.buscarBaja(null)));
+        }
+
+        @Test
+        @DisplayName("ERR: no da de baja a quien no existe ni dos veces al mismo, y no cambia la baja")
+        void bajaNoValida() {
+            // Preparar
+            repositorio.darDeBaja(new BajaPaciente("PAC-1", HOY, "Primera"));
+            // Ejecutar y comprobar
+            assertAll(
+                    () -> assertThrows(IllegalArgumentException.class,
+                            () -> repositorio.darDeBaja(new BajaPaciente("PAC-9", HOY, "Motivo"))),
+                    () -> assertThrows(IllegalStateException.class,
+                            () -> repositorio.darDeBaja(new BajaPaciente("PAC-1", HOY.plusDays(1), "Segunda"))),
+                    () -> assertThrows(NullPointerException.class, () -> repositorio.darDeBaja(null)));
+            assertEquals("Primera", repositorio.buscarBaja("PAC-1").orElseThrow().motivo());
+        }
+
+        @Test
+        @DisplayName("ERR: la ficha de baja no se modifica y su DNI/NIE no se puede volver a dar de alta")
+        void fichaDeBajaBloqueada() {
+            // Preparar
+            repositorio.darDeBaja(new BajaPaciente("PAC-1", HOY, "Fallecimiento"));
+            // Ejecutar
+            IllegalStateException modificar = assertThrows(IllegalStateException.class,
+                    () -> repositorio.modificar(ficha("PAC-1", "00000000T", "Otra", "Zamora")));
+            IllegalStateException alta = assertThrows(IllegalStateException.class,
+                    () -> repositorio.darDeAlta(ficha("PAC-2", "00000000T", "Ana", "Zamora")));
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(modificar.getMessage().contains("dado de baja")),
+                    () -> assertTrue(alta.getMessage().contains("dado de baja")),
+                    () -> assertEquals("Ana", repositorio.buscarPorId("PAC-1").orElseThrow().nombre()),
+                    () -> assertEquals(1, repositorio.buscarTodas().size()));
+        }
+
+        @Test
+        @DisplayName("CE: con 8 bajas a la vez del mismo paciente solo se registra una")
+        void bajasSimultaneas() throws InterruptedException {
+            // Preparar
+            ExecutorService hilos = Executors.newFixedThreadPool(8);
+            CountDownLatch salida = new CountDownLatch(1);
+            AtomicInteger aceptadas = new AtomicInteger();
+            AtomicInteger rechazadas = new AtomicInteger();
+            // Ejecutar
+            for (int i = 0; i < 8; i++) {
+                String motivo = "Motivo " + i;
+                hilos.submit(() -> {
+                    salida.await();
+                    try {
+                        repositorio.darDeBaja(new BajaPaciente("PAC-1", HOY, motivo));
+                        return aceptadas.incrementAndGet();
+                    } catch (IllegalStateException e) {
+                        return rechazadas.incrementAndGet();
+                    }
+                });
+            }
+            salida.countDown();
+            hilos.shutdown();
+            // Comprobar
+            assertTrue(hilos.awaitTermination(10, TimeUnit.SECONDS));
+            assertAll(
+                    () -> assertEquals(1, aceptadas.get()),
+                    () -> assertEquals(7, rechazadas.get()),
+                    () -> assertTrue(repositorio.buscarActivas().isEmpty()));
+        }
+
+        @Test
+        @DisplayName("ERR: el listado de activas no se puede modificar")
+        void activasInmutable() {
+            // Ejecutar y comprobar
+            assertThrows(UnsupportedOperationException.class, () -> repositorio.buscarActivas().clear());
+        }
+    }
+
     @Test
     @DisplayName("ERR: una ficha necesita identificador, documento, nombre, apellidos y fecha de nacimiento")
     void fichaIncompleta() {
