@@ -41,8 +41,9 @@ public class GestionPacientesServiceImpl implements IGestionPacientesService {
     @Override
     public ResultadoListadoPacientes consultarPacientes(String idAdministrativo, String filtro) {
         comprobarAdministrativo(idAdministrativo);
-        List<FichaPaciente> encontrados = pacientes.buscarTodas().stream()
-                .filter(ficha -> cumple(ficha, opcional(filtro)))
+        // Los pacientes dados de baja (CU24) no salen en el listado; su ficha se conserva
+        List<FichaPaciente> encontrados = pacientes.buscarActivas().stream()
+                .filter(ficha -> ficha.coincideCon(filtro))
                 .toList();
         return new ResultadoListadoPacientes(encontrados);
     }
@@ -109,15 +110,6 @@ public class GestionPacientesServiceImpl implements IGestionPacientesService {
             throw new IllegalArgumentException("El correo electrónico no es válido.");
         }
         return new FichaPaciente(idPaciente, documento, nombre, apellidos, datos.fechaNacimiento(), telefono, correo);
-    }
-
-    /** Busca el texto en el identificador, el nombre y apellidos o el documento (escrito de cualquier forma). */
-    private static boolean cumple(FichaPaciente ficha, String filtro) {
-        String texto = filtro.toLowerCase(Locale.ROOT);
-        String documento = DocumentoIdentidad.normalizar(filtro);
-        return ficha.idPaciente().toLowerCase(Locale.ROOT).contains(texto)
-                || (ficha.nombre() + " " + ficha.apellidos()).toLowerCase(Locale.ROOT).contains(texto)
-                || (!documento.isEmpty() && ficha.documento().valor().contains(documento));
     }
 
     private static String nuevoIdentificador() {
