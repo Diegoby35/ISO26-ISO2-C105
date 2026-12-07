@@ -14,7 +14,7 @@ import es.uclm.esi.iso2.servidor.paciente.historial.ResultadoHistorialPruebas;
 import es.uclm.esi.iso2.servidor.paciente.historial.ResultadoPruebaRealizada;
 
 /**
- * Decorador del CU07 que audita las consultas del paciente a su historial de pruebas (CU35, D-22, D-38).
+ * Decorador del CU07 que audita las consultas del paciente a su historial de pruebas (CU35, D-22, D-39).
  *
  * <p>Que el paciente lea sus propios datos clínicos también es un acceso y queda trazado:</p>
  * <ul>

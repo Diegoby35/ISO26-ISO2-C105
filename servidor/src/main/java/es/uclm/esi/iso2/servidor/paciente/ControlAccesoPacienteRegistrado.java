@@ -4,7 +4,7 @@ import java.util.Objects;
 
 /**
  * Control de acceso simulado del paciente: un usuario es paciente si tiene ficha en el registro de pacientes
- * (CU23). Sustituye al SSO del SESCAM mientras no exista (D-05, D-13, D-38).
+ * (CU23). Sustituye al SSO del SESCAM mientras no exista (D-05, D-13, D-39).
  *
  * <p>Un paciente dado de baja (CU24) sigue teniendo ficha y, por tanto, puede consultar su historial: la baja
  * no le quita el derecho de acceso a sus propios datos clínicos.</p>

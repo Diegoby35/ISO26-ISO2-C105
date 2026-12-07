@@ -19,7 +19,7 @@ import es.uclm.esi.iso2.servidor.paciente.historial.ResultadoPruebaRealizada;
 /**
  * HTML del CU07 - Consulta del historial de pruebas realizadas. Todo dato externo pasa por {@code escapar}. Solo
  * muestra lo que trae el resultado del servidor: el paciente no ve borradores, salas, médicos ni observaciones
- * internas porque el servidor no los envía (D-05, D-38).
+ * internas porque el servidor no los envía (D-05, D-39).
  */
 public final class VistaHistorialPruebasHtml {
 

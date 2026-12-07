@@ -41,6 +41,27 @@
     - L28: `p u b l i c S e t < S t r i n g > g e t P e r m i s o s ( )`
     - L29: `p u b l i c v o i d a g r e g a r P e r m i s o ( S t r i n g p e r m i s o )`
     - L30: `p u b l i c v o i d r e v o c a r P e r m i s o ( S t r i n g p e r m i s o )`
+- **`actividad/CategoriaEvento.java`**
+- **`actividad/EventoSistema.java`**
+    - L41: `p u b l i c C a t e g o r i a E v e n t o c a t e g o r i a ( )`
+    - L46: `p u b l i c b o o l e a n a n o m a l o ( )`
+- **`actividad/EventoSistemaRepositoryEnMemoria.java`**
+    - L16: `p u b l i c v o i d a n a d i r ( E v e n t o S i s t e m a e v e n t o )`
+    - L21: `p u b l i c L i s t < E v e n t o S i s t e m a > o b t e n e r T o d o s ( )`
+- **`actividad/IEventoSistemaRepository.java`**
+    - L13: `v o i d a n a d i r ( E v e n t o S i s t e m a e v e n t o )`
+    - L16: `L i s t < E v e n t o S i s t e m a > o b t e n e r T o d o s ( )`
+- **`actividad/IRegistroActividad.java`**
+    - L20: `E v e n t o S i s t e m a r e g i s t r a r ( S t r i n g c a s o D e U s o , S t r i n g i d U s u a ...`
+- **`actividad/RegistroActividad.java`**
+    - L14: `p u b l i c R e g i s t r o A c t i v i d a d ( I E v e n t o S i s t e m a R e p o s i t o r y r e g ...`
+    - L20: `p u b l i c E v e n t o S i s t e m a r e g i s t r a r ( S t r i n g c a s o D e U s o , S t r i n g ...`
+- **`actividad/ResultadoEvento.java`**
+- **`actividad/TipoEventoSistema.java`**
+    - L11: `I N I C I O _ S E S I O N ( C a t e g o r i a E v e n t o . S E S I O N , " ) , C I E R R E _ S E S I ...`
+    - L21: `T i p o E v e n t o S i s t e m a ( C a t e g o r i a E v e n t o c a t e g o r i a , S t r i n g d e ...`
+    - L26: `p u b l i c C a t e g o r i a E v e n t o c a t e g o r i a ( )`
+    - L31: `p u b l i c S t r i n g d e s c r i p c i o n ( )`
 - **`administracion/agendas/DatosCrearEvento.java`**
 - **`administracion/agendas/DatosModificarEvento.java`**
 - **`administracion/agendas/FabricaGestionAgendaDiaria.java`**
@@ -236,6 +257,22 @@
     - L47: `p u b l i c s y n c h r o n i z e d v o i d i n i c i a r ( D u r a t i o n p e r i o d o )`
     - L63: `p u b l i c s y n c h r o n i z e d b o o l e a n e s t a E n M a r c h a ( )`
     - L67: `p u b l i c s y n c h r o n i z e d v o i d d e t e n e r ( )`
+- **`administrador/actividad/AuditoriaSistemaServiceImpl.java`**
+    - L30: `p u b l i c A u d i t o r i a S i s t e m a S e r v i c e I m p l ( I C o n t r o l A c c e s o A d m ...`
+    - L38: `p u b l i c R e s u l t a d o A c t i v i d a d c o n s u l t a r E v e n t o s ( S t r i n g i d A d ...`
+    - L67: `p r i v a t e v o i d r e g i s t r a r C o n s u l t a ( S t r i n g i d U s u a r i o , S t r i n g ...`
+- **`administrador/actividad/DatosConsultaActividad.java`**
+- **`administrador/actividad/FabricaAuditoriaSistema.java`**
+    - L24: `p r i v a t e F a b r i c a A u d i t o r i a S i s t e m a ( )`
+    - L27: `p u b l i c s t a t i c I A u d i t o r i a S i s t e m a S e r v i c e c r e a r C o n D a t o s D e ...`
+    - L32: `p u b l i c s t a t i c I A u d i t o r i a S i s t e m a S e r v i c e c r e a r C o n D a t o s D e ...`
+    - L56: `p r i v a t e s t a t i c v o i d a n a d i r ( I E v e n t o S i s t e m a R e p o s i t o r y e v e ...`
+- **`administrador/actividad/IAuditoriaSistemaService.java`**
+    - L21: `R e s u l t a d o A c t i v i d a d c o n s u l t a r E v e n t o s ( S t r i n g i d A d m i n i s t ...`
+- **`administrador/actividad/ResultadoActividad.java`**
+    - L28: `p u b l i c l o n g e v e n t o s D e n e g a d o s ( )`
+    - L33: `p u b l i c l o n g e v e n t o s F a l l i d o s ( )`
+    - L37: `p r i v a t e l o n g c o n t a r ( R e s u l t a d o E v e n t o r e s u l t a d o )`
 - **`administrador/auditoria/AuditoriaAccesosServiceImpl.java`**
     - L20: `p u b l i c A u d i t o r i a A c c e s o s S e r v i c e I m p l ( I C o n t r o l A c c e s o A d m ...`
     - L26: `p u b l i c R e s u l t a d o A u d i t o r i a c o n s u l t a r A c c e s o s ( S t r i n g i d A d ...`
@@ -924,15 +961,15 @@
 
 ## cliente-web [main]
 - **`AplicacionClienteWeb.java`**
-    - L136: `p r i v a t e A p l i c a c i o n C l i e n t e W e b ( )`
-    - L139: `p u b l i c s t a t i c v o i d m a i n ( S t r i n g [ ] a r g s ) t h r o w s I O E x c e p t i o n`
-    - L146: `s t a t i c s y n c h r o n i z e d v o i d d e t e n e r ( )`
-    - L158: `s t a t i c i n t p u e r t o ( S t r i n g [ ] a r g s )`
-    - L166: `s t a t i c H t t p S e r v e r i n i c i a r ( i n t p u e r t o , C l o c k r e l o j ) t h r o w s ...`
-    - L175: `p r i v a t e s t a t i c s y n c h r o n i z e d v o i d g u a r d a r T e m p o r i z a d o r ( T e ...`
-    - L206: `s t a t i c T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e n t o r e g i s t r a r R u t ...`
-    - L302: `p r i v a t e s t a t i c T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e n t o a r r a n ...`
-    - L309: `p r i v a t e s t a t i c < C > v o i d r e g i s t r a r ( H t t p S e r v e r s e r v i d o r , S t ...`
+    - L140: `p r i v a t e A p l i c a c i o n C l i e n t e W e b ( )`
+    - L143: `p u b l i c s t a t i c v o i d m a i n ( S t r i n g [ ] a r g s ) t h r o w s I O E x c e p t i o n`
+    - L150: `s t a t i c s y n c h r o n i z e d v o i d d e t e n e r ( )`
+    - L162: `s t a t i c i n t p u e r t o ( S t r i n g [ ] a r g s )`
+    - L170: `s t a t i c H t t p S e r v e r i n i c i a r ( i n t p u e r t o , C l o c k r e l o j ) t h r o w s ...`
+    - L179: `p r i v a t e s t a t i c s y n c h r o n i z e d v o i d g u a r d a r T e m p o r i z a d o r ( T e ...`
+    - L210: `s t a t i c T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e n t o r e g i s t r a r R u t ...`
+    - L309: `p r i v a t e s t a t i c T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e n t o a r r a n ...`
+    - L316: `p r i v a t e s t a t i c < C > v o i d r e g i s t r a r ( H t t p S e r v e r s e r v i d o r , S t ...`
 - **`administracion/agendas/AgendaDiariaControlador.java`**
     - L24: `p u b l i c A g e n d a D i a r i a C o n t r o l a d o r ( I G e s t i o n A g e n d a D i a r i a S ...`
     - L28: `p u b l i c R e s p u e s t a A g e n d a D i a r i a c o n s u l t a r ( S t r i n g i d A d m i n i ...`
@@ -1151,6 +1188,28 @@
     - L73: `p r i v a t e s t a t i c S t r i n g t a b l a ( L i s t < R e s u l t a d o N e c e s i d a d C i t ...`
     - L94: `p r i v a t e s t a t i c S t r i n g m e n s a j e E r r o r ( R e s p u e s t a S e g u i m i e n t ...`
     - L98: `p r i v a t e s t a t i c S t r i n g t i t u l o E r r o r ( T i p o E r r o r t i p o )`
+- **`administrador/actividad/ActividadControlador.java`**
+    - L23: `p u b l i c A c t i v i d a d C o n t r o l a d o r ( I A u d i t o r i a S i s t e m a S e r v i c e ...`
+    - L31: `p u b l i c R e s p u e s t a A c t i v i d a d c o n s u l t a r ( S t r i n g i d A d m i n i s t r ...`
+    - L38: `p r i v a t e s t a t i c R e s p u e s t a A c t i v i d a d l l a m a r ( S u p p l i e r < R e s u ...`
+    - L51: `p r i v a t e s t a t i c L o c a l D a t e a F e c h a ( S t r i n g t e x t o )`
+    - L63: `p r i v a t e s t a t i c T i p o E v e n t o S i s t e m a a T i p o ( S t r i n g t e x t o )`
+- **`administrador/actividad/ActividadHttp.java`**
+    - L20: `p r i v a t e A c t i v i d a d H t t p ( )`
+    - L27: `p u b l i c s t a t i c v o i d a t e n d e r ( H t t p E x c h a n g e i n t e r c a m b i o , A c t ...`
+- **`administrador/actividad/RespuestaActividad.java`**
+    - L23: `p u b l i c s t a t i c R e s p u e s t a A c t i v i d a d c o r r e c t a ( R e s u l t a d o A c t ...`
+    - L27: `p u b l i c s t a t i c R e s p u e s t a A c t i v i d a d e r r o r ( T i p o E r r o r t i p o , S ...`
+    - L31: `p u b l i c b o o l e a n e s C o r r e c t a ( )`
+- **`administrador/actividad/VistaActividadHtml.java`**
+    - L26: `p r i v a t e V i s t a A c t i v i d a d H t m l ( )`
+    - L35: `p u b l i c s t a t i c S t r i n g b u s q u e d a ( S t r i n g i d A d m i n i s t r a d o r , S t ...`
+    - L54: `p u b l i c s t a t i c S t r i n g e n l a c e A c t i v i d a d ( S t r i n g i d A d m i n i s t r ...`
+    - L59: `p r i v a t e s t a t i c S t r i n g s e l e c t o r T i p o ( S t r i n g t i p o )`
+    - L69: `p r i v a t e s t a t i c S t r i n g o p c i o n ( S t r i n g v a l o r , S t r i n g e t i q u e t ...`
+    - L74: `p r i v a t e s t a t i c S t r i n g t a b l a ( R e s u l t a d o A c t i v i d a d r e s u l t a d o )`
+    - L98: `p r i v a t e s t a t i c S t r i n g r e s u l t a d o ( R e s u l t a d o E v e n t o r e s u l t a ...`
+    - L103: `p r i v a t e s t a t i c S t r i n g t i t u l o ( R e s p u e s t a A c t i v i d a d r e s p u e s ...`
 - **`administrador/auditoria/AuditoriaControlador.java`**
     - L20: `p u b l i c A u d i t o r i a C o n t r o l a d o r ( I A u d i t o r i a A c c e s o s S e r v i c e ...`
     - L25: `p u b l i c R e s p u e s t a A u d i t o r i a c o n s u l t a r ( S t r i n g i d A d m i n i s t r ...`
@@ -1259,11 +1318,11 @@
     - L16: `p r i v a t e I n i c i o H t t p ( )`
     - L19: `p u b l i c s t a t i c v o i d a t e n d e r ( H t t p E x c h a n g e i n t e r c a m b i o ) t h r ...`
 - **`inicio/VistaInicioHtml.java`**
-    - L42: `p r i v a t e V i s t a I n i c i o H t m l ( )`
-    - L45: `p u b l i c s t a t i c S t r i n g i n i c i o ( )`
-    - L98: `p u b l i c s t a t i c S t r i n g n o E n c o n t r a d a ( S t r i n g r u t a )`
-    - L103: `p r i v a t e s t a t i c S t r i n g s e c c i o n ( S t r i n g a c t o r , S t r i n g e l e m e n ...`
-    - L107: `p r i v a t e s t a t i c S t r i n g e n l a c e ( S t r i n g h r e f , S t r i n g t e x t o )`
+    - L43: `p r i v a t e V i s t a I n i c i o H t m l ( )`
+    - L46: `p u b l i c s t a t i c S t r i n g i n i c i o ( )`
+    - L101: `p u b l i c s t a t i c S t r i n g n o E n c o n t r a d a ( S t r i n g r u t a )`
+    - L106: `p r i v a t e s t a t i c S t r i n g s e c c i o n ( S t r i n g a c t o r , S t r i n g e l e m e n ...`
+    - L110: `p r i v a t e s t a t i c S t r i n g e n l a c e ( S t r i n g h r e f , S t r i n g t e x t o )`
 - **`medico/agendas/AgendasControlador.java`**
     - L21: `p u b l i c A g e n d a s C o n t r o l a d o r ( I G e s t i o n A g e n d a s S e r v i c e s e r v ...`
     - L25: `p u b l i c R e s p u e s t a A g e n d a v e r A g e n d a ( S t r i n g i d M e d i c o , S t r i n ...`
@@ -1542,6 +1601,7 @@
 - **`ArranqueTest.java`**
 - **`FabricaGestionRolesTest.java`**
 - **`GestionRolesServiceTest.java`**
+- **`actividad/RegistroActividadSistemaTest.java`**
 - **`administracion/agendas/FabricaGestionAgendaDiariaTest.java`**
 - **`administracion/agendas/GestionAgendaDiariaServiceTest.java`**
 - **`administracion/bajas/BajaPacientesServiceTest.java`**
@@ -1556,6 +1616,8 @@
 - **`administracion/pacientes/GestionPacientesServiceTest.java`**
 - **`administracion/seguimiento/GeneracionCitasSeguimientoServiceTest.java`**
 - **`administracion/seguimiento/TemporizadorFabricaYModeloTest.java`**
+- **`administrador/actividad/AuditoriaSistemaServiceTest.java`**
+- **`administrador/actividad/FabricaAuditoriaSistemaTest.java`**
 - **`administrador/auditoria/AuditoriaAccesosServiceTest.java`**
 - **`administrador/auditoria/FabricaAuditoriaAccesosTest.java`**
 - **`administrador/configuracion/ConfiguracionSistemaServiceTest.java`**
@@ -1642,6 +1704,9 @@
 - **`administracion/seguimiento/SeguimientoCitasControladorTest.java`**
 - **`administracion/seguimiento/SeguimientoCitasHttpTest.java`**
 - **`administracion/seguimiento/VistaSeguimientoCitasHtmlTest.java`**
+- **`administrador/actividad/ActividadControladorTest.java`**
+- **`administrador/actividad/ActividadHttpTest.java`**
+- **`administrador/actividad/VistaActividadHtmlTest.java`**
 - **`administrador/auditoria/AuditoriaControladorTest.java`**
 - **`administrador/auditoria/AuditoriaHttpTest.java`**
 - **`administrador/auditoria/VistaAuditoriaHtmlTest.java`**
