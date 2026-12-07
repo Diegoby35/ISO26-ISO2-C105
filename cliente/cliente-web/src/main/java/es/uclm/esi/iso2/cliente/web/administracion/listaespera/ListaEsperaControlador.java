@@ -48,6 +48,16 @@ public class ListaEsperaControlador {
                 servicio.retirarEntrada(idAdministrativo, vacioANull(idEntrada))));
     }
 
+    public RespuestaListaEspera modificarPrioridad(String idAdministrativo, String idEntrada,
+                                                   String prioridadTexto, String motivo) {
+        return llamar(() -> RespuestaListaEspera.conEntrada(
+                servicio.modificarPrioridad(
+                        idAdministrativo,
+                        vacioANull(idEntrada),
+                        aPrioridad(prioridadTexto),
+                        vacioANull(motivo))));
+    }
+
     private static RespuestaListaEspera llamar(Supplier<RespuestaListaEspera> llamada) {
         try {
             return llamada.get();

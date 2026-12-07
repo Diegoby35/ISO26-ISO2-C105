@@ -72,7 +72,7 @@ class NotificacionRecordatoriosServiceTest {
 
         citaRepo.guardar(new Cita(
                 "CIT-2", "PAC-2", TipoCita.CONSULTA, "MED-1", "CONS-2",
-                LocalDateTime.of(2026, 12, 2, 11, 0), EstadoCita.PROGRAMADA, null));
+                LocalDateTime.of(2026, 12, 2, 9, 30), EstadoCita.PROGRAMADA, null));
 
         Clock clock = Clock.fixed(AHORA, ZONA);
         servicio = FabricaNotificacionRecordatorios.crearAuditado(

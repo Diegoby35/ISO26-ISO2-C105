@@ -6,6 +6,7 @@ import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.pie;
 import static es.uclm.esi.iso2.cliente.web.comun.PaginaHtml.url;
 
 import es.uclm.esi.iso2.cliente.web.administracion.agendas.AgendaDiariaHttp;
+import es.uclm.esi.iso2.cliente.web.administracion.bajas.VistaBajasHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.cancelaciones.VistaCancelacionesHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.listaespera.VistaListaEsperaHtml;
@@ -16,15 +17,18 @@ import es.uclm.esi.iso2.cliente.web.administrador.configuracion.VistaConfiguraci
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
+import es.uclm.esi.iso2.cliente.web.medico.incidencias.VistaIncidenciasHtml;
 import es.uclm.esi.iso2.cliente.web.medico.informes.VistaInformesHtml;
 import es.uclm.esi.iso2.cliente.web.medico.realizacion.VistaRealizacionHtml;
 import es.uclm.esi.iso2.cliente.web.medico.seguimiento.VistaSeguimientoHtml;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.ConsultaSolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.VistaGestionSolicitudesHtml;
+import es.uclm.esi.iso2.cliente.web.paciente.notificaciones.NotificacionesHttp;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
+import es.uclm.esi.iso2.servidor.medico.incidencias.FabricaRegistroIncidencias;
 import es.uclm.esi.iso2.servidor.medico.informes.FabricaCreacionInformes;
 import es.uclm.esi.iso2.servidor.medico.realizacion.FabricaRegistroRealizacion;
 
@@ -44,7 +48,8 @@ public final class VistaInicioHtml {
         return cabecera("Radiodiagnóstico SESCAM")
                 + "<p>Cliente web con comunicación simulada con el servidor (D-13). El usuario se indica en cada "
                 + "formulario mientras no exista el inicio de sesión (SSO simulado).</p>\n"
-                + seccion("Paciente", "<li>Todavía no hay casos de uso del paciente integrados.</li>\n")
+                + seccion("Paciente", enlace(NotificacionesHttp.RUTA_NOTIFICACIONES + "?paciente=PAC-1",
+                        "CU05 - Recibir recordatorios de mis citas e instrucciones de preparación"))
                 + seccion("Médico (" + medico + ", " + FabricaGestionAgendas.OTRO_MEDICO_EJEMPLO + ")",
                         enlace(SolicitudesHttp.RUTA_SOLICITUDES, "CU11 - Solicitar una prueba diagnóstica")
                                 + enlace(VistaSeguimientoHtml.enlaceSeguimiento(medico, "PAC-1"),
@@ -60,10 +65,13 @@ public final class VistaInicioHtml {
                                 + enlace(VistaInformesHtml.enlacePrueba(medico, FabricaCreacionInformes.PRUEBA_SIN_INFORME),
                                         "CU18 - Crear el informe de una prueba realizada")
                                 + enlace(VistaRealizacionHtml.enlaceCita(medico, FabricaRegistroRealizacion.CITA_SIN_REQUISITOS),
-                                        "CU20 - Registrar la realización de una prueba"))
+                                        "CU20 - Registrar la realización de una prueba")
+                                + enlace(VistaIncidenciasHtml.enlacePrueba(medico, FabricaRegistroIncidencias.CITA_PASADA),
+                                        "CU21 - Registrar incidencias de una prueba"))
                 + seccion("Administrativo (" + administrativo + ")",
                         enlace(VistaPacientesHtml.enlacePacientes(administrativo),
                                 "CU23 - Dar de alta y modificar datos de los pacientes")
+                                + enlace(VistaBajasHtml.enlaceBajas(administrativo), "CU24 - Dar de baja a un paciente")
                                 + enlace(CitasHttp.RUTA_CITAS + "?idAdministrativo=" + url(administrativo),
                                         "CU25 - Programar, reprogramar y consultar citas")
                                 + enlace(VistaCancelacionesHtml.enlaceCancelaciones(administrativo, "PAC-2"),

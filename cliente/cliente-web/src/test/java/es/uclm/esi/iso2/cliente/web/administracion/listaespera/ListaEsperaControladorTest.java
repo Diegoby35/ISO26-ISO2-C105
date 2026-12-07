@@ -95,6 +95,27 @@ class ListaEsperaControladorTest {
                     () -> assertEquals("LE-1", servicioFalso.ultimoIdRetirada),
                     () -> assertFalse(resp.entrada().retirable()));
         }
+
+        @Test
+        @DisplayName("CU29: Modificar prioridad convierte prioridad y limpia id y motivo")
+        void modificarPrioridad() {
+            // Preparar
+            servicioFalso.entradaADevolver = new ResultadoEntradaListaEspera(
+                    "LE-1", "PAC-1", "SOL-1", "RX-TORAX", Prioridad.URGENTE, "Empeoramiento",
+                    LocalDateTime.of(2026, 11, 29, 10, 0), EstadoEntradaListaEspera.ACTIVA, true, "Prioridad modificada");
+
+            // Ejecutar
+            RespuestaListaEspera resp = controlador.modificarPrioridad("ADMVO-1", " LE-1 ", "urgente", " Empeoramiento ");
+            controlador.modificarPrioridad("ADMVO-1", " ", "NO_VALIDA", " ");
+
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(resp.esCorrecta()),
+                    () -> assertEquals(Prioridad.URGENTE, resp.entrada().prioridad()),
+                    () -> assertNull(servicioFalso.ultimoIdPrioridad),
+                    () -> assertNull(servicioFalso.ultimaPrioridad),
+                    () -> assertNull(servicioFalso.ultimoMotivo));
+        }
     }
 
     @Nested
@@ -167,6 +188,9 @@ class ListaEsperaControladorTest {
         DatosFiltroListaEspera ultimoFiltro;
         DatosAltaListaEspera ultimoAlta;
         String ultimoIdRetirada;
+        String ultimoIdPrioridad;
+        Prioridad ultimaPrioridad;
+        String ultimoMotivo;
 
         @Override
         public ResultadoListaEspera consultarListaEspera(String idAdministrativo, DatosFiltroListaEspera filtro) {
@@ -185,6 +209,16 @@ class ListaEsperaControladorTest {
         @Override
         public ResultadoEntradaListaEspera retirarEntrada(String idAdministrativo, String idEntrada) {
             this.ultimoIdRetirada = idEntrada;
+            if (lanzar != null) throw lanzar;
+            return entradaADevolver;
+        }
+
+        @Override
+        public ResultadoEntradaListaEspera modificarPrioridad(String idAdministrativo, String idEntrada,
+                                                              Prioridad nuevaPrioridad, String motivoCambio) {
+            this.ultimoIdPrioridad = idEntrada;
+            this.ultimaPrioridad = nuevaPrioridad;
+            this.ultimoMotivo = motivoCambio;
             if (lanzar != null) throw lanzar;
             return entradaADevolver;
         }

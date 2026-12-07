@@ -113,4 +113,24 @@ class ListaEsperaHttpTest {
                 () -> assertEquals(200, getRetirar.getResponseCode()),
                 () -> assertTrue(getRetirar.html().contains(FabricaGestionListaEspera.ENTRADA_EJEMPLO_2)));
     }
+
+    @Test
+    @DisplayName("CU29: POST /lista-espera/prioridad actualiza prioridad, reordena y muestra conflicto si no cambia")
+    void postModificarPrioridad() throws IOException {
+        String cuerpoValido = "idAdministrativo=" + ADMIN + "&idEntrada=" + FabricaGestionListaEspera.ENTRADA_EJEMPLO_2
+                + "&prioridad=ORDINARIA&motivo=Reevaluación";
+        IntercambioFalso ok = IntercambioFalso.post(ListaEsperaHttp.RUTA_PRIORIDAD, cuerpoValido);
+        ListaEsperaHttp.atender(ok, controlador);
+
+        IntercambioFalso repetida = IntercambioFalso.post(ListaEsperaHttp.RUTA_PRIORIDAD, cuerpoValido);
+        ListaEsperaHttp.atender(repetida, controlador);
+
+        assertAll(
+                () -> assertEquals(200, ok.getResponseCode()),
+                () -> assertTrue(ok.html().contains("Prioridad modificada correctamente a ORDINARIA")),
+                () -> assertTrue(ok.html().indexOf(FabricaGestionListaEspera.ENTRADA_EJEMPLO_1)
+                        < ok.html().indexOf(FabricaGestionListaEspera.ENTRADA_EJEMPLO_2)),
+                () -> assertEquals(200, repetida.getResponseCode()),
+                () -> assertTrue(repetida.html().contains("No se puede realizar la operación")));
+    }
 }

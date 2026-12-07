@@ -7,27 +7,28 @@ import es.uclm.esi.iso2.servidor.paciente.notificaciones.ResultadoNotificacionCi
 /** Vista HTML para que el paciente reciba sus recordatorios y consulte la preparación previa (CU05). */
 public final class VistaNotificacionesHtml {
 
+    static final String TITULO = "Notificaciones y recordatorios de citas (CU05)";
+
     private VistaNotificacionesHtml() {
     }
 
     public static String renderizar(RespuestaNotificaciones datos) {
         StringBuilder cuerpo = new StringBuilder();
-        cuerpo.append("<h1>Notificaciones y recordatorios de citas (CU05)</h1>");
 
         if (datos.mensajeExito() != null) {
             cuerpo.append("<p><strong>").append(PaginaHtml.escapar(datos.mensajeExito())).append("</strong></p>");
         }
         if (datos.mensajeError() != null) {
-            cuerpo.append("<p style='color:red'><strong>").append(PaginaHtml.escapar(datos.mensajeError())).append("</strong></p>");
+            cuerpo.append("<p class='error' role='alert'><strong>").append(PaginaHtml.escapar(datos.mensajeError())).append("</strong></p>");
         }
 
-        cuerpo.append("<form method='get' action='/notificaciones-citas'>")
+        cuerpo.append("<form method='get' action='" + NotificacionesHttp.RUTA_NOTIFICACIONES + "'>")
               .append("<label>Identificador de paciente: <input type='text' name='paciente' value='")
               .append(PaginaHtml.escapar(datos.idPaciente())).append("'/></label> ")
               .append("<button type='submit'>Consultar mis recordatorios</button>")
               .append("</form>");
 
-        cuerpo.append("<form method='post' action='/notificaciones-citas/procesar' style='margin-top:8px'>")
+        cuerpo.append("<form method='post' action='" + NotificacionesHttp.RUTA_PROCESAR + "' style='margin-top:8px'>")
               .append("<input type='hidden' name='paciente' value='").append(PaginaHtml.escapar(datos.idPaciente())).append("'/>")
               .append("<label>Antelación (h): <input type='number' name='antelacion' value='24' min='1'/></label> ")
               .append("<label>Canal: <select name='canal'>")
@@ -52,8 +53,8 @@ public final class VistaNotificacionesHtml {
                       .append("<td>").append(PaginaHtml.escapar(n.titulo())).append("</td>")
                       .append("<td>").append(PaginaHtml.escapar(n.instruccionesPreparacion())).append("</td>")
                       .append("<td>").append(n.estado()).append("</td>")
-                      .append("<td><a href='/notificaciones-citas?paciente=").append(PaginaHtml.escapar(datos.idPaciente()))
-                      .append("&cita=").append(PaginaHtml.escapar(n.idCita())).append("'>Ver instrucciones</a></td>")
+                      .append("<td><a href='" + NotificacionesHttp.RUTA_NOTIFICACIONES + "?paciente=").append(PaginaHtml.url(datos.idPaciente()))
+                      .append("&amp;cita=").append(PaginaHtml.url(n.idCita())).append("'>Ver instrucciones</a></td>")
                       .append("</tr>");
             }
             cuerpo.append("</tbody></table>");
@@ -69,6 +70,6 @@ public final class VistaNotificacionesHtml {
                   .append("</ul>");
         }
 
-        return PaginaHtml.envolver("Recordatorios de citas (CU05)", cuerpo.toString());
+        return PaginaHtml.cabecera(TITULO) + cuerpo + PaginaHtml.pie();
     }
 }

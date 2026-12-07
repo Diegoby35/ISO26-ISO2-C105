@@ -4,11 +4,14 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.concurrent.TimeUnit;
 
 import com.sun.net.httpserver.HttpServer;
 
 import es.uclm.esi.iso2.cliente.web.administracion.agendas.AgendaDiariaControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.agendas.AgendaDiariaHttp;
+import es.uclm.esi.iso2.cliente.web.administracion.bajas.BajasControlador;
+import es.uclm.esi.iso2.cliente.web.administracion.bajas.BajasHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.cancelaciones.CancelacionesControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.cancelaciones.CancelacionesHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasControlador;
@@ -32,6 +35,8 @@ import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasControlador;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasControlador;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
+import es.uclm.esi.iso2.cliente.web.medico.incidencias.IncidenciasControlador;
+import es.uclm.esi.iso2.cliente.web.medico.incidencias.IncidenciasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.informes.InformesControlador;
 import es.uclm.esi.iso2.cliente.web.medico.informes.InformesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.realizacion.RealizacionControlador;
@@ -44,8 +49,11 @@ import es.uclm.esi.iso2.cliente.web.medico.solicitudes.GestionSolicitudesControl
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.GestionSolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudPruebaControlador;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
+import es.uclm.esi.iso2.cliente.web.paciente.notificaciones.NotificacionesControlador;
+import es.uclm.esi.iso2.cliente.web.paciente.notificaciones.NotificacionesHttp;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.agendas.FabricaGestionAgendaDiaria;
+import es.uclm.esi.iso2.servidor.administracion.bajas.FabricaBajaPacientes;
 import es.uclm.esi.iso2.servidor.administracion.cancelaciones.FabricaCancelacionCitas;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
 import es.uclm.esi.iso2.servidor.administracion.listaespera.FabricaGestionListaEspera;
@@ -61,6 +69,7 @@ import es.uclm.esi.iso2.servidor.auditoria.AccesoClinicoRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.auditoria.AuditoriaClinica;
 import es.uclm.esi.iso2.servidor.auditoria.IAccesoClinicoRepository;
 import es.uclm.esi.iso2.servidor.auditoria.IAuditoriaClinica;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.BajaPacientesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CancelacionCitasServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.ConsultaSolicitudesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CreacionInformesServiceAuditado;
@@ -69,7 +78,9 @@ import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionCitasAdminServiceA
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionListaEsperaServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionPacientesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionSolicitudesServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.NotificacionRecordatoriosServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.PrescripcionSeguimientoServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.RegistroIncidenciasServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.RegistroRealizacionServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.SolicitudPruebasServiceAuditado;
 import es.uclm.esi.iso2.servidor.catalogo.CatalogoPruebasEnMemoria;
@@ -80,12 +91,14 @@ import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
 import es.uclm.esi.iso2.servidor.configuracion.HorarioCitacion;
 import es.uclm.esi.iso2.servidor.configuracion.IParametrosCitacionEditables;
 import es.uclm.esi.iso2.servidor.configuracion.ParametrosCitacionEnMemoria;
+import es.uclm.esi.iso2.servidor.incidencia.IncidenciaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.informe.IInformeRepository;
 import es.uclm.esi.iso2.servidor.informe.InformeRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.listaespera.IListaEsperaRepository;
 import es.uclm.esi.iso2.servidor.listaespera.ListaEsperaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaConsultaAgendas;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
+import es.uclm.esi.iso2.servidor.medico.incidencias.FabricaRegistroIncidencias;
 import es.uclm.esi.iso2.servidor.medico.informes.FabricaCreacionInformes;
 import es.uclm.esi.iso2.servidor.medico.realizacion.FabricaRegistroRealizacion;
 import es.uclm.esi.iso2.servidor.medico.seguimiento.FabricaPrescripcionSeguimiento;
@@ -93,9 +106,15 @@ import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaConsultaSolicitudes;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaGestionSolicitudes;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaSolicitudPruebas;
 import es.uclm.esi.iso2.servidor.paciente.IPacienteRepository;
+import es.uclm.esi.iso2.servidor.paciente.notificaciones.FabricaNotificacionRecordatorios;
+import es.uclm.esi.iso2.servidor.paciente.notificaciones.INotificacionRecordatoriosService;
+import es.uclm.esi.iso2.servidor.paciente.notificaciones.NotificacionRecordatoriosServiceImpl;
+import es.uclm.esi.iso2.servidor.paciente.notificaciones.TemporizadorRecordatoriosCitas;
 import es.uclm.esi.iso2.servidor.realizacion.IRealizacionRepository;
 import es.uclm.esi.iso2.servidor.realizacion.RealizacionRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.necesidadcita.NecesidadCitaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.notificacion.CanalNotificacion;
+import es.uclm.esi.iso2.servidor.notificacion.NotificacionCitaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.seguimiento.IPrescripcionSeguimientoRepository;
 import es.uclm.esi.iso2.servidor.seguimiento.PrescripcionSeguimientoRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
@@ -115,10 +134,24 @@ public final class AplicacionClienteWeb {
     static final int PUERTO_POR_DEFECTO = 8080;
     /** Cada cuánto evalúa el temporizador del CU13 las prescripciones de seguimiento. */
     static final Duration PERIODO_GENERACION_SEGUIMIENTO = Duration.ofHours(1);
+    /** Cada cuánto procesa el temporizador del CU05 los recordatorios de las citas próximas. */
+    static final Duration PERIODO_RECORDATORIOS_CITAS = Duration.ofHours(1);
 
     private static HttpServer servidorEnMarcha;
-    /** Temporizador del CU13 de la última aplicación arrancada; {@link #detener()} lo para con el servidor. */
-    private static TemporizadorGeneracionSeguimiento temporizadorEnMarcha;
+    /** Temporizadores (CU13 y CU05) de la última aplicación arrancada; {@link #detener()} los para con el servidor. */
+    private static Temporizadores temporizadoresEnMarcha;
+
+    /**
+     * Temporizadores que arranca {@link #registrarRutas(HttpServer, Clock)}: el de generación de citas de
+     * seguimiento (CU13, D-34) y el de recordatorios de citas (CU05, D-39). Se paran juntos.
+     */
+    record Temporizadores(TemporizadorGeneracionSeguimiento seguimiento, TemporizadorRecordatoriosCitas recordatorios) {
+
+        void detener() {
+            seguimiento.detener();
+            recordatorios.detener();
+        }
+    }
 
     private AplicacionClienteWeb() {
     }
@@ -129,16 +162,21 @@ public final class AplicacionClienteWeb {
                 + PaginaHtml.RUTA_INICIO);
     }
 
-    /** Para el servidor arrancado por {@link #main(String[])}, si lo hay, y el temporizador del CU13. */
+    /** Para el servidor arrancado por {@link #main(String[])}, si lo hay, y los temporizadores del CU13 y del CU05. */
     static synchronized void detener() {
         if (servidorEnMarcha != null) {
             servidorEnMarcha.stop(0);
             servidorEnMarcha = null;
         }
-        if (temporizadorEnMarcha != null) {
-            temporizadorEnMarcha.detener();
-            temporizadorEnMarcha = null;
+        if (temporizadoresEnMarcha != null) {
+            temporizadoresEnMarcha.detener();
+            temporizadoresEnMarcha = null;
         }
+    }
+
+    /** Temporizadores de la última aplicación arrancada, o null si se pararon (para los tests). */
+    static synchronized Temporizadores temporizadoresEnMarcha() {
+        return temporizadoresEnMarcha;
     }
 
     /** Puerto indicado en el primer argumento o, si no hay, el puerto por defecto. */
@@ -152,18 +190,18 @@ public final class AplicacionClienteWeb {
      */
     static HttpServer iniciar(int puerto, Clock reloj) throws IOException {
         HttpServer servidor = HttpServer.create(new InetSocketAddress("localhost", puerto), 0);
-        TemporizadorGeneracionSeguimiento temporizador = registrarRutas(servidor, reloj);
+        Temporizadores temporizadores = registrarRutas(servidor, reloj);
         servidor.start();
-        guardarTemporizador(temporizador);
+        guardarTemporizadores(temporizadores);
         return servidor;
     }
 
-    /** Guarda el temporizador para pararlo en {@link #detener()}; si había otro anterior, lo para. */
-    private static synchronized void guardarTemporizador(TemporizadorGeneracionSeguimiento temporizador) {
-        if (temporizadorEnMarcha != null) {
-            temporizadorEnMarcha.detener();
+    /** Guarda los temporizadores para pararlos en {@link #detener()}; si había otros anteriores, los para. */
+    private static synchronized void guardarTemporizadores(Temporizadores temporizadores) {
+        if (temporizadoresEnMarcha != null) {
+            temporizadoresEnMarcha.detener();
         }
-        temporizadorEnMarcha = temporizador;
+        temporizadoresEnMarcha = temporizadores;
     }
 
     /**
@@ -181,11 +219,16 @@ public final class AplicacionClienteWeb {
      * en el CU32 se aplique al momento (D-25). Las fichas de paciente del CU23 son también el registro de
      * pacientes del CU11 y del CU18, y sus accesos se auditan como los demás (D-21). El CU12 usa el mismo
      * catálogo y registro de pacientes, y sus prescripciones se auditan con su decorador (D-28). El CU13 lee esas
-     * mismas prescripciones: se evalúan con un temporizador y, a mano, con el botón de la pantalla (D-34).
+     * mismas prescripciones: se evalúan con un temporizador y, a mano, con el botón de la pantalla (D-34). El
+     * CU21 usa las mismas citas, solicitudes y catálogo que el CU20, para registrar incidencias de las pruebas
+     * que realiza el médico, y se audita con su decorador (D-35). El CU24 da de baja sobre las mismas fichas que
+     * el CU23, así que el paciente deja de salir en su listado al momento, y se audita con su decorador (D-37).
+     * El CU05 saca los recordatorios de esas mismas citas, pacientes, solicitudes y catálogo: un temporizador los
+     * programa y remite y el paciente los consulta en su buzón, auditado con su decorador (D-39).
      *
-     * @return el temporizador del CU13, ya en marcha, para que quien arranca el servidor lo pare con él
+     * @return los temporizadores del CU13 y del CU05, ya en marcha, para que quien arranca el servidor los pare con él
      */
-    static TemporizadorGeneracionSeguimiento registrarRutas(HttpServer servidor, Clock reloj) {
+    static Temporizadores registrarRutas(HttpServer servidor, Clock reloj) {
         ICitaRepository citas = new CitaRepositoryEnMemoria();
         IAgendaRepository agendas = new AgendaRepositoryEnMemoria();
         ISolicitudRepository solicitudes = new SolicitudRepositoryEnMemoria();
@@ -200,6 +243,13 @@ public final class AplicacionClienteWeb {
         IListaEsperaRepository listaEspera = new ListaEsperaRepositoryEnMemoria();
         IPrescripcionSeguimientoRepository prescripciones = new PrescripcionSeguimientoRepositoryEnMemoria();
         servidor.createContext(PaginaHtml.RUTA_INICIO, InicioHttp::atender);
+        // CU05 - Recepción de notificaciones y recordatorios de citas, sobre las citas compartidas y auditada
+        INotificacionRecordatoriosService notificaciones = new NotificacionRecordatoriosServiceAuditado(
+                FabricaNotificacionRecordatorios.crear(citas, pacientes, solicitudes, catalogo,
+                        new NotificacionCitaRepositoryEnMemoria(), reloj), auditoria);
+        registrar(servidor, NotificacionesHttp.RUTA_NOTIFICACIONES, new NotificacionesControlador(notificaciones),
+                NotificacionesHttp::atender);
+        TemporizadorRecordatoriosCitas recordatorios = arrancarRecordatoriosCitas(notificaciones);
         // CU11 - Solicitud de pruebas diagnósticas
         registrar(servidor, SolicitudesHttp.RUTA_SOLICITUDES, new SolicitudPruebaControlador(new SolicitudPruebasServiceAuditado(
                 FabricaSolicitudPruebas.crearConDatosDeEjemplo(solicitudes, catalogo, pacientes), auditoria)), SolicitudesHttp::atender);
@@ -232,6 +282,10 @@ public final class AplicacionClienteWeb {
         registrar(servidor, RealizacionHttp.RUTA_REALIZACION, new RealizacionControlador(new RegistroRealizacionServiceAuditado(
                 FabricaRegistroRealizacion.crearConDatosDeEjemplo(citas, solicitudes, realizaciones, reloj, catalogo),
                 auditoria, citas)), RealizacionHttp::atender);
+        // CU21 - Registro de incidencias de la prueba
+        registrar(servidor, IncidenciasHttp.RUTA_INCIDENCIAS, new IncidenciasControlador(new RegistroIncidenciasServiceAuditado(
+                FabricaRegistroIncidencias.crearConDatosDeEjemplo(citas, solicitudes, new IncidenciaRepositoryEnMemoria(),
+                        reloj, catalogo), auditoria, citas)), IncidenciasHttp::atender);
         // CU18 - Creación de informes de las pruebas
         registrar(servidor, InformesHttp.RUTA_INFORMES, new InformesControlador(new CreacionInformesServiceAuditado(
                 FabricaCreacionInformes.crearConDatosDeEjemplo(citas, solicitudes, realizaciones, informes,
@@ -240,6 +294,9 @@ public final class AplicacionClienteWeb {
         // CU23 - Dar de alta y modificar datos de los pacientes
         registrar(servidor, PacientesHttp.RUTA_PACIENTES, new PacientesControlador(new GestionPacientesServiceAuditado(
                 FabricaGestionPacientes.crear(pacientes, reloj), auditoria)), PacientesHttp::atender);
+        // CU24 - Baja de un paciente, sobre las mismas fichas que el CU23 y auditada
+        registrar(servidor, BajasHttp.RUTA_BAJAS, new BajasControlador(new BajaPacientesServiceAuditado(
+                FabricaBajaPacientes.crear(pacientes, reloj), auditoria)), BajasHttp::atender);
         // CU25 - Creación y reprogramación de citas por el administrativo
         registrar(servidor, CitasHttp.RUTA_CITAS, new CitasControlador(new GestionCitasAdminServiceAuditado(FabricaGestionCitasAdmin
                 .crearConDatosDeEjemplo(citas, reloj, parametrosCitacion, eventosAgendaMedico), auditoria, citas)), CitasHttp::atender);
@@ -265,6 +322,15 @@ public final class AplicacionClienteWeb {
         // CU35 - Auditoría de accesos a datos clínicos
         registrar(servidor, AuditoriaHttp.RUTA_AUDITORIA, new AuditoriaControlador(
                 FabricaAuditoriaAccesos.crearConDatosDeEjemplo(accesos, reloj)), AuditoriaHttp::atender);
+        return new Temporizadores(temporizador, recordatorios);
+    }
+
+    /** Procesa los recordatorios cada {@link #PERIODO_RECORDATORIOS_CITAS}, la primera vez pasado un periodo (CU05). */
+    private static TemporizadorRecordatoriosCitas arrancarRecordatoriosCitas(INotificacionRecordatoriosService servicio) {
+        TemporizadorRecordatoriosCitas temporizador = new TemporizadorRecordatoriosCitas(servicio,
+                NotificacionRecordatoriosServiceImpl.ANTELACION_HORAS_POR_DEFECTO, CanalNotificacion.APP_MOVIL);
+        long periodo = PERIODO_RECORDATORIOS_CITAS.toMillis();
+        temporizador.iniciar(periodo, periodo, TimeUnit.MILLISECONDS);
         return temporizador;
     }
 

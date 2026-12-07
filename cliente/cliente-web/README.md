@@ -97,6 +97,18 @@ Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/pacientes?idA
 
 Para probarlo: dar de alta a alguien con el DNI `12345678Z`; repetirlo (conflicto) o cambiarle la letra (no válido). Los accesos se ven en <http://localhost:8080/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-1>. Cualquier usuario que no sea `ADMVO-1` se rechaza por permisos.
 
+## CU24 - Baja de un paciente
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.administracion.bajas`, con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
+
+- **Vista:** `VistaBajasHtml` genera el acceso, el buscador de pacientes activos, la confirmación con el motivo y el resultado.
+- **Controlador:** `BajasControlador` llama al contrato del servidor (`IBajaPacientesService`).
+- **HTTP:** `BajasHttp` atiende `/bajas` y `/bajas/confirmar` (un GET solo muestra la confirmación; la baja se hace por POST).
+
+La baja es lógica (D-37): la ficha se conserva, pero el paciente deja de salir entre los activos, también en el listado del CU23, porque los dos usan las mismas fichas. Cada consulta y cada baja quedan en la auditoría del CU35.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/bajas?idAdministrativo=ADMVO-1> (también desde el menú del administrativo), con los mismos pacientes de ejemplo que el CU23. Para probarlo: dar de baja a `PAC-2` con un motivo y comprobar que ya no sale en `/pacientes`; intentarlo sin motivo o con más de 500 caracteres (no válido) o dar de baja dos veces al mismo (conflicto); volver a dar de alta su DNI `00000001R` en el CU23 (conflicto). Cualquier usuario que no sea `ADMVO-1` se rechaza por permisos.
+
 ## CU32 - Configurar parámetros del sistema
 
 MVC en el paquete `es.uclm.esi.iso2.cliente.web.administrador.configuracion` (actor administrador, funcionalidad configuración), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
@@ -144,3 +156,15 @@ MVC en el paquete `es.uclm.esi.iso2.cliente.web.administracion.cancelaciones` (a
 La cita no se borra: queda `CANCELADA` con su motivo y su hueco se libera (D-32). Como usa las mismas citas que el CU25, después de cancelar se puede programar otra cita en ese hueco en `/citas`. Cada consulta y cancelación queda en la auditoría (`/auditoria`, CU35).
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/cancelaciones?idAdministrativo=ADMVO-1&idPaciente=PAC-2> (también desde el menú del administrativo). Datos de ejemplo (ficticios): `PAC-2` tiene dos citas futuras que se pueden cancelar (`CITA-CU26-1`, consulta con `MED-2`, y `CITA-CU26-2`, prueba en `SALA-RX-1`) y una realizada que no aparece (`CITA-CU26-3`). Para probarlo: cancelar `CITA-CU26-1` con un motivo, intentarlo sin motivo (no válido) o con `MED-1` como usuario (sin permisos).
+
+## CU05 - Recepción de notificaciones y recordatorios de citas
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.notificaciones`:
+
+- **Vista:** `VistaNotificacionesHtml` muestra el buzón de recordatorios del paciente y, si se elige una cita, sus instrucciones de preparación.
+- **Controlador:** `NotificacionesControlador` llama al contrato del servidor (`INotificacionRecordatoriosService`).
+- **HTTP:** `NotificacionesHttp` atiende `/notificaciones-citas` (buzón) y `/notificaciones-citas/procesar` (procesa a mano los recordatorios pendientes).
+
+`AplicacionClienteWeb` monta el servicio con las mismas citas, pacientes, solicitudes y catálogo que el resto de casos de uso, envuelto en `NotificacionRecordatoriosServiceAuditado` (los accesos se ven en `/auditoria`, CU35). El `TemporizadorRecordatoriosCitas` programa y remite los recordatorios cada hora con 24 horas de antelación y se para con `detener()`, junto con el del CU13 (D-39).
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/notificaciones-citas?paciente=PAC-1> (también desde el menú del paciente). Solo el propio paciente puede consultar sus recordatorios.
