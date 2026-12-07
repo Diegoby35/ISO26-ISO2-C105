@@ -12,6 +12,7 @@ import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.listaespera.VistaListaEsperaHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.pacientes.VistaPacientesHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.seguimiento.VistaSeguimientoCitasHtml;
+import es.uclm.esi.iso2.cliente.web.administrador.actividad.VistaActividadHtml;
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.VistaAuditoriaHtml;
 import es.uclm.esi.iso2.cliente.web.administrador.configuracion.VistaConfiguracionHtml;
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
@@ -85,6 +86,8 @@ public final class VistaInicioHtml {
                                 "CU32 - Configurar los parámetros del sistema")
                                 + enlace(RolesHttp.RUTA_ROLES + "?idAdministrador=" + url(administrador),
                                         "CU33 - Gestionar roles y permisos")
+                                + enlace(VistaActividadHtml.enlaceActividad(administrador),
+                                        "CU34 - Auditar las actividades del sistema")
                                 + enlace(VistaAuditoriaHtml.enlaceAuditoria(administrador, "PAC-1"),
                                         "CU35 - Auditar los accesos a los datos clínicos de un paciente"))
                 + pie();
