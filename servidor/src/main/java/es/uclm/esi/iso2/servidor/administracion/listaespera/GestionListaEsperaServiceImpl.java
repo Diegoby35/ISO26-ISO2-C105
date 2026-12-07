@@ -15,6 +15,7 @@ import es.uclm.esi.iso2.servidor.paciente.FichaPaciente;
 import es.uclm.esi.iso2.servidor.paciente.IPacienteRepository;
 import es.uclm.esi.iso2.servidor.solicitud.EstadoSolicitud;
 import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
+import es.uclm.esi.iso2.servidor.solicitud.Prioridad;
 import es.uclm.esi.iso2.servidor.solicitud.SolicitudPruebaDiagnostica;
 
 /**
@@ -117,6 +118,25 @@ public class GestionListaEsperaServiceImpl implements IGestionListaEsperaService
         EntradaListaEspera retirada = entrada.retirar();
         listaEsperaRepository.guardar(retirada);
         return ResultadoEntradaListaEspera.desde(retirada, "Entrada retirada correctamente de la lista de espera");
+    }
+
+    @Override
+    public ResultadoEntradaListaEspera modificarPrioridad(String idAdministrativo, String idEntrada,
+                                                          Prioridad nuevaPrioridad, String motivoCambio) {
+        validarPermisosAdministrativo(idAdministrativo);
+        String idLimpio = obligatorio(idEntrada, "El identificador de la entrada es obligatorio");
+        if (nuevaPrioridad == null) {
+            throw new IllegalArgumentException("La prioridad es obligatoria");
+        }
+        String motivoLimpio = limpiarObservaciones(motivoCambio);
+
+        EntradaListaEspera entrada = listaEsperaRepository.buscarPorId(idLimpio)
+                .orElseThrow(() -> new IllegalArgumentException("No existe ninguna entrada en lista de espera con identificador: " + idLimpio));
+
+        String observacionesFinales = motivoLimpio.isEmpty() ? entrada.observaciones() : motivoLimpio;
+        EntradaListaEspera actualizada = entrada.conPrioridad(nuevaPrioridad, observacionesFinales);
+        listaEsperaRepository.guardar(actualizada);
+        return ResultadoEntradaListaEspera.desde(actualizada, "Prioridad modificada correctamente a " + nuevaPrioridad.name());
     }
 
     private void validarPermisosAdministrativo(String idAdministrativo) {

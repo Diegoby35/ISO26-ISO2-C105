@@ -521,6 +521,15 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Versión:** `servidor` y `cliente-web` pasan a `1.18.0-SNAPSHOT` (la `1.17.0` y la D-34 las reservó antes el CU13 de Óscar).
 - **Consulta por admisión (decidido):** la RF21 dice que las incidencias son *"visibles para admisión"*. Se harán visibles en el **CU31** (informes operativos de admisión), cuando le toque según el Plan v3: el CU21 deja el modelo compartido (`IIncidenciaRepository.buscarPorCita`) para que lo lea, y en cada iteración se trabaja solo en su caso de uso (enunciado). Qué campos ve admisión y cómo se audita esa lectura (D-22) se decidirán en la D del CU31.
 
+### D-36 — Sistema de prioridades en lista de espera (CU29)
+
+- **Contexto y actor:** el personal **administrativo** modifica la prioridad de una entrada activa de la lista de espera (RF029 / CU29), reutilizando `IControlAccesoAdministrativo` (`SecurityException` antes que los datos).
+- **Reutilización del dominio (D-10):** se reutiliza el enum `Prioridad` (`URGENTE`, `PREFERENTE`, `ORDINARIA`) de `es.uclm.esi.iso2.servidor.solicitud` y el paquete `es.uclm.esi.iso2.servidor.administracion.listaespera` (D-29) sin duplicar entidades ni alterar `SolicitudPruebaDiagnostica` ni citas/agendas.
+- **Operación y reglas:** `IGestionListaEsperaService.modificarPrioridad` y `EntradaListaEspera.conPrioridad` actualizan la prioridad y opcionalmente las observaciones/motivo (hasta 500 caracteres; si viene vacío o nulo, se conservan las existentes) preservando intacta la `fechaInclusion` original para mantener el orden FIFO dentro de la nueva prioridad. Rechaza id/prioridad nulos o entrada inexistente (`IllegalArgumentException`) y entradas `RETIRADA` o con la misma prioridad actual (`IllegalStateException`).
+- **Auditoría (D-22):** `GestionListaEsperaServiceAuditado` registra la operación como `CU29` con `OperacionClinica.MODIFICAR` sobre `TipoRecursoClinico.LISTA_ESPERA` (`PERMITIDO` o `DENEGADO`).
+- **Cliente web (D-17):** se amplía `cliente.web.administracion.listaespera` (`ListaEsperaControlador`, `ListaEsperaHttp`, `VistaListaEsperaHtml`) con el formulario de cambio de prioridad por fila activa en `/lista-espera` (`POST /lista-espera/prioridad`), devolviendo al instante el listado reordenado.
+- **Versión:** `servidor` y `cliente-web` pasan a `1.19.0-SNAPSHOT`.
+
 ### D-37 — Baja de un paciente por el administrativo (CU24)
 
 - **Contexto:** el CU24 (issues #47, #125 y #123) pide que el administrativo busque a un paciente, solicite su baja y la confirme, y que después el paciente *"ya no vuelva a aparecer en los listados de pacientes ingresados"*. La ficha del issue decide que *"el borrado nunca se hace efectivo"*: la ficha se oculta para conservar el historial (D-12, D-21).
@@ -532,7 +541,7 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Auditoría (D-22):** decorador `BajaPacientesServiceAuditado` sobre `TipoRecursoClinico.FICHA_PACIENTE` con caso de uso `CU24`: la baja es `MODIFICAR` (la ficha no desaparece, D-12), la confirmación es `CONSULTAR` y el listado deja un `CONSULTAR` por paciente mostrado. Sin permisos queda `DENEGADO`; los errores de datos o de estado no se registran; la traza no copia el motivo.
 - **Cliente web (D-17):** paquete `cliente.web.administracion.bajas` (`BajasControlador`, `BajasHttp`, `VistaBajasHtml`, `RespuestaBajas`). Ruta `/bajas` (buscador de pacientes activos con un enlace *Dar de baja* en cada fila) y `/bajas/confirmar` (GET muestra al paciente y pide el motivo; **solo el POST da de baja**). Si la baja se rechaza, se vuelve a la confirmación con el error y con el motivo escrito. Enlace en el menú del administrativo. En `AplicacionClienteWeb` usa el mismo repositorio de pacientes que el CU23, el CU11, el CU12, el CU13, el CU18 y el CU28.
 - **Pendiente del equipo:** decidir si los demás CU que comparten las fichas deben **rechazar a un paciente dado de baja** (por ejemplo, nuevas solicitudes en el CU11, citas en el CU25, prescripciones en el CU12 o entradas en la lista de espera del CU28). Hoy siguen viéndolo como existente, porque su ficha se conserva; cambiarlo toca código de otros responsables (D-15).
-- **Numeración:** las ramas abiertas del CU29 y del CU34 usan las dos la D-36 y las versiones `1.19.0` y `1.20.0`. Para no coincidir, el CU24 reserva la **D-37** y la **`1.21.0`**; si se integra antes que ellas, se renumera al siguiente número libre (wiki, Decisiones).
+- **Numeración:** el CU29 se integró con la D-36 y la `1.19.0`, y la rama abierta del CU34 usa la `1.20.0` (y también la D-36, así que tendrá que renumerarse). Para no coincidir, el CU24 reserva la **D-37** y la **`1.21.0`**; si se integra antes que el CU34, se renumera al siguiente número libre (wiki, Decisiones).
 - **Versión:** `servidor` y `cliente-web` pasan a `1.21.0-SNAPSHOT`.
 
 ## Límites de la línea base

@@ -311,4 +311,92 @@ class GestionListaEsperaServiceTest {
                     () -> assertThrows(IllegalStateException.class, () -> servicio.retirarEntrada(ADMIN, creada.idEntrada())));
         }
     }
+
+    @Nested
+    @DisplayName("CU29 - Modificación de prioridad en lista de espera")
+    class ModificacionPrioridad {
+
+        @Test
+        @DisplayName("CA1/CA2: cambia prioridad conservando fechaInclusion, reordena la cola y no altera la solicitud")
+        void modificaPrioridadYReordenaConservandoFecha() {
+            // Preparar: SOL-3 (ORDINARIA a t0), SOL-1 (PREFERENTE a t0+1m), SOL-2 (URGENTE a t0+2m)
+            GestionListaEsperaServiceImpl srvT0 = new GestionListaEsperaServiceImpl(
+                    new ControlAccesoAdministrativoEnMemoria(Set.of(ADMIN)), repoLista, repoSolicitudes, repoPacientes,
+                    Clock.fixed(INSTANTE, ZoneOffset.UTC));
+            ResultadoEntradaListaEspera eOrd = srvT0.anadirEntrada(
+                    ADMIN, new DatosAltaListaEspera("PAC-1", "SOL-3", Prioridad.ORDINARIA, "Inicial"));
+
+            GestionListaEsperaServiceImpl srvT1 = new GestionListaEsperaServiceImpl(
+                    new ControlAccesoAdministrativoEnMemoria(Set.of(ADMIN)), repoLista, repoSolicitudes, repoPacientes,
+                    Clock.fixed(INSTANTE.plusSeconds(60), ZoneOffset.UTC));
+            srvT1.anadirEntrada(ADMIN, new DatosAltaListaEspera("PAC-1", "SOL-1", Prioridad.PREFERENTE, ""));
+
+            GestionListaEsperaServiceImpl srvT2 = new GestionListaEsperaServiceImpl(
+                    new ControlAccesoAdministrativoEnMemoria(Set.of(ADMIN)), repoLista, repoSolicitudes, repoPacientes,
+                    Clock.fixed(INSTANTE.plusSeconds(120), ZoneOffset.UTC));
+            srvT2.anadirEntrada(ADMIN, new DatosAltaListaEspera("PAC-2", "SOL-2", Prioridad.URGENTE, ""));
+
+            // Ejecutar: subir eOrd (t0) a URGENTE con motivo
+            ResultadoEntradaListaEspera actualizada = servicio.modificarPrioridad(
+                    ADMIN, eOrd.idEntrada(), Prioridad.URGENTE, "Empeoramiento clínico");
+            List<ResultadoEntradaListaEspera> cola = servicio.consultarListaEspera(ADMIN, null).entradas();
+
+            // Comprobar: eOrd (SOL-3) conserva fecha t0 y pasa delante de SOL-2 (t0+2m)
+            assertAll(
+                    () -> assertEquals(Prioridad.URGENTE, actualizada.prioridad()),
+                    () -> assertEquals("Empeoramiento clínico", actualizada.observaciones()),
+                    () -> assertEquals(eOrd.fechaInclusion(), actualizada.fechaInclusion()),
+                    () -> assertEquals(List.of("SOL-3", "SOL-2", "SOL-1"),
+                            cola.stream().map(ResultadoEntradaListaEspera::idSolicitud).toList()),
+                    () -> assertEquals(Prioridad.ORDINARIA, repoSolicitudes.buscarPorId("SOL-3").orElseThrow().prioridad()));
+        }
+
+        @Test
+        @DisplayName("CE: conserva observaciones previas si el motivo es nulo o blanco y admite 500 caracteres")
+        void conservaObservacionesSiMotivoBlanco() {
+            // Preparar
+            ResultadoEntradaListaEspera creada = servicio.anadirEntrada(ADMIN,
+                    new DatosAltaListaEspera("PAC-1", "SOL-1", Prioridad.PREFERENTE, "Obs previa"));
+            String limite = "x".repeat(500);
+
+            // Ejecutar
+            ResultadoEntradaListaEspera sinMotivo = servicio.modificarPrioridad(ADMIN, creada.idEntrada(), Prioridad.ORDINARIA, "   ");
+            ResultadoEntradaListaEspera conLimite = servicio.modificarPrioridad(ADMIN, creada.idEntrada(), Prioridad.URGENTE, limite);
+
+            // Comprobar
+            assertAll(
+                    () -> assertEquals("Obs previa", sinMotivo.observaciones()),
+                    () -> assertEquals(limite, conLimite.observaciones()));
+        }
+
+        @Test
+        @DisplayName("CA5/CA3: rechaza acceso no autorizado, datos inválidos, entrada retirada y misma prioridad")
+        void rechazaModificacionesInvalidas() {
+            // Preparar
+            ResultadoEntradaListaEspera activa = servicio.anadirEntrada(ADMIN,
+                    new DatosAltaListaEspera("PAC-1", "SOL-1", Prioridad.PREFERENTE, ""));
+            ResultadoEntradaListaEspera retirada = servicio.anadirEntrada(ADMIN,
+                    new DatosAltaListaEspera("PAC-2", "SOL-2", Prioridad.ORDINARIA, ""));
+            servicio.retirarEntrada(ADMIN, retirada.idEntrada());
+
+            // Ejecutar & Comprobar
+            assertAll(
+                    () -> assertThrows(SecurityException.class,
+                            () -> servicio.modificarPrioridad("MED-1", activa.idEntrada(), Prioridad.URGENTE, "Motivo")),
+                    () -> assertThrows(IllegalArgumentException.class,
+                            () -> servicio.modificarPrioridad(ADMIN, null, Prioridad.URGENTE, "Motivo")),
+                    () -> assertThrows(IllegalArgumentException.class,
+                            () -> servicio.modificarPrioridad(ADMIN, "  ", Prioridad.URGENTE, "Motivo")),
+                    () -> assertThrows(IllegalArgumentException.class,
+                            () -> servicio.modificarPrioridad(ADMIN, activa.idEntrada(), null, "Motivo")),
+                    () -> assertThrows(IllegalArgumentException.class,
+                            () -> servicio.modificarPrioridad(ADMIN, activa.idEntrada(), Prioridad.URGENTE, "a".repeat(501))),
+                    () -> assertThrows(IllegalArgumentException.class,
+                            () -> servicio.modificarPrioridad(ADMIN, "LE-NO-EXISTE", Prioridad.URGENTE, "Motivo")),
+                    () -> assertThrows(IllegalStateException.class,
+                            () -> servicio.modificarPrioridad(ADMIN, retirada.idEntrada(), Prioridad.URGENTE, "Motivo")),
+                    () -> assertThrows(IllegalStateException.class,
+                            () -> servicio.modificarPrioridad(ADMIN, activa.idEntrada(), Prioridad.PREFERENTE, "Misma")));
+        }
+    }
 }
