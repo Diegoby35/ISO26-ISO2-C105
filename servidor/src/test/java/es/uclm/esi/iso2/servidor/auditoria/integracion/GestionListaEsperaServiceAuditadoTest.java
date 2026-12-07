@@ -82,4 +82,30 @@ class GestionListaEsperaServiceAuditadoTest {
                 () -> assertEquals(6, trazas.size()),
                 () -> assertTrue(trazas.stream().allMatch(t -> t.resultado() == ResultadoAcceso.DENEGADO)));
     }
+
+    @Test
+    @DisplayName("CU29: registra modificación de prioridad permitida y denegada sobre LISTA_ESPERA")
+    void registraModificacionPrioridad() {
+        // Ejecutar
+        ResultadoEntradaListaEspera res = auditado.modificarPrioridad(
+                ADMIN, FabricaGestionListaEspera.ENTRADA_EJEMPLO_1, Prioridad.URGENTE, "Urgencia clínica");
+        assertThrows(SecurityException.class, () -> auditado.modificarPrioridad(
+                "MED-1", FabricaGestionListaEspera.ENTRADA_EJEMPLO_1, Prioridad.ORDINARIA, "No permitido"));
+        assertThrows(SecurityException.class, () -> auditado.modificarPrioridad(
+                "MED-1", "LE-NO-EXISTE", Prioridad.ORDINARIA, null));
+
+        // Comprobar
+        List<AccesoClinico> trazas = accesos.obtenerTodas();
+        assertAll(
+                () -> assertEquals(3, trazas.size()),
+                () -> assertEquals("CU29", trazas.get(0).casoDeUso()),
+                () -> assertEquals(ResultadoAcceso.PERMITIDO, trazas.get(0).resultado()),
+                () -> assertEquals(OperacionClinica.MODIFICAR, trazas.get(0).operacion()),
+                () -> assertEquals(TipoRecursoClinico.LISTA_ESPERA, trazas.get(0).recurso()),
+                () -> assertEquals(res.idEntrada(), trazas.get(0).idRecurso()),
+                () -> assertEquals(ResultadoAcceso.DENEGADO, trazas.get(1).resultado()),
+                () -> assertEquals("PAC-1", trazas.get(1).idPaciente()),
+                () -> assertEquals(ResultadoAcceso.DENEGADO, trazas.get(2).resultado()),
+                () -> assertNull(trazas.get(2).idPaciente()));
+    }
 }

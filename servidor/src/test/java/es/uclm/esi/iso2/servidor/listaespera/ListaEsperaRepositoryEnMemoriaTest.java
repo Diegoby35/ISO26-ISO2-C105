@@ -48,7 +48,16 @@ class ListaEsperaRepositoryEnMemoriaTest {
             assertAll(
                     () -> assertFalse(retirada.estaActiva()),
                     () -> assertEquals(EstadoEntradaListaEspera.RETIRADA, retirada.estado()),
-                    () -> assertThrows(IllegalStateException.class, retirada::retirar));
+                    () -> assertThrows(IllegalStateException.class, retirada::retirar),
+                    () -> assertThrows(IllegalStateException.class, () -> retirada.conPrioridad(Prioridad.URGENTE, "Motivo")));
+
+            EntradaListaEspera priorizada = entrada.conPrioridad(Prioridad.PREFERENTE, "Empeoramiento");
+            assertAll(
+                    () -> assertEquals(Prioridad.PREFERENTE, priorizada.prioridad()),
+                    () -> assertEquals("Empeoramiento", priorizada.observaciones()),
+                    () -> assertEquals(base, priorizada.fechaInclusion()),
+                    () -> assertThrows(IllegalStateException.class, () -> priorizada.conPrioridad(Prioridad.PREFERENTE, "Misma")),
+                    () -> assertThrows(NullPointerException.class, () -> priorizada.conPrioridad(null, "Nula")));
         }
 
         @Test

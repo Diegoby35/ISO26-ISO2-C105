@@ -50,6 +50,8 @@ class VistaListaEsperaHtmlTest {
                 () -> assertTrue(html.contains("&lt;script&gt;alert(1)&lt;/script&gt;")),
                 () -> assertTrue(html.contains("&lt;img src=x&gt;")),
                 () -> assertTrue(html.contains("Aviso OK")),
+                () -> assertTrue(html.contains("action=\"/lista-espera/prioridad\"")),
+                () -> assertTrue(html.contains("Cambiar prioridad")),
                 () -> assertTrue(html.contains("action=\"/lista-espera/retirar\"")),
                 () -> assertTrue(html.contains("RX-TORAX")));
     }
