@@ -50,6 +50,8 @@ import es.uclm.esi.iso2.cliente.web.medico.solicitudes.GestionSolicitudesControl
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.GestionSolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudPruebaControlador;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
+import es.uclm.esi.iso2.cliente.web.paciente.historial.HistorialPruebasControlador;
+import es.uclm.esi.iso2.cliente.web.paciente.historial.HistorialPruebasHttp;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.agendas.FabricaGestionAgendaDiaria;
 import es.uclm.esi.iso2.servidor.administracion.bajas.FabricaBajaPacientes;
@@ -79,6 +81,7 @@ import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionCitasAdminServiceA
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionListaEsperaServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionPacientesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionSolicitudesServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.HistorialPruebasServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.PrescripcionSeguimientoServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.RegistroIncidenciasServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.RegistroRealizacionServiceAuditado;
@@ -106,6 +109,7 @@ import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaConsultaSolicitudes;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaGestionSolicitudes;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaSolicitudPruebas;
 import es.uclm.esi.iso2.servidor.paciente.IPacienteRepository;
+import es.uclm.esi.iso2.servidor.paciente.historial.FabricaHistorialPruebas;
 import es.uclm.esi.iso2.servidor.realizacion.IRealizacionRepository;
 import es.uclm.esi.iso2.servidor.realizacion.RealizacionRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.necesidadcita.NecesidadCitaRepositoryEnMemoria;
@@ -197,7 +201,9 @@ public final class AplicacionClienteWeb {
      * mismas prescripciones: se evalúan con un temporizador y, a mano, con el botón de la pantalla (D-34). El
      * CU21 usa las mismas citas, solicitudes y catálogo que el CU20, para registrar incidencias de las pruebas
      * que realiza el médico, y se audita con su decorador (D-35). El CU24 da de baja sobre las mismas fichas que
-     * el CU23, así que el paciente deja de salir en su listado al momento, y se audita con su decorador (D-37).
+     * el CU23, así que el paciente deja de salir en su listado al momento, y se audita con su decorador (D-37). El
+     * CU07 muestra al paciente las pruebas que registra el CU20 y el informe vigente que firma el CU18, con las
+     * mismas citas, solicitudes, realizaciones, informes, fichas y catálogo, y se audita con su decorador (D-39).
      *
      * @return el temporizador del CU13, ya en marcha, para que quien arranca el servidor lo pare con él
      */
@@ -216,6 +222,11 @@ public final class AplicacionClienteWeb {
         IListaEsperaRepository listaEspera = new ListaEsperaRepositoryEnMemoria();
         IPrescripcionSeguimientoRepository prescripciones = new PrescripcionSeguimientoRepositoryEnMemoria();
         servidor.createContext(PaginaHtml.RUTA_INICIO, InicioHttp::atender);
+        // CU07 - Consulta del historial de pruebas realizadas por el paciente, sobre los datos compartidos y auditada
+        registrar(servidor, HistorialPruebasHttp.RUTA_HISTORIAL_PRUEBAS, new HistorialPruebasControlador(
+                new HistorialPruebasServiceAuditado(FabricaHistorialPruebas.crearConDatosDeEjemplo(citas, solicitudes,
+                        realizaciones, informes, pacientes, catalogo, reloj), auditoria, citas)),
+                HistorialPruebasHttp::atender);
         // CU11 - Solicitud de pruebas diagnósticas
         registrar(servidor, SolicitudesHttp.RUTA_SOLICITUDES, new SolicitudPruebaControlador(new SolicitudPruebasServiceAuditado(
                 FabricaSolicitudPruebas.crearConDatosDeEjemplo(solicitudes, catalogo, pacientes), auditoria)), SolicitudesHttp::atender);
