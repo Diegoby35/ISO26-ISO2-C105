@@ -93,6 +93,7 @@ class AplicacionClienteWebTest {
         void rutasRegistradas() throws IOException, InterruptedException {
             // Ejecutar
             HttpResponse<String> inicio = get("/");
+            HttpResponse<String> cu04 = get("/cancelar-citas");
             HttpResponse<String> cu07 = get("/historial-pruebas");
             HttpResponse<String> cu11 = get("/solicitudes");
             HttpResponse<String> cu14 = get("/mis-solicitudes?idMedico=MED-1");
@@ -113,6 +114,7 @@ class AplicacionClienteWebTest {
             // Comprobar
             assertAll(
                     () -> assertTrue(inicio.body().contains("Radiodiagnóstico SESCAM")),
+                    () -> assertTrue(cu04.body().contains("Cancelar una cita")),
                     () -> assertTrue(cu07.body().contains("Mi historial de pruebas")),
                     () -> assertTrue(cu11.body().contains("Solicitar prueba diagnóstica")),
                     () -> assertTrue(cu14.body().contains("Mis solicitudes de pruebas")),
@@ -179,6 +181,23 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(programada.body().contains("Cita programada correctamente")),
                     () -> assertTrue(antes.contains("Huecos libres: 7 / 8")),
                     () -> assertTrue(despues.contains("Huecos libres: 6 / 8")));
+        }
+
+        @Test
+        @DisplayName("una cita que cancela el paciente (CU04) la ve el administrativo (CU26) y queda en la auditoría (CU35)")
+        void cancelacionDelPacienteCompartidaYAuditada() throws IOException, InterruptedException {
+            // Ejecutar: PAC-3 cancela su consulta de ejemplo
+            String cancelada = post("/cancelar-citas/solicitar",
+                    "idPaciente=PAC-3&idCita=CITA-CU04-1&motivo=Viaje+de+trabajo").body();
+            String administrativo = get("/cancelaciones?idAdministrativo=ADMVO-1&idPaciente=PAC-3").body();
+            String auditoria = get("/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-3").body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(cancelada.contains("Su cita ha quedado cancelada")),
+                    () -> assertTrue(administrativo.contains("CITA-CU04-1")),
+                    () -> assertTrue(administrativo.contains("PAC-3 (paciente)")),
+                    () -> assertTrue(administrativo.contains("Viaje de trabajo")),
+                    () -> assertTrue(auditoria.contains("<td>PAC-3</td><td>CU04</td><td>MODIFICAR</td>")));
         }
 
         @Test
