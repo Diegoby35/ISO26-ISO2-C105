@@ -28,6 +28,7 @@ class InicioHttpTest {
         assertAll(
                 () -> assertEquals(200, intercambio.getResponseCode()),
                 () -> assertTrue(html.contains("<h2>Paciente (PAC-3)</h2>")),
+                () -> assertTrue(html.contains("href=\"/cancelar-citas?idPaciente=PAC-3\"")),
                 () -> assertTrue(html.contains("href=\"/historial-pruebas?idPaciente=PAC-3\"")),
                 () -> assertTrue(html.contains("<h2>Médico (MED-1, MED-2)</h2>")),
                 () -> assertTrue(html.contains("<h2>Administrativo (ADMVO-1)</h2>")),
