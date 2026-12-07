@@ -27,6 +27,7 @@ import es.uclm.esi.iso2.servidor.catalogo.CatalogoPruebasEnMemoria;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.DatosSolicitud;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaSolicitudPruebas;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.ISolicitudPruebasService;
+import es.uclm.esi.iso2.servidor.paciente.BajaPaciente;
 import es.uclm.esi.iso2.servidor.paciente.FichaPaciente;
 import es.uclm.esi.iso2.servidor.paciente.IPacienteRepository;
 import es.uclm.esi.iso2.servidor.solicitud.EstadoSolicitud;
@@ -329,6 +330,28 @@ class GestionPacientesServiceTest {
         void sinResultados(String filtro) {
             // Ejecutar y comprobar
             assertEquals(List.of(), ids(service.consultarPacientes(ADMINISTRATIVO, filtro)));
+        }
+
+        @Test
+        @DisplayName("CU24: un paciente dado de baja no sale en el listado, ni buscándolo, pero su ficha se conserva")
+        void sinPacientesDeBaja() {
+            // Preparar
+            pacientes.darDeBaja(new BajaPaciente("PAC-3", HOY, "Traslado"));
+            // Ejecutar y comprobar
+            assertAll(
+                    () -> assertEquals(List.of("PAC-2", "PAC-1"), ids(service.consultarPacientes(ADMINISTRATIVO, null))),
+                    () -> assertEquals(List.of(), ids(service.consultarPacientes(ADMINISTRATIVO, "Sofía"))),
+                    () -> assertEquals("Sofía", service.consultarPaciente(ADMINISTRATIVO, "PAC-3").ficha().nombre()));
+        }
+
+        @Test
+        @DisplayName("CU24: la ficha de un paciente dado de baja no se modifica")
+        void noModificaUnPacienteDeBaja() {
+            // Preparar
+            pacientes.darDeBaja(new BajaPaciente("PAC-3", HOY, "Traslado"));
+            // Ejecutar y comprobar
+            assertThrows(IllegalStateException.class, () -> service.modificar(ADMINISTRATIVO, "PAC-3", datos()));
+            assertEquals("X0000000T", pacientes.buscarPorId("PAC-3").orElseThrow().documento().valor());
         }
 
         @Test
