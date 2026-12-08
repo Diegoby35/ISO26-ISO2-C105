@@ -30,6 +30,7 @@ import es.uclm.esi.iso2.cliente.web.paciente.notificaciones.VistaNotificacionesH
 import es.uclm.esi.iso2.cliente.web.paciente.cancelaciones.VistaCancelacionesPacienteHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.citas.VistaCitasPacienteHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.historial.VistaHistorialPruebasHtml;
+import es.uclm.esi.iso2.cliente.web.paciente.seguimiento.VistaPlanSeguimientoHtml;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
@@ -62,7 +63,9 @@ public final class VistaInicioHtml {
                                 + enlace(VistaNotificacionesHtml.enlaceBuzon(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
                                         "CU05 - Recibir recordatorios de mis citas e instrucciones de preparación")
                                 + enlace(VistaHistorialPruebasHtml.enlaceHistorial(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
-                                        "CU07 - Consultar mi historial de pruebas realizadas"))
+                                        "CU07 - Consultar mi historial de pruebas realizadas")
+                                + enlace(VistaPlanSeguimientoHtml.enlacePlan(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
+                                        "CU10 - Consultar mis pruebas de seguimiento y revisiones periódicas"))
                 + seccion("Médico (" + medico + ", " + FabricaGestionAgendas.OTRO_MEDICO_EJEMPLO + ")",
                         enlace(SolicitudesHttp.RUTA_SOLICITUDES, "CU11 - Solicitar una prueba diagnóstica")
                                 + enlace(VistaSeguimientoHtml.enlaceSeguimiento(medico, "PAC-1"),
