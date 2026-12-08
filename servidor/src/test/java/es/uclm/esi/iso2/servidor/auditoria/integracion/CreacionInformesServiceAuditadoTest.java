@@ -136,6 +136,12 @@ class CreacionInformesServiceAuditadoTest {
                 lecturas.incrementAndGet();
                 return informes.buscarPorCita(idCita);
             }
+
+            @Override
+            public List<Informe> buscarTodos() {
+                lecturas.incrementAndGet();
+                return informes.buscarTodos();
+            }
         };
         ICreacionInformesService decorador = new CreacionInformesServiceAuditado(real, auditoria, citas, contado);
         // Ejecutar
