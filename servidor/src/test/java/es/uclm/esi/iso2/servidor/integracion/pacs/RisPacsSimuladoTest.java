@@ -15,7 +15,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import es.uclm.esi.iso2.servidor.catalogo.Modalidad;
 
-/** Tests del RIS/PACS simulado y de sus datos (CU19, D-40). */
+/** Tests del RIS/PACS simulado y de sus datos (CU19, D-42). */
 @DisplayName("CU19 - RIS/PACS simulado")
 class RisPacsSimuladoTest {
 

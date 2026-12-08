@@ -5,7 +5,7 @@ import java.util.List;
 import es.uclm.esi.iso2.servidor.catalogo.TipoPrueba;
 
 /**
- * CU19 - Consulta de informes e imágenes (D-40). El médico busca los informes de sus pacientes, abre uno y, desde
+ * CU19 - Consulta de informes e imágenes (D-42). El médico busca los informes de sus pacientes, abre uno y, desde
  * él, consulta el estudio de imagen asociado en el RIS/PACS.
  *
  * <p>Solo se muestra el informe <em>vigente</em> de cada prueba, es decir, su última versión firmada (D-23). Un

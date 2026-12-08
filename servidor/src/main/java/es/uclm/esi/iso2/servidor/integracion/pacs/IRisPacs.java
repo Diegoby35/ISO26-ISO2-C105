@@ -3,7 +3,7 @@ package es.uclm.esi.iso2.servidor.integracion.pacs;
 import java.util.Optional;
 
 /**
- * Contrato propio con el RIS/PACS del hospital para recuperar los estudios de imagen de una prueba (D-04, D-40).
+ * Contrato propio con el RIS/PACS del hospital para recuperar los estudios de imagen de una prueba (D-04, D-42).
  *
  * <p>Lo usa el CU19 (consulta de informes e imágenes) y lo crea con una implementación simulada,
  * {@link RisPacsSimulado}, porque todavía no hay acceso a un PACS real. El CU36 (integración con los sistemas

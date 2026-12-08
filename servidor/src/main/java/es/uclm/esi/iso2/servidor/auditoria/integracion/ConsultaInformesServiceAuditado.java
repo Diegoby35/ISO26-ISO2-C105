@@ -17,7 +17,7 @@ import es.uclm.esi.iso2.servidor.medico.consultainformes.ResultadoImagenes;
 import es.uclm.esi.iso2.servidor.medico.consultainformes.ResumenInforme;
 
 /**
- * Decorador del CU19 que audita los accesos del médico a informes e imágenes (CU35 D-22, CU19 D-40). Implementa
+ * Decorador del CU19 que audita los accesos del médico a informes e imágenes (CU35 D-22, CU19 D-42). Implementa
  * el mismo contrato y delega en el servicio real, así que el CU19 no depende de la auditoría.
  *
  * <p>Todo es CONSULTAR. Buscar deja una traza PERMITIDO por cada informe devuelto (como la consulta de

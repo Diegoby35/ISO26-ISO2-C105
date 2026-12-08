@@ -12,6 +12,7 @@ import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.listaespera.VistaListaEsperaHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.pacientes.VistaPacientesHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.seguimiento.VistaSeguimientoCitasHtml;
+import es.uclm.esi.iso2.cliente.web.administrador.actividad.VistaActividadHtml;
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.VistaAuditoriaHtml;
 import es.uclm.esi.iso2.cliente.web.administrador.configuracion.VistaConfiguracionHtml;
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
@@ -25,12 +26,17 @@ import es.uclm.esi.iso2.cliente.web.medico.seguimiento.VistaSeguimientoHtml;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.ConsultaSolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.VistaGestionSolicitudesHtml;
+import es.uclm.esi.iso2.cliente.web.paciente.notificaciones.NotificacionesHttp;
+import es.uclm.esi.iso2.cliente.web.paciente.cancelaciones.VistaCancelacionesPacienteHtml;
+import es.uclm.esi.iso2.cliente.web.paciente.citas.VistaCitasPacienteHtml;
+import es.uclm.esi.iso2.cliente.web.paciente.historial.VistaHistorialPruebasHtml;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
 import es.uclm.esi.iso2.servidor.medico.incidencias.FabricaRegistroIncidencias;
 import es.uclm.esi.iso2.servidor.medico.informes.FabricaCreacionInformes;
 import es.uclm.esi.iso2.servidor.medico.realizacion.FabricaRegistroRealizacion;
+import es.uclm.esi.iso2.servidor.paciente.historial.FabricaHistorialPruebas;
 
 /**
  * Página de inicio del cliente web (D-17): un menú por actor con los casos de uso que ya tienen pantalla
@@ -48,7 +54,15 @@ public final class VistaInicioHtml {
         return cabecera("Radiodiagnóstico SESCAM")
                 + "<p>Cliente web con comunicación simulada con el servidor (D-13). El usuario se indica en cada "
                 + "formulario mientras no exista el inicio de sesión (SSO simulado).</p>\n"
-                + seccion("Paciente", "<li>Todavía no hay casos de uso del paciente integrados.</li>\n")
+                + seccion("Paciente", enlace(NotificacionesHttp.RUTA_NOTIFICACIONES + "?paciente=PAC-1",
+                        "CU05 - Recibir recordatorios de mis citas e instrucciones de preparación"))
+                + seccion("Paciente (" + FabricaHistorialPruebas.PACIENTE_EJEMPLO + ")",
+                        enlace(VistaCitasPacienteHtml.enlaceCitas(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
+                                "CU01 - Consultar mis citas")
+                                + enlace(VistaCancelacionesPacienteHtml.enlaceCancelarCitas(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
+                                "CU04 - Cancelar una de mis citas")
+                                + enlace(VistaHistorialPruebasHtml.enlaceHistorial(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
+                                        "CU07 - Consultar mi historial de pruebas realizadas"))
                 + seccion("Médico (" + medico + ", " + FabricaGestionAgendas.OTRO_MEDICO_EJEMPLO + ")",
                         enlace(SolicitudesHttp.RUTA_SOLICITUDES, "CU11 - Solicitar una prueba diagnóstica")
                                 + enlace(VistaSeguimientoHtml.enlaceSeguimiento(medico, "PAC-1"),
@@ -88,6 +102,8 @@ public final class VistaInicioHtml {
                                 "CU32 - Configurar los parámetros del sistema")
                                 + enlace(RolesHttp.RUTA_ROLES + "?idAdministrador=" + url(administrador),
                                         "CU33 - Gestionar roles y permisos")
+                                + enlace(VistaActividadHtml.enlaceActividad(administrador),
+                                        "CU34 - Auditar las actividades del sistema")
                                 + enlace(VistaAuditoriaHtml.enlaceAuditoria(administrador, "PAC-1"),
                                         "CU35 - Auditar los accesos a los datos clínicos de un paciente"))
                 + pie();

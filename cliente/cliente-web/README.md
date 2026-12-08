@@ -2,6 +2,18 @@
 
 Cliente web del Sistema Integral de Gestión de Radiodiagnóstico (SESCAM).
 
+## CU01 - Consulta de citas programadas
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.citas` (actor paciente, funcionalidad citas), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
+
+- **Vista:** `VistaCitasPacienteHtml` genera el acceso, los filtros (desde, hasta, tipo y estado) y las tres tablas: próximas, realizadas y otras (canceladas o pasadas sin realizar), con fecha, hora, lugar, tipo de prueba y estado.
+- **Controlador:** `CitasPacienteControlador` llama al contrato del servidor (`IConsultaCitasPacienteService`).
+- **HTTP:** `CitasPacienteHttp` atiende `/mis-citas`, solo por GET (no cambia datos).
+
+El paciente se identifica con su propio identificador (D-39) y solo ve sus citas; el lugar es la sala o el médico, porque el sistema no tiene centros (D-41). Usa las mismas citas que el CU25, el CU04, el CU26 y el CU20, y cada cita mostrada queda en la auditoría del CU35.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/mis-citas?idPaciente=PAC-3> (también desde el menú del paciente). Para probarlo: filtrar por tipo, estado o fechas; poner *desde* después de *hasta* (no válido); cancelar una cita en `/cancelar-citas?idPaciente=PAC-3` (CU04) y ver que pasa a *Otras*. Un usuario que no sea paciente (por ejemplo `MED-1`) se rechaza por permisos.
+
 ## CU11 - Solicitud de pruebas diagnósticas
 
 Está organizado como MVC en el paquete `es.uclm.esi.iso2.cliente.web.medico.solicitudes` (actor médico, funcionalidad solicitudes: los paquetes no se nombran por caso de uso). El arranque, `AplicacionClienteWeb`, está en `es.uclm.esi.iso2.cliente.web`:
@@ -85,7 +97,7 @@ MVC en el paquete `es.uclm.esi.iso2.cliente.web.medico.consultainformes` (actor 
 - **Controlador:** `ConsultaInformesControlador` llama al contrato del servidor (`IConsultaInformesService`).
 - **HTTP:** `ConsultaInformesHttp` atiende la ruta `/consulta-informes` (`/informe`, `/imagenes`), todo por GET y de solo lectura.
 
-El médico solo ve los informes de sus pacientes y, de cada prueba, la última versión firmada (D-23). Puede filtrar por paciente, por un rango de fechas desde–hasta y por tipo de prueba. Los pacientes dados de baja en el CU24 salen marcados "de baja" (D-37). Desde el informe, "Ver las imágenes de la prueba" muestra el estudio y sus series. Las imágenes vienen de un RIS/PACS simulado hasta que se integre el CU36 (D-40).
+El médico solo ve los informes de sus pacientes y, de cada prueba, la última versión firmada (D-23). Puede filtrar por paciente, por un rango de fechas desde–hasta y por tipo de prueba. Los pacientes dados de baja en el CU24 salen marcados "de baja" (D-37). Desde el informe, "Ver las imágenes de la prueba" muestra el estudio y sus series. Las imágenes vienen de un RIS/PACS simulado hasta que se integre el CU36 (D-42).
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/consulta-informes?idMedico=MED-1> (también desde el menú del médico). Datos de ejemplo (ficticios):
 
@@ -176,3 +188,15 @@ MVC en el paquete `es.uclm.esi.iso2.cliente.web.administracion.cancelaciones` (a
 La cita no se borra: queda `CANCELADA` con su motivo y su hueco se libera (D-32). Como usa las mismas citas que el CU25, después de cancelar se puede programar otra cita en ese hueco en `/citas`. Cada consulta y cancelación queda en la auditoría (`/auditoria`, CU35).
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/cancelaciones?idAdministrativo=ADMVO-1&idPaciente=PAC-2> (también desde el menú del administrativo). Datos de ejemplo (ficticios): `PAC-2` tiene dos citas futuras que se pueden cancelar (`CITA-CU26-1`, consulta con `MED-2`, y `CITA-CU26-2`, prueba en `SALA-RX-1`) y una realizada que no aparece (`CITA-CU26-3`). Para probarlo: cancelar `CITA-CU26-1` con un motivo, intentarlo sin motivo (no válido) o con `MED-1` como usuario (sin permisos).
+
+## CU05 - Recepción de notificaciones y recordatorios de citas
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.notificaciones`:
+
+- **Vista:** `VistaNotificacionesHtml` muestra el buzón de recordatorios del paciente y, si se elige una cita, sus instrucciones de preparación.
+- **Controlador:** `NotificacionesControlador` llama al contrato del servidor (`INotificacionRecordatoriosService`).
+- **HTTP:** `NotificacionesHttp` atiende `/notificaciones-citas` (buzón) y `/notificaciones-citas/procesar` (procesa a mano los recordatorios pendientes).
+
+`AplicacionClienteWeb` monta el servicio con las mismas citas, pacientes, solicitudes y catálogo que el resto de casos de uso, envuelto en `NotificacionRecordatoriosServiceAuditado` (los accesos se ven en `/auditoria`, CU35). El `TemporizadorRecordatoriosCitas` programa y remite los recordatorios cada hora con 24 horas de antelación y se para con `detener()`, junto con el del CU13 (D-39).
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/notificaciones-citas?paciente=PAC-1> (también desde el menú del paciente). Solo el propio paciente puede consultar sus recordatorios.

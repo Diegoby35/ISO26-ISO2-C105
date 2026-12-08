@@ -54,7 +54,7 @@ import es.uclm.esi.iso2.servidor.solicitud.SolicitudRepositoryEnMemoria;
 
 /**
  * Tests del servidor del CU19 (sub-issue #114), agrupados por criterio de aceptación de la issue #36 y por la
- * D-40. Clases de equivalencia, valores límite (extremos del intervalo de fechas) y conjetura de errores. "Hoy" es
+ * D-42. Clases de equivalencia, valores límite (extremos del intervalo de fechas) y conjetura de errores. "Hoy" es
  * el 07/12/2026 (reloj fijo). PAC-1 está a cargo de MED-1; PAC-2, de MED-2, y PAC-3, de los dos.
  */
 @DisplayName("CU19 - Consulta de informes e imágenes")
@@ -326,7 +326,7 @@ class ConsultaInformesServiceTest {
     }
 
     @Nested
-    @DisplayName("D-37 / D-40 - Pacientes dados de baja")
+    @DisplayName("D-37 / D-42 - Pacientes dados de baja")
     class PacientesDeBaja {
 
         @Test

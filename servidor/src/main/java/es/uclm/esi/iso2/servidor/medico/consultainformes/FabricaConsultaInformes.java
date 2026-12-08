@@ -35,7 +35,7 @@ import es.uclm.esi.iso2.servidor.solicitud.SolicitudRepositoryEnMemoria;
 
 /**
  * Monta el servicio del CU19 con las implementaciones en memoria, el RIS/PACS simulado y datos de ejemplo ficticios
- * (D-08, D-13, D-40).
+ * (D-08, D-13, D-42).
  *
  * <p>Datos de ejemplo, además de los del CU18 si se comparten los repositorios:</p>
  * <ul>

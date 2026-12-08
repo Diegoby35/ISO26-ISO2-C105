@@ -6,7 +6,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * RIS/PACS simulado en memoria (D-04, D-13, D-40): guarda los estudios que se le registran y permite simular que
+ * RIS/PACS simulado en memoria (D-04, D-13, D-42): guarda los estudios que se le registran y permite simular que
  * el sistema no está disponible, para probar el aviso del CU19. Lo sustituirá el adaptador real del CU36.
  */
 public class RisPacsSimulado implements IRisPacs {

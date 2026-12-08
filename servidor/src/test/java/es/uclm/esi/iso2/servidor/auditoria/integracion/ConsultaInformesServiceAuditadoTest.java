@@ -32,7 +32,7 @@ import es.uclm.esi.iso2.servidor.realizacion.RealizacionRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.solicitud.SolicitudRepositoryEnMemoria;
 
 /**
- * Tests del decorador que audita el CU19 (D-22, D-40). Envuelve el servicio real de la fábrica: CITA-CU19-1 es
+ * Tests del decorador que audita el CU19 (D-22, D-42). Envuelve el servicio real de la fábrica: CITA-CU19-1 es
  * una radiografía de PAC-1 (a cargo de MED-1) con imágenes y CITA-CU19-2, un TAC de PAC-3 (a cargo de los dos) sin
  * imágenes.
  */

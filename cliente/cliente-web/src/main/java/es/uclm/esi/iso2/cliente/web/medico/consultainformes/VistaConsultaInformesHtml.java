@@ -22,7 +22,7 @@ import es.uclm.esi.iso2.servidor.medico.consultainformes.ResumenInforme;
 
 /**
  * Páginas HTML del CU19: búsqueda de informes con filtros, informe vigente abierto y visor del estudio de imagen
- * (simulado mientras no exista el adaptador real del CU36, D-40).
+ * (simulado mientras no exista el adaptador real del CU36, D-42).
  */
 public final class VistaConsultaInformesHtml {
 

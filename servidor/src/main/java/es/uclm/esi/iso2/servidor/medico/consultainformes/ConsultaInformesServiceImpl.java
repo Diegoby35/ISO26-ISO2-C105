@@ -25,7 +25,7 @@ import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
 import es.uclm.esi.iso2.servidor.solicitud.SolicitudPruebaDiagnostica;
 
 /**
- * Implementación del CU19 sobre los repositorios compartidos con el CU18 y el CU20 y sobre el RIS/PACS (D-40).
+ * Implementación del CU19 sobre los repositorios compartidos con el CU18 y el CU20 y sobre el RIS/PACS (D-42).
  *
  * <p>Orden de las comprobaciones: médico autorizado, prueba o paciente a su cargo, datos del filtro y, por último,
  * que la prueba tenga un informe firmado. Solo lee: el CU19 no modifica nada.</p>

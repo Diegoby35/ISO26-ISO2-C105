@@ -8,7 +8,7 @@ import es.uclm.esi.iso2.servidor.catalogo.Modalidad;
 
 /**
  * Estudio de imagen de una prueba tal y como lo devuelve el RIS/PACS (equivale a un estudio DICOM). Solo lleva
- * los datos que muestra el visor del CU19; las imágenes en sí siguen en el PACS (D-40).
+ * los datos que muestra el visor del CU19; las imágenes en sí siguen en el PACS (D-42).
  *
  * @param uidEstudio identificador único del estudio en el PACS (Study Instance UID)
  * @param idCita     cita de la prueba (número de acceso)

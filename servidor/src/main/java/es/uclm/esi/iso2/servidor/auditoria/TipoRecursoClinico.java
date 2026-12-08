@@ -17,6 +17,7 @@ public enum TipoRecursoClinico {
     LISTA_ESPERA,
     NECESIDAD_CITA,
     INCIDENCIA_PRUEBA,
-    /** Estudio de imagen del RIS/PACS consultado desde un informe (CU19, D-40). */
+    NOTIFICACION_CITA,
+    /** Estudio de imagen del RIS/PACS consultado desde un informe (CU19, D-42). */
     ESTUDIO_IMAGEN
 }
