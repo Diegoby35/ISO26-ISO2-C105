@@ -27,6 +27,7 @@ import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.VistaGestionSolicitudesHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.notificaciones.NotificacionesHttp;
 import es.uclm.esi.iso2.cliente.web.paciente.cancelaciones.VistaCancelacionesPacienteHtml;
+import es.uclm.esi.iso2.cliente.web.paciente.citas.VistaCitasPacienteHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.historial.VistaHistorialPruebasHtml;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
@@ -55,7 +56,9 @@ public final class VistaInicioHtml {
                 + seccion("Paciente", enlace(NotificacionesHttp.RUTA_NOTIFICACIONES + "?paciente=PAC-1",
                         "CU05 - Recibir recordatorios de mis citas e instrucciones de preparación"))
                 + seccion("Paciente (" + FabricaHistorialPruebas.PACIENTE_EJEMPLO + ")",
-                        enlace(VistaCancelacionesPacienteHtml.enlaceCancelarCitas(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
+                        enlace(VistaCitasPacienteHtml.enlaceCitas(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
+                                "CU01 - Consultar mis citas")
+                                + enlace(VistaCancelacionesPacienteHtml.enlaceCancelarCitas(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
                                 "CU04 - Cancelar una de mis citas")
                                 + enlace(VistaHistorialPruebasHtml.enlaceHistorial(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
                                         "CU07 - Consultar mi historial de pruebas realizadas"))
