@@ -24,8 +24,8 @@ final class DatosNotificaciones {
     static final String PACIENTE = FabricaHistorialPruebas.PACIENTE_EJEMPLO;
     static final String CITA = "CITA-CU05-1";
     static final String CITA_AJENA = "CITA-CU05-2";
-    static final String NOTIFICACION = "NOTIF-" + CITA + "-24H-APP_MOVIL";
-    static final String NOTIFICACION_AJENA = "NOTIF-" + CITA_AJENA + "-24H-APP_MOVIL";
+    static final String NOTIFICACION = "NOTIF-" + CITA + "-202612080600-24H-APP_MOVIL";
+    static final String NOTIFICACION_AJENA = "NOTIF-" + CITA_AJENA + "-202612080700-24H-APP_MOVIL";
 
     private static final ZoneId ZONA = ZoneId.of("Europe/Madrid");
     private static final LocalDateTime AHORA = LocalDateTime.of(2026, 12, 7, 10, 0);

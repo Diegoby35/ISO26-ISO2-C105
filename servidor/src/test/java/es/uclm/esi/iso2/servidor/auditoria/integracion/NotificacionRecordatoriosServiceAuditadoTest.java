@@ -79,7 +79,7 @@ class NotificacionRecordatoriosServiceAuditadoTest {
     @DisplayName("el procesamiento del sistema deja un CREAR por cada recordatorio enviado")
     void procesamiento() {
         servicio.procesarRecordatoriosPendientes(24, CanalNotificacion.APP_MOVIL);
-        comprobar(ultima(), "SISTEMA", TipoRecursoClinico.NOTIFICACION_CITA, "NOTIF-CIT-1-24H-APP_MOVIL",
+        comprobar(ultima(), "SISTEMA", TipoRecursoClinico.NOTIFICACION_CITA, "NOTIF-CIT-1-202612020900-24H-APP_MOVIL",
                 OperacionClinica.CREAR, ResultadoAcceso.PERMITIDO);
     }
 
@@ -90,9 +90,9 @@ class NotificacionRecordatoriosServiceAuditadoTest {
         servicio.procesarRecordatoriosPendientes(24, CanalNotificacion.APP_MOVIL);
         // Ejecutar y comprobar
         servicio.recibirRecordatorios("PAC-1", "PAC-1");
-        comprobar(ultima(), "PAC-1", TipoRecursoClinico.NOTIFICACION_CITA, "NOTIF-CIT-1-24H-APP_MOVIL",
+        comprobar(ultima(), "PAC-1", TipoRecursoClinico.NOTIFICACION_CITA, "NOTIF-CIT-1-202612020900-24H-APP_MOVIL",
                 OperacionClinica.CONSULTAR, ResultadoAcceso.PERMITIDO);
-        ResultadoNotificacionCita leida = servicio.marcarComoLeida("PAC-1", "NOTIF-CIT-1-24H-APP_MOVIL");
+        ResultadoNotificacionCita leida = servicio.marcarComoLeida("PAC-1", "NOTIF-CIT-1-202612020900-24H-APP_MOVIL");
         comprobar(ultima(), "PAC-1", TipoRecursoClinico.NOTIFICACION_CITA, leida.idNotificacion(),
                 OperacionClinica.MODIFICAR, ResultadoAcceso.PERMITIDO);
     }

@@ -118,7 +118,7 @@ class NotificacionRecordatoriosServiceTest {
             servicio.remitirNotificacionAlCanal(prog.idNotificacion());
             // Comprobar
             assertAll(
-                    () -> assertEquals("NOTIF-CIT-1-24H-" + canal.name(), prog.idNotificacion()),
+                    () -> assertEquals("NOTIF-CIT-1-202612020900-24H-" + canal.name(), prog.idNotificacion()),
                     () -> assertEquals(direccion, envio.envios().get(0).direccion()),
                     () -> assertEquals(canal, envio.envios().get(0).notificacion().canal()));
         }

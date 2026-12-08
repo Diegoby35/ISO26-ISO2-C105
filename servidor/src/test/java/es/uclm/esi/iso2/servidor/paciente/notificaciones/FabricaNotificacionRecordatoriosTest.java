@@ -49,7 +49,7 @@ class FabricaNotificacionRecordatoriosTest {
         ResultadoNotificacionCita prog = servicio.programarRecordatorioSegunAntelacion("CIT-1", 24, CanalNotificacion.APP_MOVIL);
         assertAll(
                 () -> assertInstanceOf(NotificacionRecordatoriosServiceImpl.class, servicio),
-                () -> assertEquals("NOTIF-CIT-1-24H-APP_MOVIL", prog.idNotificacion()));
+                () -> assertEquals("NOTIF-CIT-1-202612020900-24H-APP_MOVIL", prog.idNotificacion()));
     }
 
     @Test
@@ -65,7 +65,7 @@ class FabricaNotificacionRecordatoriosTest {
         // Ejecutar
         servicio.procesarRecordatoriosPendientes(24, CanalNotificacion.APP_MOVIL);
         // Comprobar
-        assertEquals(List.of("NOTIF-CIT-1-24H-APP_MOVIL->PAC-1"), enviados);
+        assertEquals(List.of("NOTIF-CIT-1-202612020900-24H-APP_MOVIL->PAC-1"), enviados);
     }
 
     @Test

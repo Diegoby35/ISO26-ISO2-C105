@@ -37,7 +37,11 @@ public class NotificacionRecordatoriosServiceImpl implements INotificacionRecord
     /** Mismo error para un recordatorio que no existe, uno de otro paciente o uno que aún no se ha enviado. */
     public static final String NOTIFICACION_NO_ENCONTRADA = "No tiene ningún recordatorio con ese identificador.";
     public static final String ACCESO_DENEGADO = "Acceso denegado: solo el propio paciente puede consultar sus recordatorios";
+    public static final String CITA_CANCELADA = "La cita asociada ha sido cancelada; notificación anulada";
+    public static final String CITA_REPROGRAMADA =
+            "La cita se ha reprogramado; el recordatorio de la fecha anterior se anula";
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy 'a las' HH:mm");
+    private static final DateTimeFormatter FORMATO_ID = DateTimeFormatter.ofPattern("yyyyMMddHHmm");
 
     private final ICitaRepository citaRepository;
     private final IPacienteRepository pacienteRepository;
@@ -94,7 +98,7 @@ public class NotificacionRecordatoriosServiceImpl implements INotificacionRecord
             fechaProgramada = ahora;
         }
 
-        String idNotificacion = construirIdDeterminista(cita.getId(), antelacionHoras, canalEfectivo);
+        String idNotificacion = identificador(cita.getId(), cita.getFechaHora(), antelacionHoras, canalEfectivo);
         Optional<NotificacionCita> existente = notificacionRepository.buscarPorId(idNotificacion);
         if (existente.isPresent()) {
             return ResultadoNotificacionCita.desde(existente.get());
@@ -180,7 +184,11 @@ public class NotificacionRecordatoriosServiceImpl implements INotificacionRecord
         if (citaOpt.isPresent() && citaOpt.get().getEstado() == EstadoCita.CANCELADA) {
             NotificacionCita cancelada = notificacion.marcarCancelada();
             notificacionRepository.guardar(cancelada);
-            throw new IllegalStateException("La cita asociada ha sido cancelada; notificación anulada");
+            throw new IllegalStateException(CITA_CANCELADA);
+        }
+        if (citaOpt.isPresent() && !citaOpt.get().getFechaHora().equals(notificacion.fechaHoraCita())) {
+            notificacionRepository.guardar(notificacion.marcarCancelada());
+            throw new IllegalStateException(CITA_REPROGRAMADA);
         }
 
         FichaPaciente paciente = pacienteRepository.buscarPorId(notificacion.idPaciente())
@@ -206,10 +214,7 @@ public class NotificacionRecordatoriosServiceImpl implements INotificacionRecord
         List<ResultadoNotificacionCita> procesadas = new ArrayList<>();
 
         for (Cita cita : citaRepository.obtenerTodas()) {
-            if (cita.getEstado() == EstadoCita.CANCELADA) {
-                anularPendientes(cita.getId());
-                continue;
-            }
+            anularObsoletos(cita);
             if (cita.getEstado() != EstadoCita.PROGRAMADA && cita.getEstado() != EstadoCita.REPROGRAMADA) {
                 continue;
             }
@@ -220,7 +225,7 @@ public class NotificacionRecordatoriosServiceImpl implements INotificacionRecord
             LocalDateTime limiteRecordatorio = cita.getFechaHora().minusHours(antelacion);
             if (!limiteRecordatorio.isAfter(ahora)) {
                 try {
-                    String idDet = construirIdDeterminista(cita.getId(), antelacion, canal);
+                    String idDet = identificador(cita.getId(), cita.getFechaHora(), antelacion, canal);
                     boolean eraNueva = notificacionRepository.buscarPorId(idDet).isEmpty();
                     ResultadoNotificacionCita prog = programarRecordatorioSegunAntelacion(cita.getId(), antelacion, canal);
                     if (eraNueva) {
@@ -285,10 +290,16 @@ public class NotificacionRecordatoriosServiceImpl implements INotificacionRecord
         return obtenerInstruccionesAsociadas(cita.getId());
     }
 
-    /** Anula los recordatorios todavía sin enviar de una cita cancelada (por el paciente, CU04, o por admisión, CU26). */
-    private void anularPendientes(String idCita) {
-        for (NotificacionCita notificacion : notificacionRepository.buscarPorCita(idCita)) {
-            if (notificacion.estado() == EstadoNotificacion.PROGRAMADA) {
+    /**
+     * Anula los recordatorios todavía sin enviar que ya no valen: todos los de una cita cancelada (por el paciente,
+     * CU04, o por admisión, CU26) y, si la cita sigue en pie, los que se programaron para otra fecha porque el CU25 la
+     * reprogramó. Los ya enviados no se tocan: se quedan en el buzón como historial.
+     */
+    private void anularObsoletos(Cita cita) {
+        boolean cancelada = cita.getEstado() == EstadoCita.CANCELADA;
+        for (NotificacionCita notificacion : notificacionRepository.buscarPorCita(cita.getId())) {
+            if (notificacion.estado() == EstadoNotificacion.PROGRAMADA
+                    && (cancelada || !notificacion.fechaHoraCita().equals(cita.getFechaHora()))) {
                 notificacionRepository.guardar(notificacion.marcarCancelada());
             }
         }
@@ -320,8 +331,13 @@ public class NotificacionRecordatoriosServiceImpl implements INotificacionRecord
         }
     }
 
-    private String construirIdDeterminista(String idCita, int antelacionHoras, CanalNotificacion canal) {
-        return "NOTIF-" + idCita + "-" + antelacionHoras + "H-" + canal.name();
+    /**
+     * Identificador determinista del recordatorio: {@code NOTIF-idCita-aaaaMMddHHmm-antelaciónH-CANAL}. Lleva la fecha
+     * y hora de la cita para que, si el CU25 la reprograma (mismo identificador de cita, D-12), el recordatorio de la
+     * nueva fecha sea otro distinto y no se reutilice el de la fecha anterior.
+     */
+    static String identificador(String idCita, LocalDateTime fechaHoraCita, int antelacionHoras, CanalNotificacion canal) {
+        return "NOTIF-" + idCita + "-" + fechaHoraCita.format(FORMATO_ID) + "-" + antelacionHoras + "H-" + canal.name();
     }
 
     private String construirMensajeRecordatorio(
