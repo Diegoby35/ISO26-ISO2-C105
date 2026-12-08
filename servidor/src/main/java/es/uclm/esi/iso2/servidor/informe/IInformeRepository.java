@@ -16,4 +16,7 @@ public interface IInformeRepository {
 
     /** Todas las versiones del informe de una cita, de la más antigua a la más reciente. */
     List<Informe> buscarPorCita(String idCita);
+
+    /** Todas las versiones de todos los informes, en cualquier orden (consulta de informes, CU19). */
+    List<Informe> buscarTodos();
 }

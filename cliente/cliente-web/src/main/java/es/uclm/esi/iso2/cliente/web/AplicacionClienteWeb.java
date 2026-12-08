@@ -37,6 +37,8 @@ import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasControlador;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasControlador;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
+import es.uclm.esi.iso2.cliente.web.medico.consultainformes.ConsultaInformesControlador;
+import es.uclm.esi.iso2.cliente.web.medico.consultainformes.ConsultaInformesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.incidencias.IncidenciasControlador;
 import es.uclm.esi.iso2.cliente.web.medico.incidencias.IncidenciasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.informes.InformesControlador;
@@ -83,6 +85,7 @@ import es.uclm.esi.iso2.servidor.auditoria.integracion.BajaPacientesServiceAudit
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CancelacionCitasPacienteServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.ConsultaCitasPacienteServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CancelacionCitasServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.ConsultaInformesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.ConsultaSolicitudesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CreacionInformesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GeneracionCitasSeguimientoServiceAuditado;
@@ -110,8 +113,10 @@ import es.uclm.esi.iso2.servidor.informe.IInformeRepository;
 import es.uclm.esi.iso2.servidor.informe.InformeRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.listaespera.IListaEsperaRepository;
 import es.uclm.esi.iso2.servidor.listaespera.ListaEsperaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.integracion.pacs.RisPacsSimulado;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaConsultaAgendas;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
+import es.uclm.esi.iso2.servidor.medico.consultainformes.FabricaConsultaInformes;
 import es.uclm.esi.iso2.servidor.medico.incidencias.FabricaRegistroIncidencias;
 import es.uclm.esi.iso2.servidor.medico.informes.FabricaCreacionInformes;
 import es.uclm.esi.iso2.servidor.medico.realizacion.FabricaRegistroRealizacion;
@@ -229,7 +234,7 @@ public final class AplicacionClienteWeb {
      * CU20 usa las mismas citas y solicitudes, así que una prueba que registra el médico aparece realizada
      * en el CU25 y en el CU14. El CU18 informa las pruebas que registra el CU20, con las mismas citas,
      * solicitudes y realizaciones; los informes se crean una sola vez para que los lean el CU19 y el CU06
-     * cuando se integren (D-23). Los servicios que tocan datos clínicos (CU11, CU14, CU15, CU18, CU20 y CU25) se
+     * cuando se integren (D-23). El CU19 lee esos mismos informes y pide las imágenes a un RIS/PACS simulado (D-42). Los servicios que tocan datos clínicos (CU11, CU14, CU15, CU18, CU20 y CU25) se
      * montan envueltos en su decorador de auditoría, que deja la traza en el registro de accesos que consulta
      * el administrador (CU35, D-22). El catálogo de tipos de prueba y el horario de citación se crean una
      * sola vez y se pasan a todos los casos de uso que los usan, para que lo que configura el administrador
@@ -329,6 +334,11 @@ public final class AplicacionClienteWeb {
                 FabricaCreacionInformes.crearConDatosDeEjemplo(citas, solicitudes, realizaciones, informes,
                         pacientes, reloj, catalogo),
                 auditoria, citas, informes)), InformesHttp::atender);
+        // CU19 - Consulta de informes e imágenes (RIS/PACS simulado hasta el CU36)
+        registrar(servidor, ConsultaInformesHttp.RUTA_CONSULTA_INFORMES, new ConsultaInformesControlador(
+                new ConsultaInformesServiceAuditado(FabricaConsultaInformes.crearConDatosDeEjemplo(citas, solicitudes,
+                        realizaciones, informes, pacientes, reloj, catalogo, new RisPacsSimulado()), auditoria, citas)),
+                ConsultaInformesHttp::atender);
         // CU23 - Dar de alta y modificar datos de los pacientes
         registrar(servidor, PacientesHttp.RUTA_PACIENTES, new PacientesControlador(new GestionPacientesServiceAuditado(
                 FabricaGestionPacientes.crear(pacientes, reloj), auditoria)), PacientesHttp::atender);
