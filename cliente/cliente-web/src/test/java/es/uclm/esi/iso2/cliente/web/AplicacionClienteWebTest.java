@@ -104,6 +104,7 @@ class AplicacionClienteWebTest {
             HttpResponse<String> cu16 = get("/agendas");
             HttpResponse<String> cu17 = get("/consulta-agendas");
             HttpResponse<String> cu18 = get("/informes");
+            HttpResponse<String> cu19 = get("/consulta-informes");
             HttpResponse<String> cu20 = get("/realizacion");
             HttpResponse<String> cu23 = get("/pacientes");
             HttpResponse<String> cu24 = get("/bajas");
@@ -127,6 +128,7 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(cu16.body().contains("Gestionar agenda de realización")),
                     () -> assertTrue(cu17.body().contains("Consultar agendas de realización")),
                     () -> assertTrue(cu18.body().contains("Crear el informe de una prueba")),
+                    () -> assertTrue(cu19.body().contains("Consultar informes e imágenes")),
                     () -> assertTrue(cu20.body().contains("Registrar la realización de una prueba")),
                     () -> assertTrue(cu23.body().contains("Ver los pacientes")),
                     () -> assertTrue(cu24.body().contains("Dar de baja a un paciente")),
@@ -485,6 +487,27 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(filaDe("SOL-EJ-5", solicitudes).contains("INFORMADA")),
                     () -> assertTrue(auditoria.contains("<td>MED-1</td><td>CU18</td><td>CREAR</td>")),
                     () -> assertTrue(auditoria.contains("<td>MED-1</td><td>CU18</td><td>MODIFICAR</td>")));
+        }
+
+        @Test
+        @DisplayName("el informe firmado en el CU18 se consulta en el CU19 con sus imágenes, marcando al paciente de baja (CU24), y queda auditado (CU35)")
+        void informeConsultadoConImagenes() throws IOException, InterruptedException {
+            // Preparar: CITA-EJ-7 es la mamografía de PAC-2 (a cargo de MED-2) con el informe firmado en el CU18
+            post("/bajas/confirmar", "idAdministrativo=ADMVO-1&idPaciente=PAC-2&motivo=Traslado");
+            // Ejecutar
+            String busqueda = get("/consulta-informes?idMedico=MED-2&idPaciente=PAC-2").body();
+            String informe = get("/consulta-informes/informe?idMedico=MED-2&idCita=CITA-EJ-7").body();
+            String imagenes = get("/consulta-informes/imagenes?idMedico=MED-2&idCita=CITA-EJ-7").body();
+            String ajena = get("/consulta-informes/informe?idMedico=MED-1&idCita=CITA-EJ-7").body();
+            String auditoria = get("/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-2").body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(busqueda.contains("PAC-2 (de baja)")),
+                    () -> assertTrue(informe.contains("Informe de la prueba CITA-EJ-7")),
+                    () -> assertTrue(imagenes.contains("Estudio 1.2.826.0.1.3680043.10.1019.3")),
+                    () -> assertTrue(ajena.contains("Sin permisos")),
+                    () -> assertTrue(auditoria.contains("<td>MED-2</td><td>CU19</td><td>CONSULTAR</td><td>ESTUDIO_IMAGEN</td>")),
+                    () -> assertTrue(auditoria.contains("<td>MED-1</td><td>CU19</td><td>CONSULTAR</td><td>CITA</td>")));
         }
 
         @Test
