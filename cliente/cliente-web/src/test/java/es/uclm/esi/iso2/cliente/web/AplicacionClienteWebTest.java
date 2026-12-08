@@ -143,6 +143,38 @@ class AplicacionClienteWebTest {
         }
 
         @Test
+        @DisplayName("CU05 publica el buzón de recordatorios del paciente y procesa los de las citas compartidas")
+        void notificacionesCu05() throws IOException, InterruptedException {
+            // Ejecutar
+            HttpResponse<String> buzon = get("/notificaciones-citas?paciente=PAC-1");
+            HttpResponse<String> procesar = post("/notificaciones-citas/procesar",
+                    "paciente=PAC-1&antelacion=24&canal=APP_MOVIL");
+            // Comprobar
+            assertAll(
+                    () -> assertEquals(200, buzon.statusCode()),
+                    () -> assertTrue(buzon.body().contains("Notificaciones y recordatorios de citas (CU05)")),
+                    () -> assertEquals(200, procesar.statusCode()),
+                    () -> assertTrue(procesar.body().contains("Procesados:")));
+        }
+
+        @Test
+        @DisplayName("arranca los temporizadores del CU13 y del CU05 y detener() para los dos")
+        void detenerParaLosTemporizadores() {
+            // Preparar
+            AplicacionClienteWeb.Temporizadores temporizadores = AplicacionClienteWeb.temporizadoresEnMarcha();
+            assertAll(
+                    () -> assertTrue(temporizadores.seguimiento().estaEnMarcha()),
+                    () -> assertTrue(temporizadores.recordatorios().estaEnMarcha()));
+            // Ejecutar
+            AplicacionClienteWeb.detener();
+            // Comprobar
+            assertAll(
+                    () -> assertFalse(temporizadores.seguimiento().estaEnMarcha()),
+                    () -> assertFalse(temporizadores.recordatorios().estaEnMarcha()),
+                    () -> assertEquals(null, AplicacionClienteWeb.temporizadoresEnMarcha()));
+        }
+
+        @Test
         @DisplayName("CU15 consulta las solicitudes del CU11 desde el repositorio compartido y audita la lectura")
         void consultaSolicitudesCompartidasYAuditadas() throws IOException, InterruptedException {
             String consulta = "/consulta-solicitudes?idMedico=MED-1";
