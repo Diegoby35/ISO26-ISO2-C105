@@ -91,9 +91,12 @@ class PlanSeguimientoControladorTest {
     void contrato() {
         // Ejecutar y comprobar
         assertAll(
-                () -> assertThrows(NullPointerException.class, () -> new PlanSeguimientoControlador(null)),
-                () -> assertThrows(NullPointerException.class, () -> RespuestaPlanSeguimiento.conPlan(null)),
-                () -> assertThrows(NullPointerException.class, () -> RespuestaPlanSeguimiento.error(null, "x")),
+                () -> assertEquals("El servicio del plan de seguimiento es obligatorio",
+                        assertThrows(NullPointerException.class, () -> new PlanSeguimientoControlador(null)).getMessage()),
+                () -> assertEquals("El plan es obligatorio",
+                        assertThrows(NullPointerException.class, () -> RespuestaPlanSeguimiento.conPlan(null)).getMessage()),
+                () -> assertEquals("El tipo de error es obligatorio", assertThrows(NullPointerException.class,
+                        () -> RespuestaPlanSeguimiento.error(null, "x")).getMessage()),
                 () -> assertEquals("", RespuestaPlanSeguimiento.error(TipoError.CONFLICTO, null).mensajeError()));
     }
 }

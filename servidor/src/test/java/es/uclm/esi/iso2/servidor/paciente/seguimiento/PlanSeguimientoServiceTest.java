@@ -93,8 +93,10 @@ class PlanSeguimientoServiceTest {
         void noPaciente(String usuario) {
             // Preparar
             activa("PSG-1", new Periodicidad(6, UnidadPeriodicidad.MESES, 4), HOY);
-            // Ejecutar y comprobar
-            assertThrows(SecurityException.class, () -> servicio.consultarPlan(usuario));
+            // Ejecutar
+            SecurityException e = assertThrows(SecurityException.class, () -> servicio.consultarPlan(usuario));
+            // Comprobar
+            assertEquals("Solo un paciente identificado puede consultar su plan de seguimiento.", e.getMessage());
         }
 
         @Test
@@ -342,14 +344,15 @@ class PlanSeguimientoServiceTest {
             CatalogoPruebasEnMemoria catalogo = CatalogoPruebasEnMemoria.conDatosDeEjemplo();
             // Ejecutar y comprobar
             assertAll(
-                    () -> assertThrows(NullPointerException.class,
-                            () -> new PlanSeguimientoServiceImpl(null, prescripciones, catalogo, RELOJ)),
-                    () -> assertThrows(NullPointerException.class,
-                            () -> new PlanSeguimientoServiceImpl(acceso, null, catalogo, RELOJ)),
-                    () -> assertThrows(NullPointerException.class,
-                            () -> new PlanSeguimientoServiceImpl(acceso, prescripciones, null, RELOJ)),
-                    () -> assertThrows(NullPointerException.class,
-                            () -> new PlanSeguimientoServiceImpl(acceso, prescripciones, catalogo, null)));
+                    () -> assertEquals("El control de acceso es obligatorio", assertThrows(NullPointerException.class,
+                            () -> new PlanSeguimientoServiceImpl(null, prescripciones, catalogo, RELOJ)).getMessage()),
+                    () -> assertEquals("El repositorio de prescripciones es obligatorio",
+                            assertThrows(NullPointerException.class,
+                                    () -> new PlanSeguimientoServiceImpl(acceso, null, catalogo, RELOJ)).getMessage()),
+                    () -> assertEquals("El catálogo de pruebas es obligatorio", assertThrows(NullPointerException.class,
+                            () -> new PlanSeguimientoServiceImpl(acceso, prescripciones, null, RELOJ)).getMessage()),
+                    () -> assertEquals("El reloj es obligatorio", assertThrows(NullPointerException.class,
+                            () -> new PlanSeguimientoServiceImpl(acceso, prescripciones, catalogo, null)).getMessage()));
         }
 
         @Test
@@ -357,8 +360,10 @@ class PlanSeguimientoServiceTest {
         void revisionPrevista() {
             // Ejecutar y comprobar
             assertAll(
-                    () -> assertThrows(IllegalArgumentException.class, () -> new RevisionPrevista(0, HOY)),
-                    () -> assertThrows(NullPointerException.class, () -> new RevisionPrevista(1, null)),
+                    () -> assertEquals("El número de la revisión empieza en 1.", assertThrows(
+                            IllegalArgumentException.class, () -> new RevisionPrevista(0, HOY)).getMessage()),
+                    () -> assertEquals("La fecha estimada es obligatoria", assertThrows(NullPointerException.class,
+                            () -> new RevisionPrevista(1, null)).getMessage()),
                     () -> assertEquals(1, new RevisionPrevista(1, HOY).numero()));
         }
 
@@ -367,9 +372,11 @@ class PlanSeguimientoServiceTest {
         void identificadores() {
             // Ejecutar y comprobar
             assertAll(
-                    () -> assertThrows(NullPointerException.class, () -> new ResultadoPlanSeguimiento(null, List.of())),
-                    () -> assertThrows(NullPointerException.class, () -> new ResultadoSeguimiento(null, "X", null,
-                            MotivoSeguimiento.CRIBADO, "", null, HOY, EstadoPrescripcion.ACTIVA, List.of(), List.of())));
+                    () -> assertEquals("El paciente es obligatorio", assertThrows(NullPointerException.class,
+                            () -> new ResultadoPlanSeguimiento(null, List.of())).getMessage()),
+                    () -> assertEquals("La prescripción es obligatoria", assertThrows(NullPointerException.class,
+                            () -> new ResultadoSeguimiento(null, "X", null, MotivoSeguimiento.CRIBADO, "", null, HOY,
+                                    EstadoPrescripcion.ACTIVA, List.of(), List.of())).getMessage()));
         }
     }
 }

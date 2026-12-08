@@ -76,10 +76,12 @@ class PlanSeguimientoServiceAuditadoTest {
         error = new SecurityException("No");
         IPlanSeguimientoService auditado = new PlanSeguimientoServiceAuditado(real, auditoria);
         // Ejecutar
-        assertThrows(SecurityException.class, () -> auditado.consultarPlan("MED-1"));
-        // Comprobar
+        SecurityException e = assertThrows(SecurityException.class, () -> auditado.consultarPlan("MED-1"));
+        // Comprobar: llega la misma excepción, con su mensaje
         AccesoClinico traza = registro.obtenerTodas().get(0);
         assertAll(
+                () -> assertSame(error, e),
+                () -> assertEquals("No", e.getMessage()),
                 () -> assertEquals(ResultadoAcceso.DENEGADO, traza.resultado()),
                 () -> assertEquals("MED-1", traza.idUsuario()),
                 () -> assertEquals("MED-1", traza.idPaciente()),
@@ -93,8 +95,10 @@ class PlanSeguimientoServiceAuditadoTest {
         error = new IllegalStateException("Fallo");
         IPlanSeguimientoService auditado = new PlanSeguimientoServiceAuditado(real, auditoria);
         // Ejecutar
-        assertThrows(IllegalStateException.class, () -> auditado.consultarPlan("PAC-3"));
+        IllegalStateException e = assertThrows(IllegalStateException.class, () -> auditado.consultarPlan("PAC-3"));
         // Comprobar
-        assertTrue(registro.obtenerTodas().isEmpty());
+        assertAll(
+                () -> assertEquals("Fallo", e.getMessage()),
+                () -> assertTrue(registro.obtenerTodas().isEmpty()));
     }
 }

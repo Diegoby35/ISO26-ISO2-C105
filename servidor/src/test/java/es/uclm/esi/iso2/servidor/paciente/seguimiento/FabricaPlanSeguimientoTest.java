@@ -78,7 +78,8 @@ class FabricaPlanSeguimientoTest {
         assertAll(
                 () -> assertEquals(List.of(FabricaPlanSeguimiento.SEGUIMIENTO_DE_OTRO_PACIENTE),
                         plan.seguimientos().stream().map(ResultadoSeguimiento::idPrescripcion).toList()),
-                () -> assertThrows(SecurityException.class, () -> servicio.consultarPlan("MED-1")));
+                () -> assertEquals("Solo un paciente identificado puede consultar su plan de seguimiento.",
+                        assertThrows(SecurityException.class, () -> servicio.consultarPlan("MED-1")).getMessage()));
     }
 
     @Test

@@ -1910,7 +1910,7 @@
 - **`paciente/seguimiento/RespuestaPlanSeguimiento.java`**
     - L18: `p u b l i c s t a t i c R e s p u e s t a P l a n S e g u i m i e n t o c o n P l a n ( R e s u l t a ...`
     - L22: `p u b l i c s t a t i c R e s p u e s t a P l a n S e g u i m i e n t o e r r o r ( T i p o E r r o r ...`
-    - L26: `p u b l i c b o o l e a n e s C o r r e c t a ( )`
+    - L27: `p u b l i c b o o l e a n e s C o r r e c t a ( )`
 - **`paciente/seguimiento/VistaPlanSeguimientoHtml.java`**
     - L33: `p r i v a t e V i s t a P l a n S e g u i m i e n t o H t m l ( )`
     - L37: `p u b l i c s t a t i c S t r i n g e n l a c e P l a n ( S t r i n g i d P a c i e n t e )`

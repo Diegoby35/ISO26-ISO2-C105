@@ -16,11 +16,12 @@ public record RespuestaPlanSeguimiento(ResultadoPlanSeguimiento plan, TipoError 
     }
 
     public static RespuestaPlanSeguimiento conPlan(ResultadoPlanSeguimiento plan) {
-        return new RespuestaPlanSeguimiento(Objects.requireNonNull(plan), null, null);
+        return new RespuestaPlanSeguimiento(Objects.requireNonNull(plan, "El plan es obligatorio"), null, null);
     }
 
     public static RespuestaPlanSeguimiento error(TipoError tipo, String mensaje) {
-        return new RespuestaPlanSeguimiento(null, Objects.requireNonNull(tipo), mensaje == null ? "" : mensaje);
+        return new RespuestaPlanSeguimiento(null, Objects.requireNonNull(tipo, "El tipo de error es obligatorio"),
+                mensaje == null ? "" : mensaje);
     }
 
     public boolean esCorrecta() {
