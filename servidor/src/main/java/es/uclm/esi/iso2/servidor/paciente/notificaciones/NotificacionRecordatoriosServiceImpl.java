@@ -9,6 +9,7 @@ import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
 import es.uclm.esi.iso2.servidor.cita.TipoCita;
 import es.uclm.esi.iso2.servidor.notificacion.CanalNotificacion;
 import es.uclm.esi.iso2.servidor.notificacion.EstadoNotificacion;
+import es.uclm.esi.iso2.servidor.notificacion.IEnvioNotificaciones;
 import es.uclm.esi.iso2.servidor.notificacion.INotificacionCitaRepository;
 import es.uclm.esi.iso2.servidor.notificacion.NotificacionCita;
 import es.uclm.esi.iso2.servidor.paciente.FichaPaciente;
@@ -24,10 +25,18 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Implementación del servicio de notificaciones y recordatorios de citas (CU05). */
+/**
+ * Implementación del servicio de notificaciones y recordatorios de citas (CU05, D-43). El envío por cada canal
+ * lo hace un {@link IEnvioNotificaciones} (D-04), así que el servicio no depende de ningún sistema externo.
+ */
 public class NotificacionRecordatoriosServiceImpl implements INotificacionRecordatoriosService {
 
     public static final int ANTELACION_HORAS_POR_DEFECTO = 24;
+    /** Mismo error para una cita que no existe y para una de otro paciente: no revela qué citas existen. */
+    public static final String CITA_NO_ENCONTRADA = "No tiene ninguna cita con ese identificador.";
+    /** Mismo error para un recordatorio que no existe, uno de otro paciente o uno que aún no se ha enviado. */
+    public static final String NOTIFICACION_NO_ENCONTRADA = "No tiene ningún recordatorio con ese identificador.";
+    public static final String ACCESO_DENEGADO = "Acceso denegado: solo el propio paciente puede consultar sus recordatorios";
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy 'a las' HH:mm");
 
     private final ICitaRepository citaRepository;
@@ -35,6 +44,7 @@ public class NotificacionRecordatoriosServiceImpl implements INotificacionRecord
     private final ISolicitudRepository solicitudRepository;
     private final ICatalogoPruebas catalogoPruebas;
     private final INotificacionCitaRepository notificacionRepository;
+    private final IEnvioNotificaciones envio;
     private final Clock clock;
 
     public NotificacionRecordatoriosServiceImpl(
@@ -43,12 +53,14 @@ public class NotificacionRecordatoriosServiceImpl implements INotificacionRecord
             ISolicitudRepository solicitudRepository,
             ICatalogoPruebas catalogoPruebas,
             INotificacionCitaRepository notificacionRepository,
+            IEnvioNotificaciones envio,
             Clock clock) {
         this.citaRepository = Objects.requireNonNull(citaRepository);
         this.pacienteRepository = Objects.requireNonNull(pacienteRepository);
         this.solicitudRepository = Objects.requireNonNull(solicitudRepository);
         this.catalogoPruebas = Objects.requireNonNull(catalogoPruebas);
         this.notificacionRepository = Objects.requireNonNull(notificacionRepository);
+        this.envio = Objects.requireNonNull(envio);
         this.clock = Objects.requireNonNull(clock);
     }
 
@@ -175,6 +187,7 @@ public class NotificacionRecordatoriosServiceImpl implements INotificacionRecord
                 .orElseThrow(() -> new IllegalArgumentException("No existe el paciente destinatario"));
         validarContactoParaCanal(paciente, notificacion.canal());
 
+        envio.enviar(notificacion, paciente);
         NotificacionCita enviada = notificacion.marcarEnviada(LocalDateTime.now(clock));
         notificacionRepository.guardar(enviada);
         return ResultadoNotificacionCita.desde(enviada);
@@ -193,6 +206,10 @@ public class NotificacionRecordatoriosServiceImpl implements INotificacionRecord
         List<ResultadoNotificacionCita> procesadas = new ArrayList<>();
 
         for (Cita cita : citaRepository.obtenerTodas()) {
+            if (cita.getEstado() == EstadoCita.CANCELADA) {
+                anularPendientes(cita.getId());
+                continue;
+            }
             if (cita.getEstado() != EstadoCita.PROGRAMADA && cita.getEstado() != EstadoCita.REPROGRAMADA) {
                 continue;
             }
@@ -226,18 +243,31 @@ public class NotificacionRecordatoriosServiceImpl implements INotificacionRecord
     @Override
     public List<ResultadoNotificacionCita> recibirRecordatorios(String idSolicitante, String idPaciente) {
         verificarAccesoPaciente(idSolicitante, idPaciente);
-        List<NotificacionCita> lista = notificacionRepository.buscarPorPaciente(idPaciente.trim());
-        List<ResultadoNotificacionCita> resultado = new ArrayList<>();
-        for (NotificacionCita n : lista) {
-            if (n.estado() == EstadoNotificacion.ENVIADA) {
-                NotificacionCita leida = n.marcarLeida();
-                notificacionRepository.guardar(leida);
-                resultado.add(ResultadoNotificacionCita.desde(leida));
-            } else if (n.estado() == EstadoNotificacion.LEIDA) {
-                resultado.add(ResultadoNotificacionCita.desde(n));
-            }
+        // Solo lee: consultar el buzón no cambia el estado de los recordatorios (eso es marcarComoLeida).
+        return notificacionRepository.buscarPorPaciente(idPaciente.trim()).stream()
+                .filter(NotificacionRecordatoriosServiceImpl::visibleParaElPaciente)
+                .map(ResultadoNotificacionCita::desde)
+                .toList();
+    }
+
+    @Override
+    public ResultadoNotificacionCita marcarComoLeida(String idSolicitante, String idNotificacion) {
+        if (idSolicitante == null || idSolicitante.isBlank()) {
+            throw new SecurityException(ACCESO_DENEGADO);
         }
-        return List.copyOf(resultado);
+        if (idNotificacion == null || idNotificacion.isBlank()) {
+            throw new IllegalArgumentException("El identificador del recordatorio es obligatorio");
+        }
+        String paciente = idSolicitante.trim();
+        NotificacionCita notificacion = notificacionRepository.buscarPorId(idNotificacion.trim())
+                .filter(n -> n.idPaciente().equals(paciente) && visibleParaElPaciente(n))
+                .orElseThrow(() -> new IllegalArgumentException(NOTIFICACION_NO_ENCONTRADA));
+        if (notificacion.estado() == EstadoNotificacion.LEIDA) {
+            return ResultadoNotificacionCita.desde(notificacion);
+        }
+        NotificacionCita leida = notificacion.marcarLeida();
+        notificacionRepository.guardar(leida);
+        return ResultadoNotificacionCita.desde(leida);
     }
 
     @Override
@@ -247,12 +277,26 @@ public class NotificacionRecordatoriosServiceImpl implements INotificacionRecord
         if (idCita == null || idCita.isBlank()) {
             throw new IllegalArgumentException("El identificador de la cita es obligatorio");
         }
+        // Primero la titularidad: una cita que no existe y una de otro paciente dan el mismo error.
+        String paciente = idPaciente.trim();
         Cita cita = citaRepository.buscarPorId(idCita.trim())
-                .orElseThrow(() -> new IllegalArgumentException("No existe la cita indicada: " + idCita));
-        if (!cita.getIdPaciente().equals(idPaciente.trim())) {
-            throw new SecurityException("El paciente no tiene permiso para consultar las instrucciones de una cita ajena");
-        }
+                .filter(c -> paciente.equals(c.getIdPaciente()))
+                .orElseThrow(() -> new IllegalArgumentException(CITA_NO_ENCONTRADA));
         return obtenerInstruccionesAsociadas(cita.getId());
+    }
+
+    /** Anula los recordatorios todavía sin enviar de una cita cancelada (por el paciente, CU04, o por admisión, CU26). */
+    private void anularPendientes(String idCita) {
+        for (NotificacionCita notificacion : notificacionRepository.buscarPorCita(idCita)) {
+            if (notificacion.estado() == EstadoNotificacion.PROGRAMADA) {
+                notificacionRepository.guardar(notificacion.marcarCancelada());
+            }
+        }
+    }
+
+    /** El paciente solo ve los recordatorios que ya se le han enviado (los programados y anulados no). */
+    private static boolean visibleParaElPaciente(NotificacionCita notificacion) {
+        return notificacion.estado() == EstadoNotificacion.ENVIADA || notificacion.estado() == EstadoNotificacion.LEIDA;
     }
 
     private void verificarAccesoPaciente(String idSolicitante, String idPaciente) {
@@ -260,7 +304,7 @@ public class NotificacionRecordatoriosServiceImpl implements INotificacionRecord
             throw new IllegalArgumentException("El identificador del paciente es obligatorio");
         }
         if (idSolicitante == null || idSolicitante.isBlank() || !idSolicitante.trim().equals(idPaciente.trim())) {
-            throw new SecurityException("Acceso denegado: solo el propio paciente puede consultar sus recordatorios");
+            throw new SecurityException(ACCESO_DENEGADO);
         }
         if (pacienteRepository.buscarPorId(idPaciente.trim()).isEmpty()) {
             throw new IllegalArgumentException("No existe el paciente indicado: " + idPaciente);

@@ -143,18 +143,19 @@ class AplicacionClienteWebTest {
         }
 
         @Test
-        @DisplayName("CU05 publica el buzón de recordatorios del paciente y procesa los de las citas compartidas")
+        @DisplayName("CU05 publica el buzón del paciente, sin botón para procesar, y no hay ruta para procesar a mano")
         void notificacionesCu05() throws IOException, InterruptedException {
             // Ejecutar
-            HttpResponse<String> buzon = get("/notificaciones-citas?paciente=PAC-1");
-            HttpResponse<String> procesar = post("/notificaciones-citas/procesar",
-                    "paciente=PAC-1&antelacion=24&canal=APP_MOVIL");
+            HttpResponse<String> buzon = get("/notificaciones-citas?paciente=PAC-3");
+            HttpResponse<String> instrucciones = get("/notificaciones-citas?paciente=PAC-3&cita=CITA-CU04-1");
+            HttpResponse<String> leidaAjena = post("/notificaciones-citas/leida", "paciente=PAC-3&notificacion=NOTIF-X");
             // Comprobar
             assertAll(
                     () -> assertEquals(200, buzon.statusCode()),
                     () -> assertTrue(buzon.body().contains("Notificaciones y recordatorios de citas (CU05)")),
-                    () -> assertEquals(200, procesar.statusCode()),
-                    () -> assertTrue(procesar.body().contains("Procesados:")));
+                    () -> assertFalse(buzon.body().contains("procesar")),
+                    () -> assertTrue(instrucciones.body().contains("Instrucciones de preparación de la cita CITA-CU04-1")),
+                    () -> assertTrue(leidaAjena.body().contains("No tiene ningún recordatorio con ese identificador.")));
         }
 
         @Test
