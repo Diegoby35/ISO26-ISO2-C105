@@ -36,6 +36,8 @@ public class ConsultaInformesServiceImpl implements IConsultaInformesService {
     static final String PRUEBA_AJENA = "La prueba indicada no existe o no es de un paciente a su cargo";
     static final String PACIENTE_AJENO = "El paciente indicado no existe o no está a su cargo";
     static final String SIN_INFORME_FIRMADO = "La prueba todavía no tiene un informe firmado";
+    static final String ESTUDIO_DE_OTRO_PACIENTE = "El estudio del PACS no corresponde al paciente del informe";
+    static final String ESTUDIO_DE_OTRA_PRUEBA = "El estudio del PACS no corresponde a la prueba del informe";
 
     private static final Comparator<ResumenInforme> MAS_RECIENTE_PRIMERO = Comparator
             .comparing(ResumenInforme::fechaRealizacion, Comparator.reverseOrder())
@@ -113,10 +115,15 @@ public class ConsultaInformesServiceImpl implements IConsultaInformesService {
         if (estudio.isEmpty()) {
             return ResultadoImagenes.sinEstudio(resumen);
         }
-        if (!estudio.get().idPaciente().equals(resumen.idPaciente())) {
-            throw new IllegalStateException("El estudio del PACS no corresponde al paciente del informe");
+        // El PACS es un sistema externo: no se muestran imágenes que no sean de esta prueba y de este paciente.
+        EstudioImagen encontrado = estudio.get();
+        if (!encontrado.idPaciente().equals(resumen.idPaciente())) {
+            throw new IllegalStateException(ESTUDIO_DE_OTRO_PACIENTE);
         }
-        return ResultadoImagenes.conEstudio(resumen, estudio.get());
+        if (!encontrado.idCita().equals(resumen.idCita())) {
+            throw new IllegalStateException(ESTUDIO_DE_OTRA_PRUEBA);
+        }
+        return ResultadoImagenes.conEstudio(resumen, encontrado);
     }
 
     @Override

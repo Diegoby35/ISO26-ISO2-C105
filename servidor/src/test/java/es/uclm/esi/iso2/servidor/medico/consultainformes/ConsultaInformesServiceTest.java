@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -38,6 +39,7 @@ import es.uclm.esi.iso2.servidor.informe.IInformeRepository;
 import es.uclm.esi.iso2.servidor.informe.Informe;
 import es.uclm.esi.iso2.servidor.informe.InformeRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.integracion.pacs.EstudioImagen;
+import es.uclm.esi.iso2.servidor.integracion.pacs.IRisPacs;
 import es.uclm.esi.iso2.servidor.integracion.pacs.RisPacsSimulado;
 import es.uclm.esi.iso2.servidor.integracion.pacs.SerieImagen;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.IControlAccesoMedico;
@@ -393,6 +395,17 @@ class ConsultaInformesServiceTest {
             IllegalStateException error = assertThrows(IllegalStateException.class,
                     () -> servicio.consultarImagenes(MEDICO, "C1"));
             assertEquals("El estudio del PACS no corresponde al paciente del informe", error.getMessage());
+        }
+
+        @Test
+        @DisplayName("Conjetura de errores: un estudio del PACS de otra prueba del mismo paciente no se muestra")
+        void estudioDeOtraPrueba() {
+            IRisPacs pacsEquivocado = idCita -> Optional.of(estudio("OTRA", "PAC-1"));
+            ConsultaInformesServiceImpl conPacsEquivocado = new ConsultaInformesServiceImpl(controlAcceso, pacientes,
+                    citas, solicitudes, realizaciones, informes, CATALOGO, pacsEquivocado);
+            IllegalStateException error = assertThrows(IllegalStateException.class,
+                    () -> conPacsEquivocado.consultarImagenes(MEDICO, "C1"));
+            assertEquals("El estudio del PACS no corresponde a la prueba del informe", error.getMessage());
         }
     }
 

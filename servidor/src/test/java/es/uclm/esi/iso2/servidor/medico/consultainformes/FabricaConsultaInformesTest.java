@@ -8,17 +8,22 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import es.uclm.esi.iso2.servidor.administracion.pacientes.FabricaGestionPacientes;
 import es.uclm.esi.iso2.servidor.catalogo.CatalogoPruebasEnMemoria;
+import es.uclm.esi.iso2.servidor.catalogo.Modalidad;
 import es.uclm.esi.iso2.servidor.cita.CitaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
 import es.uclm.esi.iso2.servidor.informe.IInformeRepository;
 import es.uclm.esi.iso2.servidor.informe.InformeRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.integracion.pacs.EstudioImagen;
+import es.uclm.esi.iso2.servidor.integracion.pacs.IRisPacs;
 import es.uclm.esi.iso2.servidor.integracion.pacs.RisPacsSimulado;
+import es.uclm.esi.iso2.servidor.integracion.pacs.SerieImagen;
 import es.uclm.esi.iso2.servidor.medico.informes.FabricaCreacionInformes;
 import es.uclm.esi.iso2.servidor.paciente.IPacienteRepository;
 import es.uclm.esi.iso2.servidor.realizacion.IRealizacionRepository;
@@ -41,6 +46,24 @@ class FabricaConsultaInformesTest {
                 .stream().map(ResumenInforme::idCita).toList();
         assertEquals(List.of(FabricaConsultaInformes.PRUEBA_CON_IMAGENES, FabricaConsultaInformes.PRUEBA_SIN_IMAGENES),
                 citas);
+    }
+
+    @Test
+    @DisplayName("Con otro adaptador del RIS/PACS (el real del CU36), las imágenes las da ese adaptador")
+    void otroAdaptadorDelPacs() {
+        EstudioImagen delAdaptador = new EstudioImagen("1.2.3.9", FabricaConsultaInformes.PRUEBA_CON_IMAGENES, "PAC-1",
+                Modalidad.RADIOGRAFIA, HOY.atTime(9, 0), "Estudio del adaptador",
+                List.of(new SerieImagen("1.2.3.9.1", 1, "PA", 1)));
+        IRisPacs adaptador = idCita -> FabricaConsultaInformes.PRUEBA_CON_IMAGENES.equals(idCita)
+                ? Optional.of(delAdaptador) : Optional.empty();
+        IConsultaInformesService servicio = FabricaConsultaInformes.crearConDatosDeEjemplo(new CitaRepositoryEnMemoria(),
+                new SolicitudRepositoryEnMemoria(), new RealizacionRepositoryEnMemoria(), new InformeRepositoryEnMemoria(),
+                FabricaGestionPacientes.repositorioDeEjemplo(), RELOJ, CatalogoPruebasEnMemoria.conDatosDeEjemplo(),
+                adaptador);
+        String medico = FabricaConsultaInformes.MEDICO_EJEMPLO;
+
+        assertEquals(delAdaptador, servicio.consultarImagenes(medico, FabricaConsultaInformes.PRUEBA_CON_IMAGENES).estudio());
+        assertFalse(servicio.consultarImagenes(medico, FabricaConsultaInformes.PRUEBA_SIN_IMAGENES).hayEstudio());
     }
 
     @Test

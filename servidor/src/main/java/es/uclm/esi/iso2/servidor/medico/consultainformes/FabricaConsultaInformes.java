@@ -20,6 +20,7 @@ import es.uclm.esi.iso2.servidor.informe.IInformeRepository;
 import es.uclm.esi.iso2.servidor.informe.Informe;
 import es.uclm.esi.iso2.servidor.informe.InformeRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.integracion.pacs.EstudioImagen;
+import es.uclm.esi.iso2.servidor.integracion.pacs.IRisPacs;
 import es.uclm.esi.iso2.servidor.integracion.pacs.RisPacsSimulado;
 import es.uclm.esi.iso2.servidor.integracion.pacs.SerieImagen;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.ControlAccesoMedicoEnMemoria;
@@ -68,7 +69,8 @@ public final class FabricaConsultaInformes {
 
     /**
      * Servicio sobre los repositorios compartidos con el CU18 y el CU20 (los informes que se firman allí se ven
-     * aquí), con el registro de pacientes del CU23/CU24 y con el RIS/PACS que se indique.
+     * aquí), con el registro de pacientes del CU23/CU24 y con el RIS/PACS que se indique. Con el simulado se le
+     * registran los estudios de ejemplo; con otro adaptador (el real del CU36), los estudios los da ese sistema.
      */
     public static IConsultaInformesService crearConDatosDeEjemplo(ICitaRepository citas,
                                                                   ISolicitudRepository solicitudes,
@@ -76,22 +78,34 @@ public final class FabricaConsultaInformes {
                                                                   IInformeRepository informes,
                                                                   IPacienteRepository pacientes, Clock reloj,
                                                                   ICatalogoPruebas catalogo,
-                                                                  RisPacsSimulado risPacs) {
+                                                                  IRisPacs risPacs) {
         LocalDate hoy = LocalDate.now(reloj);
-        radiografiaConImagenes(citas, solicitudes, realizaciones, informes, risPacs, hoy.minusDays(5));
+        radiografiaConImagenes(citas, solicitudes, realizaciones, informes, hoy.minusDays(5));
         tacConDosVersiones(citas, solicitudes, realizaciones, informes, hoy.minusDays(40));
-        risPacs.registrarEstudio(new EstudioImagen("1.2.826.0.1.3680043.10.1019.3", "CITA-EJ-7", "PAC-2",
-                Modalidad.MAMOGRAFIA, hoy.minusDays(2).atTime(12, 5), "Mamografía bilateral de cribado",
-                List.of(new SerieImagen("1.2.826.0.1.3680043.10.1019.3.1", 1, "Craneocaudal (CC)", 2),
-                        new SerieImagen("1.2.826.0.1.3680043.10.1019.3.2", 2, "Oblicua mediolateral (MLO)", 2))));
+        if (risPacs instanceof RisPacsSimulado simulado) {
+            estudiosDeEjemplo(simulado, hoy);
+        }
         return new ConsultaInformesServiceImpl(
                 new ControlAccesoMedicoEnMemoria(Set.of(MEDICO_EJEMPLO, OTRO_MEDICO_EJEMPLO)), pacientes, citas,
                 solicitudes, realizaciones, informes, catalogo, risPacs);
     }
 
+    /** Estudios del PACS simulado: la radiografía del CU19 y la mamografía del CU18 ({@code CITA-EJ-7}). */
+    private static void estudiosDeEjemplo(RisPacsSimulado risPacs, LocalDate hoy) {
+        LocalDate diaRadiografia = hoy.minusDays(5);
+        risPacs.registrarEstudio(new EstudioImagen("1.2.826.0.1.3680043.10.1019.1", PRUEBA_CON_IMAGENES, "PAC-1",
+                Modalidad.RADIOGRAFIA, diaRadiografia.atTime(9, 40), "Radiografía de tórax PA y lateral",
+                List.of(new SerieImagen("1.2.826.0.1.3680043.10.1019.1.1", 1, "Posteroanterior (PA)", 1),
+                        new SerieImagen("1.2.826.0.1.3680043.10.1019.1.2", 2, "Lateral", 1))));
+        risPacs.registrarEstudio(new EstudioImagen("1.2.826.0.1.3680043.10.1019.3", "CITA-EJ-7", "PAC-2",
+                Modalidad.MAMOGRAFIA, hoy.minusDays(2).atTime(12, 5), "Mamografía bilateral de cribado",
+                List.of(new SerieImagen("1.2.826.0.1.3680043.10.1019.3.1", 1, "Craneocaudal (CC)", 2),
+                        new SerieImagen("1.2.826.0.1.3680043.10.1019.3.2", 2, "Oblicua mediolateral (MLO)", 2))));
+    }
+
     private static void radiografiaConImagenes(ICitaRepository citas, ISolicitudRepository solicitudes,
                                                IRealizacionRepository realizaciones, IInformeRepository informes,
-                                               RisPacsSimulado risPacs, LocalDate dia) {
+                                               LocalDate dia) {
         LocalDateTime realizada = dia.atTime(9, 40);
         solicitudes.guardar(new SolicitudPruebaDiagnostica("SOL-CU19-1", "PAC-1", MEDICO_EJEMPLO, "RX-TORAX",
                 "Tos persistente de tres semanas", "Descartar neumonía", Prioridad.ORDINARIA,
@@ -104,10 +118,6 @@ public final class FabricaConsultaInformes {
                 EstadoInforme.FIRMADO, "Campos pulmonares sin condensaciones ni derrame pleural",
                 "Radiografía de tórax sin hallazgos patológicos", "Control clínico; repetir si persiste la tos",
                 MEDICO_EJEMPLO, dia.atTime(12, 0), dia.atTime(12, 0)));
-        risPacs.registrarEstudio(new EstudioImagen("1.2.826.0.1.3680043.10.1019.1", PRUEBA_CON_IMAGENES, "PAC-1",
-                Modalidad.RADIOGRAFIA, realizada, "Radiografía de tórax PA y lateral",
-                List.of(new SerieImagen("1.2.826.0.1.3680043.10.1019.1.1", 1, "Posteroanterior (PA)", 1),
-                        new SerieImagen("1.2.826.0.1.3680043.10.1019.1.2", 2, "Lateral", 1))));
     }
 
     private static void tacConDosVersiones(ICitaRepository citas, ISolicitudRepository solicitudes,
