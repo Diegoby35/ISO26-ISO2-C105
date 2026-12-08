@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 import es.uclm.esi.iso2.cliente.web.paciente.citas.RespuestaCitasPaciente.TipoError;
+import es.uclm.esi.iso2.cliente.web.paciente.confirmaciones.VistaConfirmacionCitasHtml;
 import es.uclm.esi.iso2.servidor.cita.EstadoCita;
 import es.uclm.esi.iso2.servidor.cita.TipoCita;
 import es.uclm.esi.iso2.servidor.paciente.citas.ResultadoCita;
@@ -21,7 +22,8 @@ import es.uclm.esi.iso2.servidor.paciente.citas.ResultadoCitasProgramadas;
 /**
  * HTML del CU01 - Consulta de citas programadas. Las citas se muestran en tres bloques (próximas, realizadas y
  * otras) para distinguir de un vistazo las futuras de las realizadas (CA3), con su fecha, hora, lugar, tipo de
- * prueba y estado (CA2). Todo dato externo pasa por {@code escapar}. Solo muestra lo que envía el servidor (D-05).
+ * prueba y estado (CA2). Las citas que el paciente ha confirmado en el CU02 llevan «Confirmada» junto al estado
+ * (D-45). Todo dato externo pasa por {@code escapar}. Solo muestra lo que envía el servidor (D-05).
  */
 public final class VistaCitasPacienteHtml {
 
@@ -67,6 +69,8 @@ public final class VistaCitasPacienteHtml {
         }
         ResultadoCitasProgramadas citas = respuesta.citas();
         return html.append("<p>Paciente: <strong>").append(escapar(citas.idPaciente())).append("</strong></p>\n")
+                .append("<p><a href=\"").append(VistaConfirmacionCitasHtml.enlaceConfirmarCitas(citas.idPaciente()))
+                .append("\">Confirmar mis próximas citas (CU02)</a></p>\n")
                 .append(formularioFiltros(idPaciente, filtros))
                 .append(bloque("Próximas citas", citas.proximas(), "No tiene citas próximas."))
                 .append(bloque("Citas realizadas", citas.realizadas(), "No tiene citas realizadas."))
@@ -111,6 +115,7 @@ public final class VistaCitasPacienteHtml {
                     .append("</td><td>").append(escapar(cita.lugar()))
                     .append("</td><td>").append(escapar(cita.tipoPrueba()))
                     .append("</td><td>").append(ESTADOS.get(cita.estado()))
+                    .append(cita.confirmada() ? " · Confirmada" : "")
                     .append("</td></tr>\n");
         }
         return html.append("</tbody></table>\n").toString();
