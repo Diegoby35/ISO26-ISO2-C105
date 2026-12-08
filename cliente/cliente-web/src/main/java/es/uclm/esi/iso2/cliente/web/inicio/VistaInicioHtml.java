@@ -25,6 +25,7 @@ import es.uclm.esi.iso2.cliente.web.medico.seguimiento.VistaSeguimientoHtml;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.ConsultaSolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.VistaGestionSolicitudesHtml;
+import es.uclm.esi.iso2.cliente.web.paciente.notificaciones.NotificacionesHttp;
 import es.uclm.esi.iso2.cliente.web.paciente.cancelaciones.VistaCancelacionesPacienteHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.historial.VistaHistorialPruebasHtml;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
@@ -51,6 +52,8 @@ public final class VistaInicioHtml {
         return cabecera("Radiodiagnóstico SESCAM")
                 + "<p>Cliente web con comunicación simulada con el servidor (D-13). El usuario se indica en cada "
                 + "formulario mientras no exista el inicio de sesión (SSO simulado).</p>\n"
+                + seccion("Paciente", enlace(NotificacionesHttp.RUTA_NOTIFICACIONES + "?paciente=PAC-1",
+                        "CU05 - Recibir recordatorios de mis citas e instrucciones de preparación"))
                 + seccion("Paciente (" + FabricaHistorialPruebas.PACIENTE_EJEMPLO + ")",
                         enlace(VistaCancelacionesPacienteHtml.enlaceCancelarCitas(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
                                 "CU04 - Cancelar una de mis citas")

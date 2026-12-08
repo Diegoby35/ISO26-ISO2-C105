@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.concurrent.TimeUnit;
 
 import com.sun.net.httpserver.HttpServer;
 
@@ -50,6 +51,8 @@ import es.uclm.esi.iso2.cliente.web.medico.solicitudes.GestionSolicitudesControl
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.GestionSolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudPruebaControlador;
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
+import es.uclm.esi.iso2.cliente.web.paciente.notificaciones.NotificacionesControlador;
+import es.uclm.esi.iso2.cliente.web.paciente.notificaciones.NotificacionesHttp;
 import es.uclm.esi.iso2.cliente.web.paciente.cancelaciones.CancelacionesPacienteControlador;
 import es.uclm.esi.iso2.cliente.web.paciente.cancelaciones.CancelacionesPacienteHttp;
 import es.uclm.esi.iso2.cliente.web.paciente.historial.HistorialPruebasControlador;
@@ -84,6 +87,7 @@ import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionCitasAdminServiceA
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionListaEsperaServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionPacientesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionSolicitudesServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.NotificacionRecordatoriosServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.HistorialPruebasServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.PrescripcionSeguimientoServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.RegistroIncidenciasServiceAuditado;
@@ -113,11 +117,17 @@ import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaConsultaSolicitudes;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaGestionSolicitudes;
 import es.uclm.esi.iso2.servidor.medico.solicitudes.FabricaSolicitudPruebas;
 import es.uclm.esi.iso2.servidor.paciente.IPacienteRepository;
+import es.uclm.esi.iso2.servidor.paciente.notificaciones.FabricaNotificacionRecordatorios;
+import es.uclm.esi.iso2.servidor.paciente.notificaciones.INotificacionRecordatoriosService;
+import es.uclm.esi.iso2.servidor.paciente.notificaciones.NotificacionRecordatoriosServiceImpl;
+import es.uclm.esi.iso2.servidor.paciente.notificaciones.TemporizadorRecordatoriosCitas;
 import es.uclm.esi.iso2.servidor.paciente.cancelaciones.FabricaCancelacionCitasPaciente;
 import es.uclm.esi.iso2.servidor.paciente.historial.FabricaHistorialPruebas;
 import es.uclm.esi.iso2.servidor.realizacion.IRealizacionRepository;
 import es.uclm.esi.iso2.servidor.realizacion.RealizacionRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.necesidadcita.NecesidadCitaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.notificacion.CanalNotificacion;
+import es.uclm.esi.iso2.servidor.notificacion.NotificacionCitaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.seguimiento.IPrescripcionSeguimientoRepository;
 import es.uclm.esi.iso2.servidor.seguimiento.PrescripcionSeguimientoRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
@@ -137,10 +147,24 @@ public final class AplicacionClienteWeb {
     static final int PUERTO_POR_DEFECTO = 8080;
     /** Cada cuánto evalúa el temporizador del CU13 las prescripciones de seguimiento. */
     static final Duration PERIODO_GENERACION_SEGUIMIENTO = Duration.ofHours(1);
+    /** Cada cuánto procesa el temporizador del CU05 los recordatorios de las citas próximas. */
+    static final Duration PERIODO_RECORDATORIOS_CITAS = Duration.ofHours(1);
 
     private static HttpServer servidorEnMarcha;
-    /** Temporizador del CU13 de la última aplicación arrancada; {@link #detener()} lo para con el servidor. */
-    private static TemporizadorGeneracionSeguimiento temporizadorEnMarcha;
+    /** Temporizadores (CU13 y CU05) de la última aplicación arrancada; {@link #detener()} los para con el servidor. */
+    private static Temporizadores temporizadoresEnMarcha;
+
+    /**
+     * Temporizadores que arranca {@link #registrarRutas(HttpServer, Clock)}: el de generación de citas de
+     * seguimiento (CU13, D-34) y el de recordatorios de citas (CU05, D-39). Se paran juntos.
+     */
+    record Temporizadores(TemporizadorGeneracionSeguimiento seguimiento, TemporizadorRecordatoriosCitas recordatorios) {
+
+        void detener() {
+            seguimiento.detener();
+            recordatorios.detener();
+        }
+    }
 
     private AplicacionClienteWeb() {
     }
@@ -151,16 +175,21 @@ public final class AplicacionClienteWeb {
                 + PaginaHtml.RUTA_INICIO);
     }
 
-    /** Para el servidor arrancado por {@link #main(String[])}, si lo hay, y el temporizador del CU13. */
+    /** Para el servidor arrancado por {@link #main(String[])}, si lo hay, y los temporizadores del CU13 y del CU05. */
     static synchronized void detener() {
         if (servidorEnMarcha != null) {
             servidorEnMarcha.stop(0);
             servidorEnMarcha = null;
         }
-        if (temporizadorEnMarcha != null) {
-            temporizadorEnMarcha.detener();
-            temporizadorEnMarcha = null;
+        if (temporizadoresEnMarcha != null) {
+            temporizadoresEnMarcha.detener();
+            temporizadoresEnMarcha = null;
         }
+    }
+
+    /** Temporizadores de la última aplicación arrancada, o null si se pararon (para los tests). */
+    static synchronized Temporizadores temporizadoresEnMarcha() {
+        return temporizadoresEnMarcha;
     }
 
     /** Puerto indicado en el primer argumento o, si no hay, el puerto por defecto. */
@@ -174,18 +203,18 @@ public final class AplicacionClienteWeb {
      */
     static HttpServer iniciar(int puerto, Clock reloj) throws IOException {
         HttpServer servidor = HttpServer.create(new InetSocketAddress("localhost", puerto), 0);
-        TemporizadorGeneracionSeguimiento temporizador = registrarRutas(servidor, reloj);
+        Temporizadores temporizadores = registrarRutas(servidor, reloj);
         servidor.start();
-        guardarTemporizador(temporizador);
+        guardarTemporizadores(temporizadores);
         return servidor;
     }
 
-    /** Guarda el temporizador para pararlo en {@link #detener()}; si había otro anterior, lo para. */
-    private static synchronized void guardarTemporizador(TemporizadorGeneracionSeguimiento temporizador) {
-        if (temporizadorEnMarcha != null) {
-            temporizadorEnMarcha.detener();
+    /** Guarda los temporizadores para pararlos en {@link #detener()}; si había otros anteriores, los para. */
+    private static synchronized void guardarTemporizadores(Temporizadores temporizadores) {
+        if (temporizadoresEnMarcha != null) {
+            temporizadoresEnMarcha.detener();
         }
-        temporizadorEnMarcha = temporizador;
+        temporizadoresEnMarcha = temporizadores;
     }
 
     /**
@@ -206,15 +235,18 @@ public final class AplicacionClienteWeb {
      * mismas prescripciones: se evalúan con un temporizador y, a mano, con el botón de la pantalla (D-34). El
      * CU21 usa las mismas citas, solicitudes y catálogo que el CU20, para registrar incidencias de las pruebas
      * que realiza el médico, y se audita con su decorador (D-35). El CU24 da de baja sobre las mismas fichas que
+     * el CU23, así que el paciente deja de salir en su listado al momento, y se audita con su decorador (D-37).
+     * El CU05 saca los recordatorios de esas mismas citas, pacientes, solicitudes y catálogo: un temporizador los
+     * programa y remite y el paciente los consulta en su buzón, auditado con su decorador (D-39).
      * el CU23, así que el paciente deja de salir en su listado al momento, y se audita con su decorador (D-37). El
      * CU07 muestra al paciente las pruebas que registra el CU20 y el informe vigente que firma el CU18, con las
      * mismas citas, solicitudes, realizaciones, informes, fichas y catálogo, y se audita con su decorador (D-39). El
      * CU04 cancela sobre las mismas citas y el mismo registro de cancelaciones que el CU26, así que el administrativo
      * ve las cancelaciones del paciente y el hueco queda libre para el CU25, y se audita con su decorador (D-40).
      *
-     * @return el temporizador del CU13, ya en marcha, para que quien arranca el servidor lo pare con él
+     * @return los temporizadores del CU13 y del CU05, ya en marcha, para que quien arranca el servidor los pare con él
      */
-    static TemporizadorGeneracionSeguimiento registrarRutas(HttpServer servidor, Clock reloj) {
+    static Temporizadores registrarRutas(HttpServer servidor, Clock reloj) {
         ICitaRepository citas = new CitaRepositoryEnMemoria();
         IAgendaRepository agendas = new AgendaRepositoryEnMemoria();
         ISolicitudRepository solicitudes = new SolicitudRepositoryEnMemoria();
@@ -230,6 +262,13 @@ public final class AplicacionClienteWeb {
         IPrescripcionSeguimientoRepository prescripciones = new PrescripcionSeguimientoRepositoryEnMemoria();
         ICancelacionRepository cancelaciones = new CancelacionRepositoryEnMemoria();
         servidor.createContext(PaginaHtml.RUTA_INICIO, InicioHttp::atender);
+        // CU05 - Recepción de notificaciones y recordatorios de citas, sobre las citas compartidas y auditada
+        INotificacionRecordatoriosService notificaciones = new NotificacionRecordatoriosServiceAuditado(
+                FabricaNotificacionRecordatorios.crear(citas, pacientes, solicitudes, catalogo,
+                        new NotificacionCitaRepositoryEnMemoria(), reloj), auditoria);
+        registrar(servidor, NotificacionesHttp.RUTA_NOTIFICACIONES, new NotificacionesControlador(notificaciones),
+                NotificacionesHttp::atender);
+        TemporizadorRecordatoriosCitas recordatorios = arrancarRecordatoriosCitas(notificaciones);
         // CU04 - Solicitud de cancelación de citas por el paciente, con las mismas citas y cancelaciones que el CU26
         registrar(servidor, CancelacionesPacienteHttp.RUTA_CANCELAR_CITAS, new CancelacionesPacienteControlador(
                 new CancelacionCitasPacienteServiceAuditado(FabricaCancelacionCitasPaciente.crearConDatosDeEjemplo(
@@ -314,6 +353,15 @@ public final class AplicacionClienteWeb {
         // CU35 - Auditoría de accesos a datos clínicos
         registrar(servidor, AuditoriaHttp.RUTA_AUDITORIA, new AuditoriaControlador(
                 FabricaAuditoriaAccesos.crearConDatosDeEjemplo(accesos, reloj)), AuditoriaHttp::atender);
+        return new Temporizadores(temporizador, recordatorios);
+    }
+
+    /** Procesa los recordatorios cada {@link #PERIODO_RECORDATORIOS_CITAS}, la primera vez pasado un periodo (CU05). */
+    private static TemporizadorRecordatoriosCitas arrancarRecordatoriosCitas(INotificacionRecordatoriosService servicio) {
+        TemporizadorRecordatoriosCitas temporizador = new TemporizadorRecordatoriosCitas(servicio,
+                NotificacionRecordatoriosServiceImpl.ANTELACION_HORAS_POR_DEFECTO, CanalNotificacion.APP_MOVIL);
+        long periodo = PERIODO_RECORDATORIOS_CITAS.toMillis();
+        temporizador.iniciar(periodo, periodo, TimeUnit.MILLISECONDS);
         return temporizador;
     }
 
