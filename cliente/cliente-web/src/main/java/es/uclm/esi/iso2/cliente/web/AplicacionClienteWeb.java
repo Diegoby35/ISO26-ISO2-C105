@@ -61,6 +61,8 @@ import es.uclm.esi.iso2.cliente.web.paciente.citas.CitasPacienteControlador;
 import es.uclm.esi.iso2.cliente.web.paciente.citas.CitasPacienteHttp;
 import es.uclm.esi.iso2.cliente.web.paciente.historial.HistorialPruebasControlador;
 import es.uclm.esi.iso2.cliente.web.paciente.historial.HistorialPruebasHttp;
+import es.uclm.esi.iso2.cliente.web.paciente.seguimiento.PlanSeguimientoControlador;
+import es.uclm.esi.iso2.cliente.web.paciente.seguimiento.PlanSeguimientoHttp;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.agendas.FabricaGestionAgendaDiaria;
 import es.uclm.esi.iso2.servidor.administracion.bajas.FabricaBajaPacientes;
@@ -95,6 +97,7 @@ import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionPacientesServiceAu
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionSolicitudesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.NotificacionRecordatoriosServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.HistorialPruebasServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.PlanSeguimientoServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.PrescripcionSeguimientoServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.RegistroIncidenciasServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.RegistroRealizacionServiceAuditado;
@@ -132,6 +135,7 @@ import es.uclm.esi.iso2.servidor.paciente.notificaciones.TemporizadorRecordatori
 import es.uclm.esi.iso2.servidor.paciente.cancelaciones.FabricaCancelacionCitasPaciente;
 import es.uclm.esi.iso2.servidor.paciente.citas.FabricaConsultaCitasPaciente;
 import es.uclm.esi.iso2.servidor.paciente.historial.FabricaHistorialPruebas;
+import es.uclm.esi.iso2.servidor.paciente.seguimiento.FabricaPlanSeguimiento;
 import es.uclm.esi.iso2.servidor.realizacion.IRealizacionRepository;
 import es.uclm.esi.iso2.servidor.realizacion.RealizacionRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.necesidadcita.NecesidadCitaRepositoryEnMemoria;
@@ -253,7 +257,8 @@ public final class AplicacionClienteWeb {
      * CU20), con las mismas citas, solicitudes, fichas y catálogo, y se audita con su decorador (D-41). El CU05
      * saca los recordatorios de esas mismas citas, fichas, solicitudes y catálogo: un temporizador los programa y
      * remite (envío simulado, D-04) y el paciente los consulta en su buzón y los marca como leídos, auditado con su
-     * decorador (D-43).
+     * decorador (D-43). El CU10 muestra al paciente su plan de seguimiento sobre las mismas prescripciones del CU12 y
+     * del CU13, con el mismo catálogo y fichas, sin modificarlas, y se audita con su decorador (D-44).
      *
      * @return los temporizadores del CU13 y del CU05, ya en marcha, para que quien arranca el servidor los pare con él
      */
@@ -293,6 +298,10 @@ public final class AplicacionClienteWeb {
                 new HistorialPruebasServiceAuditado(FabricaHistorialPruebas.crearConDatosDeEjemplo(citas, solicitudes,
                         realizaciones, informes, pacientes, catalogo, reloj), auditoria, citas)),
                 HistorialPruebasHttp::atender);
+        // CU10 - Acceso a información sobre pruebas de seguimiento, sobre las prescripciones del CU12 y auditado
+        registrar(servidor, PlanSeguimientoHttp.RUTA_PLAN_SEGUIMIENTO, new PlanSeguimientoControlador(
+                new PlanSeguimientoServiceAuditado(FabricaPlanSeguimiento.crearConDatosDeEjemplo(prescripciones,
+                        catalogo, pacientes, reloj), auditoria)), PlanSeguimientoHttp::atender);
         // CU11 - Solicitud de pruebas diagnósticas
         registrar(servidor, SolicitudesHttp.RUTA_SOLICITUDES, new SolicitudPruebaControlador(new SolicitudPruebasServiceAuditado(
                 FabricaSolicitudPruebas.crearConDatosDeEjemplo(solicitudes, catalogo, pacientes), auditoria)), SolicitudesHttp::atender);
