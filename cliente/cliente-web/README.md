@@ -14,6 +14,18 @@ El paciente se identifica con su propio identificador (D-39) y solo ve sus citas
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/mis-citas?idPaciente=PAC-3> (también desde el menú del paciente). Para probarlo: filtrar por tipo, estado o fechas; poner *desde* después de *hasta* (no válido); cancelar una cita en `/cancelar-citas?idPaciente=PAC-3` (CU04) y ver que pasa a *Otras*. Un usuario que no sea paciente (por ejemplo `MED-1`) se rechaza por permisos.
 
+## CU10 - Pruebas de seguimiento y revisiones periódicas
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.seguimiento` (D-44):
+
+- **Vista:** `VistaPlanSeguimientoHtml` muestra cada prueba de seguimiento del paciente con su objetivo, la explicación del médico, la frecuencia, las indicaciones de preparación y la tabla de próximas revisiones con su fecha estimada.
+- **Controlador:** `PlanSeguimientoControlador` llama al contrato del servidor (`IPlanSeguimientoService`).
+- **HTTP:** `PlanSeguimientoHttp` atiende `/plan-seguimiento`, solo por GET: la consulta no modifica la prescripción.
+
+Es un apartado del historial clínico: la página del CU07 enlaza con él y él con el historial. Usa las mismas prescripciones que el CU12 y el CU13, y cada seguimiento mostrado queda en la auditoría del CU35.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/plan-seguimiento?idPaciente=PAC-3> (también desde el menú del paciente). Para probarlo: ver la revisión oncológica (revisiones 2 a 4, la 2 hoy), el cribado sin fin (próximas 4) y el seguimiento finalizado; prescribir un seguimiento nuevo a PAC-3 en `/seguimiento` (CU12, con `MED-1`) y ver que aparece. Un usuario que no sea paciente (por ejemplo `MED-1`) se rechaza por permisos.
+
 ## CU11 - Solicitud de pruebas diagnósticas
 
 Está organizado como MVC en el paquete `es.uclm.esi.iso2.cliente.web.medico.solicitudes` (actor médico, funcionalidad solicitudes: los paquetes no se nombran por caso de uso). El arranque, `AplicacionClienteWeb`, está en `es.uclm.esi.iso2.cliente.web`:
