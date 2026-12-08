@@ -22,6 +22,8 @@ import es.uclm.esi.iso2.cliente.web.administracion.pacientes.PacientesControlado
 import es.uclm.esi.iso2.cliente.web.administracion.pacientes.PacientesHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.seguimiento.SeguimientoCitasControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.seguimiento.SeguimientoCitasHttp;
+import es.uclm.esi.iso2.cliente.web.administrador.actividad.ActividadControlador;
+import es.uclm.esi.iso2.cliente.web.administrador.actividad.ActividadHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaControlador;
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.configuracion.ConfiguracionControlador;
@@ -51,6 +53,10 @@ import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudPruebaControlado
 import es.uclm.esi.iso2.cliente.web.medico.solicitudes.SolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.paciente.notificaciones.NotificacionesControlador;
 import es.uclm.esi.iso2.cliente.web.paciente.notificaciones.NotificacionesHttp;
+import es.uclm.esi.iso2.cliente.web.paciente.cancelaciones.CancelacionesPacienteControlador;
+import es.uclm.esi.iso2.cliente.web.paciente.cancelaciones.CancelacionesPacienteHttp;
+import es.uclm.esi.iso2.cliente.web.paciente.historial.HistorialPruebasControlador;
+import es.uclm.esi.iso2.cliente.web.paciente.historial.HistorialPruebasHttp;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.agendas.FabricaGestionAgendaDiaria;
 import es.uclm.esi.iso2.servidor.administracion.bajas.FabricaBajaPacientes;
@@ -61,6 +67,8 @@ import es.uclm.esi.iso2.servidor.administracion.pacientes.FabricaGestionPaciente
 import es.uclm.esi.iso2.servidor.administracion.seguimiento.FabricaGeneracionCitasSeguimiento;
 import es.uclm.esi.iso2.servidor.administracion.seguimiento.IGeneracionCitasSeguimientoService;
 import es.uclm.esi.iso2.servidor.administracion.seguimiento.TemporizadorGeneracionSeguimiento;
+import es.uclm.esi.iso2.servidor.actividad.EventoSistemaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.administrador.actividad.FabricaAuditoriaSistema;
 import es.uclm.esi.iso2.servidor.administrador.auditoria.FabricaAuditoriaAccesos;
 import es.uclm.esi.iso2.servidor.administrador.configuracion.FabricaConfiguracionSistema;
 import es.uclm.esi.iso2.servidor.agenda.AgendaRepositoryEnMemoria;
@@ -70,6 +78,7 @@ import es.uclm.esi.iso2.servidor.auditoria.AuditoriaClinica;
 import es.uclm.esi.iso2.servidor.auditoria.IAccesoClinicoRepository;
 import es.uclm.esi.iso2.servidor.auditoria.IAuditoriaClinica;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.BajaPacientesServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.CancelacionCitasPacienteServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CancelacionCitasServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.ConsultaSolicitudesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CreacionInformesServiceAuditado;
@@ -79,6 +88,7 @@ import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionListaEsperaService
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionPacientesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionSolicitudesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.NotificacionRecordatoriosServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.HistorialPruebasServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.PrescripcionSeguimientoServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.RegistroIncidenciasServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.RegistroRealizacionServiceAuditado;
@@ -86,6 +96,7 @@ import es.uclm.esi.iso2.servidor.auditoria.integracion.SolicitudPruebasServiceAu
 import es.uclm.esi.iso2.servidor.catalogo.CatalogoPruebasEnMemoria;
 import es.uclm.esi.iso2.servidor.catalogo.ICatalogoPruebasEditable;
 import es.uclm.esi.iso2.servidor.cancelacion.CancelacionRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.cancelacion.ICancelacionRepository;
 import es.uclm.esi.iso2.servidor.cita.CitaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
 import es.uclm.esi.iso2.servidor.configuracion.HorarioCitacion;
@@ -110,6 +121,8 @@ import es.uclm.esi.iso2.servidor.paciente.notificaciones.FabricaNotificacionReco
 import es.uclm.esi.iso2.servidor.paciente.notificaciones.INotificacionRecordatoriosService;
 import es.uclm.esi.iso2.servidor.paciente.notificaciones.NotificacionRecordatoriosServiceImpl;
 import es.uclm.esi.iso2.servidor.paciente.notificaciones.TemporizadorRecordatoriosCitas;
+import es.uclm.esi.iso2.servidor.paciente.cancelaciones.FabricaCancelacionCitasPaciente;
+import es.uclm.esi.iso2.servidor.paciente.historial.FabricaHistorialPruebas;
 import es.uclm.esi.iso2.servidor.realizacion.IRealizacionRepository;
 import es.uclm.esi.iso2.servidor.realizacion.RealizacionRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.necesidadcita.NecesidadCitaRepositoryEnMemoria;
@@ -225,6 +238,11 @@ public final class AplicacionClienteWeb {
      * el CU23, así que el paciente deja de salir en su listado al momento, y se audita con su decorador (D-37).
      * El CU05 saca los recordatorios de esas mismas citas, pacientes, solicitudes y catálogo: un temporizador los
      * programa y remite y el paciente los consulta en su buzón, auditado con su decorador (D-39).
+     * el CU23, así que el paciente deja de salir en su listado al momento, y se audita con su decorador (D-37). El
+     * CU07 muestra al paciente las pruebas que registra el CU20 y el informe vigente que firma el CU18, con las
+     * mismas citas, solicitudes, realizaciones, informes, fichas y catálogo, y se audita con su decorador (D-39). El
+     * CU04 cancela sobre las mismas citas y el mismo registro de cancelaciones que el CU26, así que el administrativo
+     * ve las cancelaciones del paciente y el hueco queda libre para el CU25, y se audita con su decorador (D-40).
      *
      * @return los temporizadores del CU13 y del CU05, ya en marcha, para que quien arranca el servidor los pare con él
      */
@@ -242,6 +260,7 @@ public final class AplicacionClienteWeb {
         IEventoAgendaMedicoRepository eventosAgendaMedico = new EventoAgendaMedicoRepositoryEnMemoria();
         IListaEsperaRepository listaEspera = new ListaEsperaRepositoryEnMemoria();
         IPrescripcionSeguimientoRepository prescripciones = new PrescripcionSeguimientoRepositoryEnMemoria();
+        ICancelacionRepository cancelaciones = new CancelacionRepositoryEnMemoria();
         servidor.createContext(PaginaHtml.RUTA_INICIO, InicioHttp::atender);
         // CU05 - Recepción de notificaciones y recordatorios de citas, sobre las citas compartidas y auditada
         INotificacionRecordatoriosService notificaciones = new NotificacionRecordatoriosServiceAuditado(
@@ -250,6 +269,15 @@ public final class AplicacionClienteWeb {
         registrar(servidor, NotificacionesHttp.RUTA_NOTIFICACIONES, new NotificacionesControlador(notificaciones),
                 NotificacionesHttp::atender);
         TemporizadorRecordatoriosCitas recordatorios = arrancarRecordatoriosCitas(notificaciones);
+        // CU04 - Solicitud de cancelación de citas por el paciente, con las mismas citas y cancelaciones que el CU26
+        registrar(servidor, CancelacionesPacienteHttp.RUTA_CANCELAR_CITAS, new CancelacionesPacienteControlador(
+                new CancelacionCitasPacienteServiceAuditado(FabricaCancelacionCitasPaciente.crearConDatosDeEjemplo(
+                        citas, cancelaciones, pacientes, reloj), auditoria, citas)), CancelacionesPacienteHttp::atender);
+        // CU07 - Consulta del historial de pruebas realizadas por el paciente, sobre los datos compartidos y auditada
+        registrar(servidor, HistorialPruebasHttp.RUTA_HISTORIAL_PRUEBAS, new HistorialPruebasControlador(
+                new HistorialPruebasServiceAuditado(FabricaHistorialPruebas.crearConDatosDeEjemplo(citas, solicitudes,
+                        realizaciones, informes, pacientes, catalogo, reloj), auditoria, citas)),
+                HistorialPruebasHttp::atender);
         // CU11 - Solicitud de pruebas diagnósticas
         registrar(servidor, SolicitudesHttp.RUTA_SOLICITUDES, new SolicitudPruebaControlador(new SolicitudPruebasServiceAuditado(
                 FabricaSolicitudPruebas.crearConDatosDeEjemplo(solicitudes, catalogo, pacientes), auditoria)), SolicitudesHttp::atender);
@@ -302,7 +330,7 @@ public final class AplicacionClienteWeb {
                 .crearConDatosDeEjemplo(citas, reloj, parametrosCitacion, eventosAgendaMedico), auditoria, citas)), CitasHttp::atender);
         // CU26 - Cancelación de una cita por el administrativo, sobre las citas compartidas y auditada
         registrar(servidor, CancelacionesHttp.RUTA_CANCELACIONES, new CancelacionesControlador(new CancelacionCitasServiceAuditado(
-                FabricaCancelacionCitas.crearConDatosDeEjemplo(citas, new CancelacionRepositoryEnMemoria(), reloj),
+                FabricaCancelacionCitas.crearConDatosDeEjemplo(citas, cancelaciones, reloj),
                 auditoria, citas)), CancelacionesHttp::atender);
         // CU27 - Gestión de agenda diaria de los médicos
         registrar(servidor, AgendaDiariaHttp.RUTA_AGENDA_DIARIA,
@@ -319,6 +347,9 @@ public final class AplicacionClienteWeb {
         // CU33 - Gestión de roles y permisos
         registrar(servidor, RolesHttp.RUTA_ROLES,
                 new RolesControlador(FabricaGestionRoles.crearConDatosDeEjemplo()), RolesHttp::atender);
+        // CU34 - Auditoría de actividades del sistema
+        registrar(servidor, ActividadHttp.RUTA_ACTIVIDAD, new ActividadControlador(FabricaAuditoriaSistema
+                .crearConDatosDeEjemplo(new EventoSistemaRepositoryEnMemoria(), reloj)), ActividadHttp::atender);
         // CU35 - Auditoría de accesos a datos clínicos
         registrar(servidor, AuditoriaHttp.RUTA_AUDITORIA, new AuditoriaControlador(
                 FabricaAuditoriaAccesos.crearConDatosDeEjemplo(accesos, reloj)), AuditoriaHttp::atender);
