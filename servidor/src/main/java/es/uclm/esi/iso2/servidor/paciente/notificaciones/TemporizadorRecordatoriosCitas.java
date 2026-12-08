@@ -10,7 +10,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Ejecutor periódico en segundo plano para programar y remitir recordatorios de citas próximas (CU05, D-39).
+ * Ejecutor periódico en segundo plano para programar y remitir recordatorios de citas próximas (CU05, D-43).
  * Lo arranca {@code AplicacionClienteWeb} junto con el servidor y lo para con él, como el temporizador del CU13.
  * Un fallo en una ejecución se registra y no detiene las siguientes.
  */

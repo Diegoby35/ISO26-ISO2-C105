@@ -494,7 +494,8 @@
     - L49: `p u b l i c R e s u l t a d o N o t i f i c a c i o n C i t a r e m i t i r N o t i f i c a c i o n A ...`
     - L57: `p u b l i c R e s u l t a d o P r o g r a m a c i o n R e c o r d a t o r i o s p r o c e s a r R e c ...`
     - L69: `p u b l i c L i s t < R e s u l t a d o N o t i f i c a c i o n C i t a > r e c i b i r R e c o r d a ...`
-    - L90: `p u b l i c R e s u l t a d o I n s t r u c c i o n e s P r e p a r a c i o n c o n s u l t a r I n s ...`
+    - L90: `p u b l i c R e s u l t a d o N o t i f i c a c i o n C i t a m a r c a r C o m o L e i d a ( S t r i ...`
+    - L104: `p u b l i c R e s u l t a d o I n s t r u c c i o n e s P r e p a r a c i o n c o n s u l t a r I n s ...`
 - **`auditoria/integracion/PrescripcionSeguimientoServiceAuditado.java`**
     - L29: `p u b l i c P r e s c r i p c i o n S e g u i m i e n t o S e r v i c e A u d i t a d o ( I P r e s c ...`
     - L36: `p u b l i c R e s u l t a d o P r e s c r i p c i o n p r e s c r i b i r ( S t r i n g i d M e d i c ...`
@@ -712,21 +713,22 @@
     - L17: `p u b l i c b o o l e a n e s t a V a c i o ( )`
     - L22: `p u b l i c l o n g t o t a l H u e c o s L i b r e s ( )`
 - **`medico/consultainformes/ConsultaInformesServiceImpl.java`**
-    - L53: `p u b l i c C o n s u l t a I n f o r m e s S e r v i c e I m p l ( I C o n t r o l A c c e s o M e d ...`
-    - L68: `p u b l i c L i s t < R e s u m e n I n f o r m e > b u s c a r I n f o r m e s ( S t r i n g i d M e ...`
-    - L91: `p u b l i c I n f o r m e C o n s u l t a d o c o n s u l t a r I n f o r m e ( S t r i n g i d M e d ...`
-    - L105: `p u b l i c R e s u l t a d o I m a g e n e s c o n s u l t a r I m a g e n e s ( S t r i n g i d M e ...`
-    - L123: `p u b l i c L i s t < T i p o P r u e b a > t i p o s D e P r u e b a ( )`
-    - L127: `p r i v a t e S t r i n g c o m p r o b a r M e d i c o ( S t r i n g i d M e d i c o )`
-    - L134: `p r i v a t e C i t a p r u e b a D e l M e d i c o ( S t r i n g m e d i c o , S t r i n g i d C i t a )`
-    - L144: `p r i v a t e M a p < S t r i n g , I n f o r m e > v i g e n t e s P o r C i t a ( )`
-    - L159: `p r i v a t e O p t i o n a l < R e s u m e n I n f o r m e > r e s u m e n ( I n f o r m e i n f o r ...`
+    - L55: `p u b l i c C o n s u l t a I n f o r m e s S e r v i c e I m p l ( I C o n t r o l A c c e s o M e d ...`
+    - L70: `p u b l i c L i s t < R e s u m e n I n f o r m e > b u s c a r I n f o r m e s ( S t r i n g i d M e ...`
+    - L93: `p u b l i c I n f o r m e C o n s u l t a d o c o n s u l t a r I n f o r m e ( S t r i n g i d M e d ...`
+    - L107: `p u b l i c R e s u l t a d o I m a g e n e s c o n s u l t a r I m a g e n e s ( S t r i n g i d M e ...`
+    - L130: `p u b l i c L i s t < T i p o P r u e b a > t i p o s D e P r u e b a ( )`
+    - L134: `p r i v a t e S t r i n g c o m p r o b a r M e d i c o ( S t r i n g i d M e d i c o )`
+    - L141: `p r i v a t e C i t a p r u e b a D e l M e d i c o ( S t r i n g m e d i c o , S t r i n g i d C i t a )`
+    - L151: `p r i v a t e M a p < S t r i n g , I n f o r m e > v i g e n t e s P o r C i t a ( )`
+    - L166: `p r i v a t e O p t i o n a l < R e s u m e n I n f o r m e > r e s u m e n ( I n f o r m e i n f o r ...`
 - **`medico/consultainformes/FabricaConsultaInformes.java`**
-    - L58: `p r i v a t e F a b r i c a C o n s u l t a I n f o r m e s ( )`
-    - L62: `p u b l i c s t a t i c I C o n s u l t a I n f o r m e s S e r v i c e c r e a r C o n D a t o s D e ...`
-    - L73: `p u b l i c s t a t i c I C o n s u l t a I n f o r m e s S e r v i c e c r e a r C o n D a t o s D e ...`
-    - L92: `p r i v a t e s t a t i c v o i d r a d i o g r a f i a C o n I m a g e n e s ( I C i t a R e p o s i ...`
-    - L113: `p r i v a t e s t a t i c v o i d t a c C o n D o s V e r s i o n e s ( I C i t a R e p o s i t o r y ...`
+    - L59: `p r i v a t e F a b r i c a C o n s u l t a I n f o r m e s ( )`
+    - L63: `p u b l i c s t a t i c I C o n s u l t a I n f o r m e s S e r v i c e c r e a r C o n D a t o s D e ...`
+    - L75: `p u b l i c s t a t i c I C o n s u l t a I n f o r m e s S e r v i c e c r e a r C o n D a t o s D e ...`
+    - L94: `p r i v a t e s t a t i c v o i d e s t u d i o s D e E j e m p l o ( R i s P a c s S i m u l a d o r ...`
+    - L106: `p r i v a t e s t a t i c v o i d r a d i o g r a f i a C o n I m a g e n e s ( I C i t a R e p o s i ...`
+    - L123: `p r i v a t e s t a t i c v o i d t a c C o n D o s V e r s i o n e s ( I C i t a R e p o s i t o r y ...`
 - **`medico/consultainformes/FiltroInformes.java`**
     - L25: `p u b l i c s t a t i c F i l t r o I n f o r m e s n i n g u n o ( )`
     - L30: `p u b l i c b o o l e a n i n c l u y e F e c h a ( L o c a l D a t e f e c h a )`
@@ -922,7 +924,14 @@
     - L30: `p u b l i c L i s t < N e c e s i d a d C i t a > b u s c a r P e n d i e n t e s ( )`
     - L39: `p u b l i c L i s t < N e c e s i d a d C i t a > b u s c a r P o r P r e s c r i p c i o n ( S t r i ...`
 - **`notificacion/CanalNotificacion.java`**
+- **`notificacion/EnvioNotificacionesSimulado.java`**
+    - L17: `p u b l i c r e c o r d E n v i o R e a l i z a d o ( N o t i f i c a c i o n C i t a n o t i f i c a ...`
+    - L23: `p u b l i c s y n c h r o n i z e d v o i d e n v i a r ( N o t i f i c a c i o n C i t a n o t i f i ...`
+    - L30: `p u b l i c s y n c h r o n i z e d L i s t < E n v i o R e a l i z a d o > e n v i o s ( )`
+    - L34: `p r i v a t e s t a t i c S t r i n g d i r e c c i o n ( C a n a l N o t i f i c a c i o n c a n a l ...`
 - **`notificacion/EstadoNotificacion.java`**
+- **`notificacion/IEnvioNotificaciones.java`**
+    - L20: `v o i d e n v i a r ( N o t i f i c a c i o n C i t a n o t i f i c a c i o n , F i c h a P a c i e n ...`
 - **`notificacion/INotificacionCitaRepository.java`**
     - L9: `v o i d g u a r d a r ( N o t i f i c a c i o n C i t a n o t i f i c a c i o n )`
     - L11: `b o o l e a n g u a r d a r S i N u e v a ( N o t i f i c a c i o n C i t a n o t i f i c a c i o n )`
@@ -1048,29 +1057,34 @@
 - **`paciente/historial/ResultadoHistorialPruebas.java`**
 - **`paciente/historial/ResultadoPruebaRealizada.java`**
 - **`paciente/notificaciones/FabricaNotificacionRecordatorios.java`**
-    - L17: `p r i v a t e F a b r i c a N o t i f i c a c i o n R e c o r d a t o r i o s ( )`
-    - L20: `p u b l i c s t a t i c I N o t i f i c a c i o n R e c o r d a t o r i o s S e r v i c e c r e a r ( ...`
-    - L35: `p u b l i c s t a t i c I N o t i f i c a c i o n R e c o r d a t o r i o s S e r v i c e c r e a r A ...`
+    - L23: `p r i v a t e F a b r i c a N o t i f i c a c i o n R e c o r d a t o r i o s ( )`
+    - L27: `p u b l i c s t a t i c I N o t i f i c a c i o n R e c o r d a t o r i o s S e r v i c e c r e a r ( ...`
+    - L39: `p u b l i c s t a t i c I N o t i f i c a c i o n R e c o r d a t o r i o s S e r v i c e c r e a r ( ...`
+    - L58: `p u b l i c s t a t i c I N o t i f i c a c i o n R e c o r d a t o r i o s S e r v i c e c r e a r A ...`
 - **`paciente/notificaciones/INotificacionRecordatoriosService.java`**
-    - L12: `R e s u l t a d o N o t i f i c a c i o n C i t a p r o g r a m a r R e c o r d a t o r i o S e g u n ...`
-    - L15: `R e s u l t a d o I n s t r u c c i o n e s P r e p a r a c i o n o b t e n e r I n s t r u c c i o n ...`
-    - L17: `R e s u l t a d o N o t i f i c a c i o n C i t a r e m i t i r N o t i f i c a c i o n A l C a n a l ...`
-    - L19: `R e s u l t a d o P r o g r a m a c i o n R e c o r d a t o r i o s p r o c e s a r R e c o r d a t o ...`
-    - L22: `L i s t < R e s u l t a d o N o t i f i c a c i o n C i t a > r e c i b i r R e c o r d a t o r i o s ...`
-    - L24: `R e s u l t a d o I n s t r u c c i o n e s P r e p a r a c i o n c o n s u l t a r I n s t r u c c i ...`
+    - L16: `R e s u l t a d o N o t i f i c a c i o n C i t a p r o g r a m a r R e c o r d a t o r i o S e g u n ...`
+    - L19: `R e s u l t a d o I n s t r u c c i o n e s P r e p a r a c i o n o b t e n e r I n s t r u c c i o n ...`
+    - L21: `R e s u l t a d o N o t i f i c a c i o n C i t a r e m i t i r N o t i f i c a c i o n A l C a n a l ...`
+    - L23: `R e s u l t a d o P r o g r a m a c i o n R e c o r d a t o r i o s p r o c e s a r R e c o r d a t o ...`
+    - L31: `L i s t < R e s u l t a d o N o t i f i c a c i o n C i t a > r e c i b i r R e c o r d a t o r i o s ...`
+    - L39: `R e s u l t a d o N o t i f i c a c i o n C i t a m a r c a r C o m o L e i d a ( S t r i n g i d S o ...`
+    - L47: `R e s u l t a d o I n s t r u c c i o n e s P r e p a r a c i o n c o n s u l t a r I n s t r u c c i ...`
 - **`paciente/notificaciones/NotificacionRecordatoriosServiceImpl.java`**
-    - L40: `p u b l i c N o t i f i c a c i o n R e c o r d a t o r i o s S e r v i c e I m p l ( I C i t a R e p ...`
-    - L56: `p u b l i c R e s u l t a d o N o t i f i c a c i o n C i t a p r o g r a m a r R e c o r d a t o r i ...`
-    - L112: `p u b l i c R e s u l t a d o I n s t r u c c i o n e s P r e p a r a c i o n o b t e n e r I n s t r ...`
-    - L153: `p u b l i c R e s u l t a d o N o t i f i c a c i o n C i t a r e m i t i r N o t i f i c a c i o n A ...`
-    - L184: `p u b l i c R e s u l t a d o P r o g r a m a c i o n R e c o r d a t o r i o s p r o c e s a r R e c ...`
-    - L227: `p u b l i c L i s t < R e s u l t a d o N o t i f i c a c i o n C i t a > r e c i b i r R e c o r d a ...`
-    - L244: `p u b l i c R e s u l t a d o I n s t r u c c i o n e s P r e p a r a c i o n c o n s u l t a r I n s ...`
-    - L258: `p r i v a t e v o i d v e r i f i c a r A c c e s o P a c i e n t e ( S t r i n g i d S o l i c i t a ...`
-    - L270: `p r i v a t e v o i d v a l i d a r C o n t a c t o P a r a C a n a l ( F i c h a P a c i e n t e p a ...`
-    - L279: `p r i v a t e S t r i n g c o n s t r u i r I d D e t e r m i n i s t a ( S t r i n g i d C i t a , i ...`
-    - L283: `p r i v a t e S t r i n g c o n s t r u i r M e n s a j e R e c o r d a t o r i o ( F i c h a P a c i ...`
-    - L296: `p r i v a t e S t r i n g f o r m a t e a r I n s t r u c c i o n e s ( T i p o C i t a t i p o C i t ...`
+    - L54: `p u b l i c N o t i f i c a c i o n R e c o r d a t o r i o s S e r v i c e I m p l ( I C i t a R e p ...`
+    - L72: `p u b l i c R e s u l t a d o N o t i f i c a c i o n C i t a p r o g r a m a r R e c o r d a t o r i ...`
+    - L128: `p u b l i c R e s u l t a d o I n s t r u c c i o n e s P r e p a r a c i o n o b t e n e r I n s t r ...`
+    - L169: `p u b l i c R e s u l t a d o N o t i f i c a c i o n C i t a r e m i t i r N o t i f i c a c i o n A ...`
+    - L205: `p u b l i c R e s u l t a d o P r o g r a m a c i o n R e c o r d a t o r i o s p r o c e s a r R e c ...`
+    - L249: `p u b l i c L i s t < R e s u l t a d o N o t i f i c a c i o n C i t a > r e c i b i r R e c o r d a ...`
+    - L259: `p u b l i c R e s u l t a d o N o t i f i c a c i o n C i t a m a r c a r C o m o L e i d a ( S t r i ...`
+    - L279: `p u b l i c R e s u l t a d o I n s t r u c c i o n e s P r e p a r a c i o n c o n s u l t a r I n s ...`
+    - L298: `p r i v a t e v o i d a n u l a r O b s o l e t o s ( C i t a c i t a )`
+    - L309: `p r i v a t e s t a t i c b o o l e a n v i s i b l e P a r a E l P a c i e n t e ( N o t i f i c a c ...`
+    - L313: `p r i v a t e v o i d v e r i f i c a r A c c e s o P a c i e n t e ( S t r i n g i d S o l i c i t a ...`
+    - L325: `p r i v a t e v o i d v a l i d a r C o n t a c t o P a r a C a n a l ( F i c h a P a c i e n t e p a ...`
+    - L339: `s t a t i c S t r i n g i d e n t i f i c a d o r ( S t r i n g i d C i t a , L o c a l D a t e T i m ...`
+    - L343: `p r i v a t e S t r i n g c o n s t r u i r M e n s a j e R e c o r d a t o r i o ( F i c h a P a c i ...`
+    - L356: `p r i v a t e S t r i n g f o r m a t e a r I n s t r u c c i o n e s ( T i p o C i t a t i p o C i t ...`
 - **`paciente/notificaciones/ResultadoInstruccionesPreparacion.java`**
 - **`paciente/notificaciones/ResultadoNotificacionCita.java`**
     - L23: `p u b l i c s t a t i c R e s u l t a d o N o t i f i c a c i o n C i t a d e s d e ( N o t i f i c a ...`
@@ -1852,18 +1866,18 @@
     - L136: `p r i v a t e s t a t i c S t r i n g m e n s a j e E r r o r ( R e s p u e s t a H i s t o r i a l P ...`
     - L140: `p r i v a t e s t a t i c S t r i n g t i t u l o E r r o r ( T i p o E r r o r t i p o )`
 - **`paciente/notificaciones/NotificacionesControlador.java`**
-    - L17: `p u b l i c N o t i f i c a c i o n e s C o n t r o l a d o r ( I N o t i f i c a c i o n R e c o r d ...`
-    - L21: `p u b l i c R e s p u e s t a N o t i f i c a c i o n e s c o n s u l t a r B u z o n P a c i e n t e ...`
-    - L35: `p u b l i c R e s p u e s t a N o t i f i c a c i o n e s e j e c u t a r R e c o r d a t o r i o s P ...`
+    - L21: `p u b l i c N o t i f i c a c i o n e s C o n t r o l a d o r ( I N o t i f i c a c i o n R e c o r d ...`
+    - L26: `p u b l i c R e s p u e s t a N o t i f i c a c i o n e s c o n s u l t a r B u z o n P a c i e n t e ...`
+    - L47: `p u b l i c R e s p u e s t a N o t i f i c a c i o n e s m a r c a r C o m o L e i d a ( S t r i n g ...`
 - **`paciente/notificaciones/NotificacionesHttp.java`**
-    - L27: `p r i v a t e N o t i f i c a c i o n e s H t t p ( )`
-    - L30: `p u b l i c s t a t i c v o i d a t e n d e r ( H t t p E x c h a n g e i n t e r c a m b i o , N o t ...`
-    - L46: `s t a t i c i n t a n t e l a c i o n ( S t r i n g v a l o r )`
-    - L56: `s t a t i c C a n a l N o t i f i c a c i o n c a n a l ( S t r i n g v a l o r )`
+    - L23: `p r i v a t e N o t i f i c a c i o n e s H t t p ( )`
+    - L26: `p u b l i c s t a t i c v o i d a t e n d e r ( H t t p E x c h a n g e i n t e r c a m b i o , N o t ...`
 - **`paciente/notificaciones/RespuestaNotificaciones.java`**
 - **`paciente/notificaciones/VistaNotificacionesHtml.java`**
-    - L12: `p r i v a t e V i s t a N o t i f i c a c i o n e s H t m l ( )`
-    - L15: `p u b l i c s t a t i c S t r i n g r e n d e r i z a r ( R e s p u e s t a N o t i f i c a c i o n e ...`
+    - L24: `p r i v a t e V i s t a N o t i f i c a c i o n e s H t m l ( )`
+    - L28: `p u b l i c s t a t i c S t r i n g e n l a c e B u z o n ( S t r i n g i d P a c i e n t e )`
+    - L33: `p u b l i c s t a t i c S t r i n g a c c e s o ( )`
+    - L41: `p u b l i c s t a t i c S t r i n g r e n d e r i z a r ( R e s p u e s t a N o t i f i c a c i o n e ...`
 
 ## servidor [test]
 - **`ArranqueTest.java`**
@@ -1907,6 +1921,7 @@
 - **`auditoria/integracion/GestionListaEsperaServiceAuditadoTest.java`**
 - **`auditoria/integracion/GestionPacientesServiceAuditadoTest.java`**
 - **`auditoria/integracion/HistorialPruebasServiceAuditadoTest.java`**
+- **`auditoria/integracion/NotificacionRecordatoriosServiceAuditadoTest.java`**
 - **`auditoria/integracion/PrescripcionSeguimientoServiceAuditadoTest.java`**
 - **`auditoria/integracion/RegistroIncidenciasServiceAuditadoTest.java`**
 - **`cancelacion/CancelacionRepositoryEnMemoriaTest.java`**
@@ -1951,7 +1966,10 @@
 - **`paciente/citas/ConsultaCitasPacienteServiceTest.java`**
 - **`paciente/historial/FabricaHistorialPruebasTest.java`**
 - **`paciente/historial/HistorialPruebasServiceTest.java`**
+- **`paciente/notificaciones/FabricaNotificacionRecordatoriosTest.java`**
 - **`paciente/notificaciones/NotificacionRecordatoriosServiceTest.java`**
+- **`paciente/notificaciones/RecordatoriosConCancelacionPacienteTest.java`**
+- **`paciente/notificaciones/RecordatoriosConReprogramacionTest.java`**
 - **`realizacion/RealizacionRepositoryEnMemoriaTest.java`**
 - **`seguimiento/PeriodicidadTest.java`**
 - **`seguimiento/PrescripcionSeguimientoRepositoryEnMemoriaTest.java`**
@@ -2037,37 +2055,10 @@
 - **`paciente/historial/HistorialPruebasControladorTest.java`**
 - **`paciente/historial/HistorialPruebasHttpTest.java`**
 - **`paciente/historial/VistaHistorialPruebasHtmlTest.java`**
+- **`paciente/notificaciones/DatosNotificaciones.java`**
+- **`paciente/notificaciones/NotificacionesControladorTest.java`**
+- **`paciente/notificaciones/NotificacionesHttpTest.java`**
+- **`paciente/notificaciones/VistaNotificacionesHtmlTest.java`**
 
 ## otros
 - **`cliente/cliente-movil/src/test/java/es/uclm/esi/iso2/cliente/movil/ArranqueTest.java`**
-- **`docs/ejemplo-CU20/servidor/src/main/java/es/uclm/esi/iso2/servidor/dominio/Cita.java`**
-    - L15: `p u b l i c C i t a ( l o n g i d , S t r i n g i d P a c i e n t e , T i p o P r u e b a t i p o P r ...`
-    - L23: `p u b l i c v o i d r e g i s t r a r R e a l i z a c i o n ( R e g i s t r o R e a l i z a c i o n r ...`
-    - L34: `p u b l i c l o n g g e t I d ( )`
-    - L35: `p u b l i c S t r i n g g e t I d P a c i e n t e ( )`
-    - L36: `p u b l i c T i p o P r u e b a g e t T i p o P r u e b a ( )`
-    - L37: `p u b l i c E s t a d o C i t a g e t E s t a d o ( )`
-    - L38: `p u b l i c R e g i s t r o R e a l i z a c i o n g e t R e a l i z a c i o n ( )`
-- **`docs/ejemplo-CU20/servidor/src/main/java/es/uclm/esi/iso2/servidor/dominio/EstadoCita.java`**
-- **`docs/ejemplo-CU20/servidor/src/main/java/es/uclm/esi/iso2/servidor/dominio/RegistroRealizacion.java`**
-- **`docs/ejemplo-CU20/servidor/src/main/java/es/uclm/esi/iso2/servidor/dominio/Rol.java`**
-- **`docs/ejemplo-CU20/servidor/src/main/java/es/uclm/esi/iso2/servidor/dominio/TipoPrueba.java`**
-- **`docs/ejemplo-CU20/servidor/src/main/java/es/uclm/esi/iso2/servidor/dominio/Usuario.java`**
-- **`docs/ejemplo-CU20/servidor/src/main/java/es/uclm/esi/iso2/servidor/persistencia/RepositorioCitas.java`**
-    - L9: `O p t i o n a l < C i t a > b u s c a r P o r I d ( l o n g i d )`
-    - L10: `v o i d g u a r d a r ( C i t a c i t a )`
-- **`docs/ejemplo-CU20/servidor/src/main/java/es/uclm/esi/iso2/servidor/persistencia/RepositorioCitasMemoria.java`**
-    - L15: `p u b l i c O p t i o n a l < C i t a > b u s c a r P o r I d ( l o n g i d )`
-    - L20: `p u b l i c v o i d g u a r d a r ( C i t a c i t a )`
-- **`docs/ejemplo-CU20/servidor/src/main/java/es/uclm/esi/iso2/servidor/servicio/AccesoDenegadoException.java`**
-    - L5: `p u b l i c A c c e s o D e n e g a d o E x c e p t i o n ( S t r i n g m e n s a j e )`
-- **`docs/ejemplo-CU20/servidor/src/main/java/es/uclm/esi/iso2/servidor/servicio/CitaNoEncontradaException.java`**
-    - L5: `p u b l i c C i t a N o E n c o n t r a d a E x c e p t i o n ( l o n g i d C i t a )`
-- **`docs/ejemplo-CU20/servidor/src/main/java/es/uclm/esi/iso2/servidor/servicio/DatosRealizacion.java`**
-- **`docs/ejemplo-CU20/servidor/src/main/java/es/uclm/esi/iso2/servidor/servicio/ServicioRealizacion.java`**
-    - L24: `C i t a r e g i s t r a r R e a l i z a c i o n ( U s u a r i o u s u a r i o , l o n g i d C i t a , ...`
-- **`docs/ejemplo-CU20/servidor/src/main/java/es/uclm/esi/iso2/servidor/servicio/ServicioRealizacionImpl.java`**
-    - L18: `p u b l i c S e r v i c i o R e a l i z a c i o n I m p l ( R e p o s i t o r i o C i t a s c i t a s ...`
-    - L24: `p u b l i c C i t a r e g i s t r a r R e a l i z a c i o n ( U s u a r i o u s u a r i o , l o n g i ...`
-    - L44: `p r i v a t e v o i d v a l i d a r ( D a t o s R e a l i z a c i o n d a t o s )`
-- **`docs/ejemplo-CU20/servidor/src/test/java/es/uclm/esi/iso2/servidor/servicio/ServicioRealizacionImplTest.java`**

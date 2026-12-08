@@ -165,7 +165,7 @@ public final class AplicacionClienteWeb {
 
     /**
      * Temporizadores que arranca {@link #registrarRutas(HttpServer, Clock)}: el de generación de citas de
-     * seguimiento (CU13, D-34) y el de recordatorios de citas (CU05, D-39). Se paran juntos.
+     * seguimiento (CU13, D-34) y el de recordatorios de citas (CU05, D-43). Se paran juntos.
      */
     record Temporizadores(TemporizadorGeneracionSeguimiento seguimiento, TemporizadorRecordatoriosCitas recordatorios) {
 
@@ -244,16 +244,16 @@ public final class AplicacionClienteWeb {
      * mismas prescripciones: se evalúan con un temporizador y, a mano, con el botón de la pantalla (D-34). El
      * CU21 usa las mismas citas, solicitudes y catálogo que el CU20, para registrar incidencias de las pruebas
      * que realiza el médico, y se audita con su decorador (D-35). El CU24 da de baja sobre las mismas fichas que
-     * el CU23, así que el paciente deja de salir en su listado al momento, y se audita con su decorador (D-37).
-     * El CU05 saca los recordatorios de esas mismas citas, pacientes, solicitudes y catálogo: un temporizador los
-     * programa y remite y el paciente los consulta en su buzón, auditado con su decorador (D-39).
      * el CU23, así que el paciente deja de salir en su listado al momento, y se audita con su decorador (D-37). El
      * CU07 muestra al paciente las pruebas que registra el CU20 y el informe vigente que firma el CU18, con las
      * mismas citas, solicitudes, realizaciones, informes, fichas y catálogo, y se audita con su decorador (D-39). El
      * CU04 cancela sobre las mismas citas y el mismo registro de cancelaciones que el CU26, así que el administrativo
      * ve las cancelaciones del paciente y el hueco queda libre para el CU25, y se audita con su decorador (D-40). El
      * CU01 muestra al paciente todas sus citas (las que programa el CU25, cancelan el CU04 y el CU26 y realiza el
-     * CU20), con las mismas citas, solicitudes, fichas y catálogo, y se audita con su decorador (D-41).
+     * CU20), con las mismas citas, solicitudes, fichas y catálogo, y se audita con su decorador (D-41). El CU05
+     * saca los recordatorios de esas mismas citas, fichas, solicitudes y catálogo: un temporizador los programa y
+     * remite (envío simulado, D-04) y el paciente los consulta en su buzón y los marca como leídos, auditado con su
+     * decorador (D-43).
      *
      * @return los temporizadores del CU13 y del CU05, ya en marcha, para que quien arranca el servidor los pare con él
      */

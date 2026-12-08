@@ -191,12 +191,12 @@ Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/cancelaciones
 
 ## CU05 - Recepción de notificaciones y recordatorios de citas
 
-MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.notificaciones`:
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.notificaciones` (D-43):
 
-- **Vista:** `VistaNotificacionesHtml` muestra el buzón de recordatorios del paciente y, si se elige una cita, sus instrucciones de preparación.
+- **Vista:** `VistaNotificacionesHtml` muestra el buzón de recordatorios del paciente, con un botón *Marcar como leído* en cada recordatorio nuevo, y, si se elige una cita, sus instrucciones de preparación.
 - **Controlador:** `NotificacionesControlador` llama al contrato del servidor (`INotificacionRecordatoriosService`).
-- **HTTP:** `NotificacionesHttp` atiende `/notificaciones-citas` (buzón) y `/notificaciones-citas/procesar` (procesa a mano los recordatorios pendientes).
+- **HTTP:** `NotificacionesHttp` atiende `/notificaciones-citas` (buzón, solo lee) y `/notificaciones-citas/leida` (solo POST, marca un recordatorio como leído).
 
-`AplicacionClienteWeb` monta el servicio con las mismas citas, pacientes, solicitudes y catálogo que el resto de casos de uso, envuelto en `NotificacionRecordatoriosServiceAuditado` (los accesos se ven en `/auditoria`, CU35). El `TemporizadorRecordatoriosCitas` programa y remite los recordatorios cada hora con 24 horas de antelación y se para con `detener()`, junto con el del CU13 (D-39).
+Programar y remitir los recordatorios lo hace el sistema, no el paciente: el `TemporizadorRecordatoriosCitas` los procesa cada hora con 24 horas de antelación y se para con `detener()`, junto con el del CU13. El envío por app, correo o SMS va detrás de `IEnvioNotificaciones` (D-04); hoy es el simulado (`EnvioNotificacionesSimulado`). `AplicacionClienteWeb` monta el servicio con las mismas citas, fichas, solicitudes y catálogo que el resto de casos de uso, envuelto en `NotificacionRecordatoriosServiceAuditado` (los accesos se ven en `/auditoria`, CU35). Si el paciente cancela una cita (CU04), no recibe recordatorios de ella.
 
-Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/notificaciones-citas?paciente=PAC-1> (también desde el menú del paciente). Solo el propio paciente puede consultar sus recordatorios.
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/notificaciones-citas?paciente=PAC-3> (también desde la sección *Paciente* del menú, con el mismo paciente que el CU01, el CU04 y el CU07). Solo el propio paciente ve sus recordatorios; una cita que no existe y una de otro paciente dan el mismo error.

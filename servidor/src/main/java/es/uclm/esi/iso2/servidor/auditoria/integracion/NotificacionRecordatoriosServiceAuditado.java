@@ -87,6 +87,20 @@ public class NotificacionRecordatoriosServiceAuditado implements INotificacionRe
     }
 
     @Override
+    public ResultadoNotificacionCita marcarComoLeida(String idSolicitante, String idNotificacion) {
+        try {
+            ResultadoNotificacionCita res = delegado.marcarComoLeida(idSolicitante, idNotificacion);
+            auditoria.registrar(CU, idSolicitante, res.idPaciente(), TipoRecursoClinico.NOTIFICACION_CITA,
+                    res.idNotificacion(), OperacionClinica.MODIFICAR, ResultadoAcceso.PERMITIDO);
+            return res;
+        } catch (SecurityException ex) {
+            auditoria.registrar(CU, idSolicitante, null, TipoRecursoClinico.NOTIFICACION_CITA,
+                    idNotificacion, OperacionClinica.MODIFICAR, ResultadoAcceso.DENEGADO);
+            throw ex;
+        }
+    }
+
+    @Override
     public ResultadoInstruccionesPreparacion consultarInstruccionesPreparacion(
             String idSolicitante, String idPaciente, String idCita) {
         try {
