@@ -133,7 +133,7 @@ En cuanto el contrato del paso 2 está fijado (interfaz `I*Service` y DTO), el s
 - [ ] ¿El caso de uso tiene su pantalla en `cliente-web` según la sección 7 (D-17)?
 - [ ] ¿Compila y pasan todos los tests con `mvn verify` desde la raíz (servidor y cliente, con el mínimo de cobertura de JaCoCo)?
 - [ ] ¿Se ha incrementado la versión MINOR de `servidor/pom.xml` y de `cliente/cliente-web/pom.xml` (`1.X.0-SNAPSHOT`), y el cliente depende de la nueva versión del servidor?
-- [ ] ¿Se ha actualizado `DECISIONS.md` y `Especificacion_CU.md` con sus checkboxes RADIT marcados?
+- [ ] ¿Se ha actualizado `DECISIONS.md` y están marcadas las casillas RADIT de la issue del caso de uso?
 
 ---
 
