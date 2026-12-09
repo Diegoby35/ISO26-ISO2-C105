@@ -15,6 +15,8 @@ import es.uclm.esi.iso2.servidor.cita.TipoCita;
 import es.uclm.esi.iso2.servidor.paciente.ControlAccesoPacienteRegistrado;
 import es.uclm.esi.iso2.servidor.paciente.IRegistroPacientes;
 import es.uclm.esi.iso2.servidor.paciente.RegistroPacientesEnMemoria;
+import es.uclm.esi.iso2.servidor.paciente.confirmaciones.ConfirmacionCitaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.paciente.confirmaciones.IConfirmacionCitaRepository;
 import es.uclm.esi.iso2.servidor.solicitud.EstadoSolicitud;
 import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
 import es.uclm.esi.iso2.servidor.solicitud.Prioridad;
@@ -63,6 +65,20 @@ public final class FabricaConsultaCitasPaciente {
                                                                        ISolicitudRepository solicitudes,
                                                                        IRegistroPacientes pacientes,
                                                                        ICatalogoPruebas catalogo, Clock reloj) {
+        return crearConDatosDeEjemplo(citas, solicitudes, pacientes, catalogo,
+                new ConfirmacionCitaRepositoryEnMemoria(), reloj);
+    }
+
+    /**
+     * Variante que además recibe el registro de confirmaciones del CU02, para que el paciente vea aquí qué citas
+     * tiene confirmadas (D-45).
+     */
+    public static IConsultaCitasPacienteService crearConDatosDeEjemplo(ICitaRepository citas,
+                                                                       ISolicitudRepository solicitudes,
+                                                                       IRegistroPacientes pacientes,
+                                                                       ICatalogoPruebas catalogo,
+                                                                       IConfirmacionCitaRepository confirmaciones,
+                                                                       Clock reloj) {
         LocalDate hoy = LocalDate.now(reloj);
         citas.guardar(new Cita(CONSULTA_PROXIMA, PACIENTE_EJEMPLO, TipoCita.CONSULTA, "MED-1", null,
                 hoy.plusDays(3).atTime(12, 15)));
@@ -79,7 +95,7 @@ public final class FabricaConsultaCitasPaciente {
         citas.guardar(new Cita(CITA_DE_OTRO_PACIENTE, OTRO_PACIENTE_EJEMPLO, TipoCita.CONSULTA, "MED-1", null,
                 hoy.plusDays(2).atTime(13, 0)));
         return new ConsultaCitasPacienteServiceImpl(new ControlAccesoPacienteRegistrado(pacientes), citas, solicitudes,
-                catalogo, reloj);
+                catalogo, confirmaciones, reloj);
     }
 
     /** Los pacientes de ejemplo de los demás casos de uso (PAC-1 a PAC-3), cuando no se comparte el del CU23. */

@@ -14,6 +14,18 @@ El paciente se identifica con su propio identificador (D-39) y solo ve sus citas
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/mis-citas?idPaciente=PAC-3> (también desde el menú del paciente). Para probarlo: filtrar por tipo, estado o fechas; poner *desde* después de *hasta* (no válido); cancelar una cita en `/cancelar-citas?idPaciente=PAC-3` (CU04) y ver que pasa a *Otras*. Un usuario que no sea paciente (por ejemplo `MED-1`) se rechaza por permisos.
 
+## CU02 - Confirmación de citas programadas
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.confirmaciones` (actor paciente, funcionalidad confirmaciones), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
+
+- **Vista:** `VistaConfirmacionCitasHtml` genera el acceso y la agenda: las citas pendientes con fecha, hora, lugar, tipo y estado («Pendiente de confirmar» o «Confirmada el …»), una casilla en cada cita sin confirmar y el botón «Confirmar las citas marcadas».
+- **Controlador:** `ConfirmacionCitasControlador` llama al contrato del servidor (`IConfirmacionCitasService`).
+- **HTTP:** `ConfirmacionCitasHttp` atiende `GET /confirmar-citas` y `POST /confirmar-citas/confirmar` (un GET a esta última no confirma).
+
+La confirmación no cambia el estado de la cita: se guarda en un registro propio que comparte con el CU01, así que en *Mis citas* la cita sale como «Programada · Confirmada» (D-45). Si después se reprograma, hay que confirmarla otra vez. Si una de las citas marcadas no se puede confirmar, no se confirma ninguna. Cada cita mostrada y cada confirmación quedan en la auditoría del CU35.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/confirmar-citas?idPaciente=PAC-3> (también desde el menú del paciente o desde *Mis citas*). Para probarlo: marcar una o las dos citas pendientes y confirmar; pulsar sin marcar ninguna (error de selección); abrir `/mis-citas?idPaciente=PAC-3` y ver la cita confirmada. Un usuario que no sea paciente (por ejemplo `MED-1`) se rechaza por permisos.
+
 ## CU10 - Pruebas de seguimiento y revisiones periódicas
 
 MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.seguimiento` (D-44):
