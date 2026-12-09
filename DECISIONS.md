@@ -697,6 +697,15 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Cliente web (D-17):** paquete `cliente.web.administracion.informes` (`InformesOperativosControlador`, `InformesOperativosHttp`, `VistaInformesOperativosHtml`, `RespuestaInformeOperativo` y `ExportadorCsvInformeOperativo`). Rutas `/informes-operativos` y `/informes-operativos/exportar`, las dos solo `GET` porque no cambian datos. Enlace en la sección «Administrativo» del menú.
 - **Versión:** `servidor` y `cliente-web` pasan a `1.30.0-SNAPSHOT`, después de la `1.29.0` y la D-45 del CU02 (PR #232).
 
+### D-47 — Gestión de huecos en la agenda (CU30)
+
+- **Contexto y actor:** el personal **administrativo** consulta los huecos libres futuros de las agendas de realización (destacando los liberados por cancelaciones) y asigna manualmente pacientes de la lista de espera (RF030 / CU30). Reutiliza `IControlAccesoAdministrativo` (`SecurityException` antes que los datos).
+- **Asignación manual asistida:** el sistema sugiere las entradas activas de lista de espera compatibles por `Modalidad` y ordenadas por prioridad y llegada, pero nunca asigna automáticamente para que el administrativo mantenga el control.
+- **Reutilización y consistencia (D-10, D-15):** paquete propio `es.uclm.esi.iso2.servidor.administracion.huecos` (`IGestionHuecosAgendaService`, `GestionHuecosAgendaServiceImpl`, `FabricaGestionHuecosAgenda`, `DatosAsignarHueco`, `HuecoDisponible`, `EntradaEsperandoHueco`, `ResultadoHuecosAgenda`, `ResultadoAsignacionHueco`). Al asignar bajo bloqueo de `ICitaRepository`, revalida disponibilidad del hueco, compatibilidad de `Modalidad` entre `TipoPrueba` y `AgendaRealizacion`, estado `PENDIENTE` de la solicitud y ausencia de conflicto del paciente; crea la `Cita` (`PRUEBA_DIAGNOSTICA`, `PROGRAMADA`), pasa la solicitud a `CITADA` y retira lógicamente la `EntradaListaEspera` (`RETIRADA`).
+- **Auditoría (D-22):** decorador `GestionHuecosAgendaServiceAuditado` con caso de uso `CU30`: registra `CONSULTAR` sobre `LISTA_ESPERA` por cada entrada mostrada, `CREAR` sobre `CITA` y `MODIFICAR` sobre `LISTA_ESPERA` al asignar, y `DENEGADO` si falla el permiso.
+- **Cliente web (D-17):** paquete `cliente.web.administracion.huecos` (`HuecosAgendaControlador`, `HuecosAgendaHttp`, `VistaHuecosAgendaHtml`, `RespuestaHuecosAgenda`), rutas `/huecos` y `POST /huecos/asignar`, con enlace en el menú del administrativo y compartiendo `agendas`, `citas`, `listaEspera`, `solicitudes` y `catalogo` en `AplicacionClienteWeb.registrarRutas`.
+- **Versión:** `servidor` y `cliente-web` pasan a `1.31.0-SNAPSHOT`.
+
 ## Límites de la línea base
 
 Las decisiones anteriores son una propuesta inicial para revisión del equipo. No constituyen aprobación de requisitos clínicos ni sustituyen las decisiones humanas que se deben justificar en la memoria. Las funcionalidades existentes en el código deben evaluarse frente a los casos de uso y sus contratos antes de considerarse completas.
