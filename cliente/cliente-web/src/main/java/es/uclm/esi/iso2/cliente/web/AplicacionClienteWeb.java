@@ -16,6 +16,8 @@ import es.uclm.esi.iso2.cliente.web.administracion.cancelaciones.CancelacionesCo
 import es.uclm.esi.iso2.cliente.web.administracion.cancelaciones.CancelacionesHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
+import es.uclm.esi.iso2.cliente.web.administracion.informes.InformesOperativosControlador;
+import es.uclm.esi.iso2.cliente.web.administracion.informes.InformesOperativosHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.listaespera.ListaEsperaControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.listaespera.ListaEsperaHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.pacientes.PacientesControlador;
@@ -68,6 +70,7 @@ import es.uclm.esi.iso2.servidor.administracion.agendas.FabricaGestionAgendaDiar
 import es.uclm.esi.iso2.servidor.administracion.bajas.FabricaBajaPacientes;
 import es.uclm.esi.iso2.servidor.administracion.cancelaciones.FabricaCancelacionCitas;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
+import es.uclm.esi.iso2.servidor.administracion.informes.FabricaInformesOperativos;
 import es.uclm.esi.iso2.servidor.administracion.listaespera.FabricaGestionListaEspera;
 import es.uclm.esi.iso2.servidor.administracion.pacientes.FabricaGestionPacientes;
 import es.uclm.esi.iso2.servidor.administracion.seguimiento.FabricaGeneracionCitasSeguimiento;
@@ -111,6 +114,7 @@ import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
 import es.uclm.esi.iso2.servidor.configuracion.HorarioCitacion;
 import es.uclm.esi.iso2.servidor.configuracion.IParametrosCitacionEditables;
 import es.uclm.esi.iso2.servidor.configuracion.ParametrosCitacionEnMemoria;
+import es.uclm.esi.iso2.servidor.incidencia.IIncidenciaRepository;
 import es.uclm.esi.iso2.servidor.incidencia.IncidenciaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.informe.IInformeRepository;
 import es.uclm.esi.iso2.servidor.informe.InformeRepositoryEnMemoria;
@@ -277,6 +281,7 @@ public final class AplicacionClienteWeb {
         IListaEsperaRepository listaEspera = new ListaEsperaRepositoryEnMemoria();
         IPrescripcionSeguimientoRepository prescripciones = new PrescripcionSeguimientoRepositoryEnMemoria();
         ICancelacionRepository cancelaciones = new CancelacionRepositoryEnMemoria();
+        IIncidenciaRepository incidencias = new IncidenciaRepositoryEnMemoria();
         servidor.createContext(PaginaHtml.RUTA_INICIO, InicioHttp::atender);
         // CU01 - Consulta de citas programadas por el paciente, sobre las citas compartidas y auditada
         registrar(servidor, CitasPacienteHttp.RUTA_MIS_CITAS, new CitasPacienteControlador(
@@ -336,7 +341,7 @@ public final class AplicacionClienteWeb {
                 auditoria, citas)), RealizacionHttp::atender);
         // CU21 - Registro de incidencias de la prueba
         registrar(servidor, IncidenciasHttp.RUTA_INCIDENCIAS, new IncidenciasControlador(new RegistroIncidenciasServiceAuditado(
-                FabricaRegistroIncidencias.crearConDatosDeEjemplo(citas, solicitudes, new IncidenciaRepositoryEnMemoria(),
+                FabricaRegistroIncidencias.crearConDatosDeEjemplo(citas, solicitudes, incidencias,
                         reloj, catalogo), auditoria, citas)), IncidenciasHttp::atender);
         // CU18 - Creación de informes de las pruebas
         registrar(servidor, InformesHttp.RUTA_INFORMES, new InformesControlador(new CreacionInformesServiceAuditado(
@@ -370,6 +375,10 @@ public final class AplicacionClienteWeb {
                 new ListaEsperaControlador(new GestionListaEsperaServiceAuditado(
                         FabricaGestionListaEspera.crearConDatosDeEjemplo(listaEspera, solicitudes, pacientes, reloj),
                         auditoria, listaEspera)), ListaEsperaHttp::atender);
+        // CU31 - Informes operativos: solo lee los datos de los demás casos de uso, sin añadir datos propios (D-46)
+        registrar(servidor, InformesOperativosHttp.RUTA_INFORMES, new InformesOperativosControlador(
+                FabricaInformesOperativos.crear(citas, agendas, realizaciones, cancelaciones, listaEspera, solicitudes,
+                        incidencias, catalogo, reloj)), InformesOperativosHttp::atender);
         // CU32 - Configurar parámetros del sistema
         registrar(servidor, ConfiguracionHttp.RUTA_CONFIGURACION, new ConfiguracionControlador(
                 FabricaConfiguracionSistema.crearConDatosDeEjemplo(catalogo, parametrosCitacion)), ConfiguracionHttp::atender);

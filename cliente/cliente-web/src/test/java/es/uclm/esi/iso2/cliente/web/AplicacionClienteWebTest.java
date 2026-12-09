@@ -111,6 +111,7 @@ class AplicacionClienteWebTest {
             HttpResponse<String> cu25 = get("/citas");
             HttpResponse<String> cu26 = get("/cancelaciones");
             HttpResponse<String> cu28 = get("/lista-espera");
+            HttpResponse<String> cu31 = get("/informes-operativos");
             HttpResponse<String> cu32 = get("/configuracion");
             HttpResponse<String> cu33 = get("/roles");
             HttpResponse<String> cu34 = get("/actividad?idAdministrador=ADMIN-1");
@@ -135,6 +136,7 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(cu25.body().contains("Gestión de citas")),
                     () -> assertTrue(cu26.body().contains("Cancelar una cita")),
                     () -> assertTrue(cu28.body().contains("Consultar lista de espera")),
+                    () -> assertTrue(cu31.body().contains("Generar informe")),
                     () -> assertTrue(cu32.body().contains("Configuración de parámetros del sistema")),
                     () -> assertTrue(cu33.body().contains("Roles y permisos")),
                     () -> assertTrue(cu34.body().contains("Auditoría de actividades del sistema")),
@@ -223,6 +225,25 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(programada.body().contains("Cita programada correctamente")),
                     () -> assertTrue(antes.contains("Huecos libres: 7 / 8")),
                     () -> assertTrue(despues.contains("Huecos libres: 6 / 8")));
+        }
+
+        @Test
+        @DisplayName("el informe operativo (CU31) agrega los datos de los demás CU sin mostrar pacientes y se exporta a CSV")
+        void informeOperativoSinDatosDePacientes() throws IOException, InterruptedException {
+            // Ejecutar: un mes alrededor del día de los tests (16/11/2026)
+            String filtros = "?idAdministrativo=ADMVO-1&desde=2026-11-01&hasta=2026-12-15";
+            String informe = get("/informes-operativos" + filtros).body();
+            HttpResponse<String> csv = get("/informes-operativos/exportar" + filtros);
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(informe.contains("Carga de trabajo por médico")),
+                    () -> assertTrue(informe.contains("<td>MED-1</td>")),
+                    () -> assertTrue(informe.contains("Incidencias de las pruebas")),
+                    () -> assertTrue(informe.contains("TECNICA")),
+                    () -> assertFalse(informe.contains("PAC-")),
+                    () -> assertTrue(csv.headers().firstValue("Content-Type").orElse("").startsWith("text/csv")),
+                    () -> assertTrue(csv.body().contains("Carga por médico")),
+                    () -> assertFalse(csv.body().contains("PAC-")));
         }
 
         @Test
