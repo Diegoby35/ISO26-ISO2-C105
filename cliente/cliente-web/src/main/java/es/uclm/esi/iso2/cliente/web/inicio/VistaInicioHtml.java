@@ -9,6 +9,7 @@ import es.uclm.esi.iso2.cliente.web.administracion.agendas.AgendaDiariaHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.bajas.VistaBajasHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.cancelaciones.VistaCancelacionesHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
+import es.uclm.esi.iso2.cliente.web.administracion.informes.VistaInformesOperativosHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.listaespera.VistaListaEsperaHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.pacientes.VistaPacientesHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.seguimiento.VistaSeguimientoCitasHtml;
@@ -101,6 +102,8 @@ public final class VistaInicioHtml {
                                         "CU27 - Gestionar la agenda diaria de los médicos")
                                 + enlace(VistaListaEsperaHtml.enlaceListaEspera(administrativo),
                                         "CU28 - Gestionar la lista de espera de pruebas")
+                                + enlace(VistaInformesOperativosHtml.enlaceInformes(administrativo),
+                                        "CU31 - Informes operativos de ocupación, esperas y cancelaciones")
                                 + enlace(VistaSeguimientoCitasHtml.enlaceSeguimientoCitas(administrativo),
                                         "CU13 - Citas de seguimiento pendientes de asignar"))
                 + seccion("Administrador (" + administrador + ")",

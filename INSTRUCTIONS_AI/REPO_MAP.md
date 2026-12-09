@@ -177,6 +177,39 @@
     - L70: `p u b l i c L o c a l D a t e T i m e g e t F e c h a H o r a ( )`
     - L74: `p u b l i c E s t a d o C i t a g e t E s t a d o ( )`
     - L78: `p u b l i c S t r i n g g e t M e n s a j e ( )`
+- **`administracion/informes/DatosInformeOperativo.java`**
+- **`administracion/informes/FabricaInformesOperativos.java`**
+    - L56: `p r i v a t e F a b r i c a I n f o r m e s O p e r a t i v o s ( )`
+    - L60: `p u b l i c s t a t i c I I n f o r m e s O p e r a t i v o s S e r v i c e c r e a r ( I C i t a R e ...`
+    - L71: `p u b l i c s t a t i c I I n f o r m e s O p e r a t i v o s S e r v i c e c r e a r C o n D a t o s ...`
+    - L76: `p u b l i c s t a t i c I I n f o r m e s O p e r a t i v o s S e r v i c e c r e a r C o n D a t o s ...`
+    - L124: `p r i v a t e s t a t i c S o l i c i t u d P r u e b a D i a g n o s t i c a s o l i c i t u d ( S t ...`
+- **`administracion/informes/IInformesOperativosService.java`**
+    - L22: `R e s u l t a d o I n f o r m e O p e r a t i v o g e n e r a r I n f o r m e ( S t r i n g i d A d m ...`
+- **`administracion/informes/InformesOperativosServiceImpl.java`**
+    - L72: `p u b l i c I n f o r m e s O p e r a t i v o s S e r v i c e I m p l ( I C o n t r o l A c c e s o A ...`
+    - L90: `p u b l i c R e s u l t a d o I n f o r m e O p e r a t i v o g e n e r a r I n f o r m e ( S t r i n ...`
+    - L108: `p r i v a t e F i l t r o s v a l i d a r ( D a t o s I n f o r m e O p e r a t i v o d a t o s )`
+    - L129: `p r i v a t e P r e d i c a t e < C i t a > f i l t r o D e C i t a s ( F i l t r o s f i l t r o s )`
+    - L146: `p r i v a t e s t a t i c R e s u m e n C i t a s r e s u m e n C i t a s ( L i s t < C i t a > d e l ...`
+    - L160: `p r i v a t e L i s t < C a r g a M e d i c o > c a r g a M e d i c o s ( L i s t < C i t a > d e l P ...`
+    - L184: `p r i v a t e L i s t < O c u p a c i o n A g e n d a > o c u p a c i o n ( F i l t r o s f i l t r o s )`
+    - L214: `p r i v a t e s t a t i c b o o l e a n o c u p a d o ( L i s t < C i t a > e n S a l a , L o c a l D ...`
+    - L219: `p r i v a t e R e s u m e n C a n c e l a c i o n e s r e s u m e n C a n c e l a c i o n e s ( L i s ...`
+    - L240: `p r i v a t e R e s u m e n E s p e r a s e s p e r a s ( F i l t r o s f i l t r o s , L o c a l D a ...`
+    - L266: `p r i v a t e L i s t < I n c i d e n c i a O p e r a t i v a > i n c i d e n c i a s ( L i s t < C i ...`
+    - L276: `p r i v a t e O p t i o n a l < S t r i n g > c o d i g o T i p o P r u e b a ( C i t a c i t a )`
+    - L281: `p r i v a t e s t a t i c d o u b l e m e d i a ( l o n g t o t a l , i n t c u a n t o s )`
+    - L285: `p r i v a t e s t a t i c S t r i n g v a c i o A N u l l ( S t r i n g t e x t o )`
+    - L289: `p r i v a t e r e c o r d F i l t r o s ( L o c a l D a t e d e s d e , L o c a l D a t e h a s t a , ...`
+- **`administracion/informes/ResultadoInformeOperativo.java`**
+    - L63: `p u b l i c r e c o r d R e s u m e n C i t a s ( i n t p e n d i e n t e s , i n t a t e n d i d a s ...`
+    - L84: `p u b l i c r e c o r d C a r g a M e d i c o ( S t r i n g i d M e d i c o , i n t c o n s u l t a s ...`
+    - L109: `p u b l i c r e c o r d O c u p a c i o n A g e n d a ( S t r i n g i d A g e n d a , S t r i n g i d ...`
+    - L136: `p u b l i c r e c o r d R e s u m e n C a n c e l a c i o n e s ( i n t p o r P a c i e n t e , i n t ...`
+    - L153: `p u b l i c r e c o r d R e s u m e n E s p e r a s ( i n t e n L i s t a D e E s p e r a , d o u b l ...`
+    - L171: `p u b l i c r e c o r d I n c i d e n c i a O p e r a t i v a ( L o c a l D a t e T i m e f e c h a R ...`
+    - L175: `s t a t i c d o u b l e p o r c e n t a j e ( i n t p a r t e , i n t t o t a l )`
 - **`administracion/listaespera/DatosAltaListaEspera.java`**
 - **`administracion/listaespera/DatosFiltroListaEspera.java`**
     - L13: `p u b l i c s t a t i c D a t o s F i l t r o L i s t a E s p e r a s i n F i l t r o s ( )`
@@ -1206,18 +1239,18 @@
 
 ## cliente-web [main]
 - **`AplicacionClienteWeb.java`**
-    - L180: `r e c o r d T e m p o r i z a d o r e s ( T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e ...`
-    - L188: `p r i v a t e A p l i c a c i o n C l i e n t e W e b ( )`
-    - L191: `p u b l i c s t a t i c v o i d m a i n ( S t r i n g [ ] a r g s ) t h r o w s I O E x c e p t i o n`
-    - L198: `s t a t i c s y n c h r o n i z e d v o i d d e t e n e r ( )`
-    - L210: `s t a t i c s y n c h r o n i z e d T e m p o r i z a d o r e s t e m p o r i z a d o r e s E n M a r ...`
-    - L215: `s t a t i c i n t p u e r t o ( S t r i n g [ ] a r g s )`
-    - L223: `s t a t i c H t t p S e r v e r i n i c i a r ( i n t p u e r t o , C l o c k r e l o j ) t h r o w s ...`
-    - L232: `p r i v a t e s t a t i c s y n c h r o n i z e d v o i d g u a r d a r T e m p o r i z a d o r e s ( ...`
-    - L273: `s t a t i c T e m p o r i z a d o r e s r e g i s t r a r R u t a s ( H t t p S e r v e r s e r v i d ...`
-    - L403: `p r i v a t e s t a t i c T e m p o r i z a d o r R e c o r d a t o r i o s C i t a s a r r a n c a r ...`
-    - L412: `p r i v a t e s t a t i c T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e n t o a r r a n ...`
-    - L419: `p r i v a t e s t a t i c < C > v o i d r e g i s t r a r ( H t t p S e r v e r s e r v i d o r , S t ...`
+    - L184: `r e c o r d T e m p o r i z a d o r e s ( T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e ...`
+    - L192: `p r i v a t e A p l i c a c i o n C l i e n t e W e b ( )`
+    - L195: `p u b l i c s t a t i c v o i d m a i n ( S t r i n g [ ] a r g s ) t h r o w s I O E x c e p t i o n`
+    - L202: `s t a t i c s y n c h r o n i z e d v o i d d e t e n e r ( )`
+    - L214: `s t a t i c s y n c h r o n i z e d T e m p o r i z a d o r e s t e m p o r i z a d o r e s E n M a r ...`
+    - L219: `s t a t i c i n t p u e r t o ( S t r i n g [ ] a r g s )`
+    - L227: `s t a t i c H t t p S e r v e r i n i c i a r ( i n t p u e r t o , C l o c k r e l o j ) t h r o w s ...`
+    - L236: `p r i v a t e s t a t i c s y n c h r o n i z e d v o i d g u a r d a r T e m p o r i z a d o r e s ( ...`
+    - L277: `s t a t i c T e m p o r i z a d o r e s r e g i s t r a r R u t a s ( H t t p S e r v e r s e r v i d ...`
+    - L412: `p r i v a t e s t a t i c T e m p o r i z a d o r R e c o r d a t o r i o s C i t a s a r r a n c a r ...`
+    - L421: `p r i v a t e s t a t i c T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e n t o a r r a n ...`
+    - L428: `p r i v a t e s t a t i c < C > v o i d r e g i s t r a r ( H t t p S e r v e r s e r v i d o r , S t ...`
 - **`administracion/agendas/AgendaDiariaControlador.java`**
     - L24: `p u b l i c A g e n d a D i a r i a C o n t r o l a d o r ( I G e s t i o n A g e n d a D i a r i a S ...`
     - L28: `p u b l i c R e s p u e s t a A g e n d a D i a r i a c o n s u l t a r ( S t r i n g i d A d m i n i ...`
@@ -1339,6 +1372,44 @@
     - L136: `p r i v a t e s t a t i c S t r i n g v o l v e r ( S t r i n g i d A d m i n i s t r a t i v o )`
     - L141: `p r i v a t e s t a t i c S t r i n g f e c h a ( L o c a l D a t e T i m e f e c h a H o r a )`
     - L145: `p r i v a t e s t a t i c S t r i n g e r r o r ( R e s p u e s t a C i t a s r e s p u e s t a )`
+- **`administracion/informes/ExportadorCsvInformeOperativo.java`**
+    - L23: `p r i v a t e E x p o r t a d o r C s v I n f o r m e O p e r a t i v o ( )`
+    - L27: `p u b l i c s t a t i c S t r i n g n o m b r e F i c h e r o ( R e s u l t a d o I n f o r m e O p e ...`
+    - L31: `p u b l i c s t a t i c S t r i n g e x p o r t a r ( R e s u l t a d o I n f o r m e O p e r a t i v ...`
+    - L85: `p r i v a t e s t a t i c v o i d f i l a ( S t r i n g B u i l d e r c s v , S t r i n g . . . c e l ...`
+    - L99: `s t a t i c S t r i n g c e l d a ( S t r i n g v a l o r )`
+    - L110: `p r i v a t e s t a t i c S t r i n g t e x t o ( S t r i n g v a l o r )`
+    - L114: `p r i v a t e s t a t i c S t r i n g n ( i n t v a l o r )`
+    - L118: `p r i v a t e s t a t i c S t r i n g d e c i m a l ( d o u b l e v a l o r )`
+- **`administracion/informes/InformesOperativosControlador.java`**
+    - L20: `p u b l i c I n f o r m e s O p e r a t i v o s C o n t r o l a d o r ( I I n f o r m e s O p e r a t ...`
+    - L25: `p u b l i c R e s p u e s t a I n f o r m e O p e r a t i v o g e n e r a r ( S t r i n g i d A d m i ...`
+    - L41: `p r i v a t e s t a t i c L o c a l D a t e a F e c h a ( S t r i n g t e x t o )`
+    - L52: `p r i v a t e s t a t i c S t r i n g v a c i o A N u l l ( S t r i n g t e x t o )`
+- **`administracion/informes/InformesOperativosHttp.java`**
+    - L32: `p r i v a t e I n f o r m e s O p e r a t i v o s H t t p ( )`
+    - L35: `p u b l i c s t a t i c v o i d a t e n d e r ( H t t p E x c h a n g e i n t e r c a m b i o , I n f ...`
+    - L55: `p r i v a t e s t a t i c v o i d r e s p o n d e r C s v ( H t t p E x c h a n g e i n t e r c a m b ...`
+    - L66: `p u b l i c r e c o r d F i l t r o s F o r m u l a r i o ( S t r i n g i d A d m i n i s t r a t i v ...`
+- **`administracion/informes/RespuestaInformeOperativo.java`**
+    - L18: `p u b l i c s t a t i c R e s p u e s t a I n f o r m e O p e r a t i v o c o r r e c t a ( R e s u l ...`
+    - L22: `p u b l i c s t a t i c R e s p u e s t a I n f o r m e O p e r a t i v o e r r o r ( T i p o E r r o ...`
+    - L26: `p u b l i c b o o l e a n e s C o r r e c t a ( )`
+- **`administracion/informes/VistaInformesOperativosHtml.java`**
+    - L32: `p r i v a t e V i s t a I n f o r m e s O p e r a t i v o s H t m l ( )`
+    - L36: `p u b l i c s t a t i c S t r i n g e n l a c e I n f o r m e s ( S t r i n g i d A d m i n i s t r a ...`
+    - L41: `p u b l i c s t a t i c S t r i n g f o r m u l a r i o ( F i l t r o s F o r m u l a r i o f i l t r ...`
+    - L46: `p u b l i c s t a t i c S t r i n g i n f o r m e ( F i l t r o s F o r m u l a r i o f i l t r o s , ...`
+    - L72: `s t a t i c S t r i n g e n l a c e E x p o r t a r ( F i l t r o s F o r m u l a r i o f i l t r o s )`
+    - L79: `p r i v a t e s t a t i c S t r i n g f o r m u l a r i o F i l t r o s ( F i l t r o s F o r m u l a ...`
+    - L89: `p r i v a t e s t a t i c S t r i n g c i t a s ( R e s u l t a d o I n f o r m e O p e r a t i v o i ...`
+    - L100: `p r i v a t e s t a t i c S t r i n g c a r g a M e d i c o s ( R e s u l t a d o I n f o r m e O p e ...`
+    - L116: `p r i v a t e s t a t i c S t r i n g o c u p a c i o n ( R e s u l t a d o I n f o r m e O p e r a t ...`
+    - L135: `p r i v a t e s t a t i c S t r i n g e s p e r a s ( R e s u l t a d o I n f o r m e O p e r a t i v ...`
+    - L148: `p r i v a t e s t a t i c S t r i n g i n c i d e n c i a s ( R e s u l t a d o I n f o r m e O p e r ...`
+    - L163: `p r i v a t e s t a t i c S t r i n g p o r c e n t a j e ( d o u b l e v a l o r )`
+    - L167: `p r i v a t e s t a t i c S t r i n g d e c i m a l ( d o u b l e v a l o r )`
+    - L171: `p r i v a t e s t a t i c S t r i n g t i t u l o E r r o r ( T i p o E r r o r t i p o )`
 - **`administracion/listaespera/FormularioListaEspera.java`**
     - L14: `p u b l i c s t a t i c F o r m u l a r i o L i s t a E s p e r a v a c i o ( )`
     - L18: `p u b l i c s t a t i c F o r m u l a r i o L i s t a E s p e r a d e s d e C a m p o s ( M a p < S t ...`
@@ -1566,11 +1637,11 @@
     - L16: `p r i v a t e I n i c i o H t t p ( )`
     - L19: `p u b l i c s t a t i c v o i d a t e n d e r ( H t t p E x c h a n g e i n t e r c a m b i o ) t h r ...`
 - **`inicio/VistaInicioHtml.java`**
-    - L49: `p r i v a t e V i s t a I n i c i o H t m l ( )`
-    - L52: `p u b l i c s t a t i c S t r i n g i n i c i o ( )`
-    - L119: `p u b l i c s t a t i c S t r i n g n o E n c o n t r a d a ( S t r i n g r u t a )`
-    - L124: `p r i v a t e s t a t i c S t r i n g s e c c i o n ( S t r i n g a c t o r , S t r i n g e l e m e n ...`
-    - L128: `p r i v a t e s t a t i c S t r i n g e n l a c e ( S t r i n g h r e f , S t r i n g t e x t o )`
+    - L50: `p r i v a t e V i s t a I n i c i o H t m l ( )`
+    - L53: `p u b l i c s t a t i c S t r i n g i n i c i o ( )`
+    - L122: `p u b l i c s t a t i c S t r i n g n o E n c o n t r a d a ( S t r i n g r u t a )`
+    - L127: `p r i v a t e s t a t i c S t r i n g s e c c i o n ( S t r i n g a c t o r , S t r i n g e l e m e n ...`
+    - L131: `p r i v a t e s t a t i c S t r i n g e n l a c e ( S t r i n g h r e f , S t r i n g t e x t o )`
 - **`medico/agendas/AgendasControlador.java`**
     - L21: `p u b l i c A g e n d a s C o n t r o l a d o r ( I G e s t i o n A g e n d a s S e r v i c e s e r v ...`
     - L25: `p u b l i c R e s p u e s t a A g e n d a v e r A g e n d a ( S t r i n g i d M e d i c o , S t r i n ...`
@@ -2010,6 +2081,8 @@
 - **`administracion/citas/GestionCitasAdminServiceTest.java`**
 - **`administracion/citas/GestionCitasHorarioCitacionTest.java`**
 - **`administracion/citas/GestionCitasSolapamientoTest.java`**
+- **`administracion/informes/FabricaInformesOperativosTest.java`**
+- **`administracion/informes/InformesOperativosServiceTest.java`**
 - **`administracion/listaespera/FabricaGestionListaEsperaTest.java`**
 - **`administracion/listaespera/GestionListaEsperaServiceTest.java`**
 - **`administracion/pacientes/GestionPacientesServiceTest.java`**
@@ -2113,6 +2186,11 @@
 - **`administracion/citas/CitasHttpTest.java`**
 - **`administracion/citas/CitasSolicitudHttpTest.java`**
 - **`administracion/citas/VistaCitasHtmlTest.java`**
+- **`administracion/informes/ExportadorCsvInformeOperativoTest.java`**
+- **`administracion/informes/InformeDePrueba.java`**
+- **`administracion/informes/InformesOperativosControladorTest.java`**
+- **`administracion/informes/InformesOperativosHttpTest.java`**
+- **`administracion/informes/VistaInformesOperativosHtmlTest.java`**
 - **`administracion/listaespera/ListaEsperaControladorTest.java`**
 - **`administracion/listaespera/ListaEsperaHttpTest.java`**
 - **`administracion/listaespera/VistaListaEsperaHtmlTest.java`**
