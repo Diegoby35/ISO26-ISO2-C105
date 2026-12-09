@@ -61,6 +61,8 @@ import es.uclm.esi.iso2.cliente.web.paciente.cancelaciones.CancelacionesPaciente
 import es.uclm.esi.iso2.cliente.web.paciente.cancelaciones.CancelacionesPacienteHttp;
 import es.uclm.esi.iso2.cliente.web.paciente.citas.CitasPacienteControlador;
 import es.uclm.esi.iso2.cliente.web.paciente.citas.CitasPacienteHttp;
+import es.uclm.esi.iso2.cliente.web.paciente.cambios.CambiosCitasControlador;
+import es.uclm.esi.iso2.cliente.web.paciente.cambios.CambiosCitasHttp;
 import es.uclm.esi.iso2.cliente.web.paciente.confirmaciones.ConfirmacionCitasControlador;
 import es.uclm.esi.iso2.cliente.web.paciente.confirmaciones.ConfirmacionCitasHttp;
 import es.uclm.esi.iso2.cliente.web.paciente.historial.HistorialPruebasControlador;
@@ -91,6 +93,7 @@ import es.uclm.esi.iso2.servidor.auditoria.IAuditoriaClinica;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.BajaPacientesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CancelacionCitasPacienteServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.ConfirmacionCitasServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.SolicitudCambioCitasServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.ConsultaCitasPacienteServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CancelacionCitasServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.ConsultaInformesServiceAuditado;
@@ -141,6 +144,8 @@ import es.uclm.esi.iso2.servidor.paciente.notificaciones.NotificacionRecordatori
 import es.uclm.esi.iso2.servidor.paciente.notificaciones.TemporizadorRecordatoriosCitas;
 import es.uclm.esi.iso2.servidor.paciente.cancelaciones.FabricaCancelacionCitasPaciente;
 import es.uclm.esi.iso2.servidor.paciente.citas.FabricaConsultaCitasPaciente;
+import es.uclm.esi.iso2.servidor.paciente.cambios.FabricaSolicitudCambioCitas;
+import es.uclm.esi.iso2.servidor.paciente.cambios.SolicitudCambioRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.paciente.confirmaciones.ConfirmacionCitaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.paciente.confirmaciones.FabricaConfirmacionCitas;
 import es.uclm.esi.iso2.servidor.paciente.confirmaciones.IConfirmacionCitaRepository;
@@ -270,7 +275,9 @@ public final class AplicacionClienteWeb {
      * decorador (D-43). El CU10 muestra al paciente su plan de seguimiento sobre las mismas prescripciones del CU12 y
      * del CU13, con el mismo catálogo y fichas, sin modificarlas, y se audita con su decorador (D-44). El CU02
      * confirma esas mismas citas sin cambiar su estado: guarda las confirmaciones en un registro que comparte con el
-     * CU01, para que la consulta de citas las muestre como confirmadas, y se audita con su decorador (D-45).
+     * CU01, para que la consulta de citas las muestre como confirmadas, y se audita con su decorador (D-45). El CU03
+     * registra las peticiones de cambio de esas mismas citas, sin cambiarlas, en su propio registro para que las
+     * gestione Admisión, y se audita con su decorador (D-48).
      *
      * @return los temporizadores del CU13 y del CU05, ya en marcha, para que quien arranca el servidor los pare con él
      */
@@ -301,6 +308,11 @@ public final class AplicacionClienteWeb {
         registrar(servidor, ConfirmacionCitasHttp.RUTA_CONFIRMAR_CITAS, new ConfirmacionCitasControlador(
                 new ConfirmacionCitasServiceAuditado(FabricaConfirmacionCitas.crearConDatosDeEjemplo(citas,
                         confirmaciones, pacientes, reloj), auditoria, citas)), ConfirmacionCitasHttp::atender);
+        // CU03 - Solicitud de cambio de citas por el paciente, sobre las citas compartidas, sin cambiarlas
+        registrar(servidor, CambiosCitasHttp.RUTA_CAMBIAR_CITAS, new CambiosCitasControlador(
+                new SolicitudCambioCitasServiceAuditado(FabricaSolicitudCambioCitas.crearConDatosDeEjemplo(citas,
+                        new SolicitudCambioRepositoryEnMemoria(), pacientes, reloj), auditoria, citas)),
+                CambiosCitasHttp::atender);
         // CU05 - Recepción de notificaciones y recordatorios de citas, sobre las citas compartidas y auditada
         INotificacionRecordatoriosService notificaciones = new NotificacionRecordatoriosServiceAuditado(
                 FabricaNotificacionRecordatorios.crear(citas, pacientes, solicitudes, catalogo,

@@ -26,6 +26,18 @@ La confirmación no cambia el estado de la cita: se guarda en un registro propio
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/confirmar-citas?idPaciente=PAC-3> (también desde el menú del paciente o desde *Mis citas*). Para probarlo: marcar una o las dos citas pendientes y confirmar; pulsar sin marcar ninguna (error de selección); abrir `/mis-citas?idPaciente=PAC-3` y ver la cita confirmada. Un usuario que no sea paciente (por ejemplo `MED-1`) se rechaza por permisos.
 
+## CU03 - Solicitud de cambio de citas programadas
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.cambios` (actor paciente, funcionalidad cambios), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
+
+- **Vista:** `VistaCambiosCitasHtml` genera el acceso, la tabla de citas pendientes con el enlace «Pedir cambio», el formulario de la cita elegida (motivo y hasta tres opciones de día y franja) y la tabla de solicitudes con su estado.
+- **Controlador:** `CambiosCitasControlador` convierte el formulario (`FormularioCambio`) en los datos del contrato del servidor (`ISolicitudCambioCitasService`).
+- **HTTP:** `CambiosCitasHttp` atiende `GET /cambiar-citas` (con `idCita`, el formulario) y `POST /cambiar-citas/solicitar` (un GET a esta última no registra nada).
+
+Pedir un cambio no cambia la cita: la petición queda pendiente para que la revise Admisión, y solo puede haber una pendiente por cita (D-48). Es distinto de cancelarla (CU04). Cada cita mostrada y cada petición quedan en la auditoría del CU35.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/cambiar-citas?idPaciente=PAC-3> (también desde el menú del paciente). Para probarlo: pulsar «Pedir cambio» en una cita, escribir el motivo y una o varias opciones y enviar; enviar sin opciones o con un día de hoy (error de datos); ver que la cita sigue igual en `/mis-citas?idPaciente=PAC-3` (CU01). Un usuario que no sea paciente (por ejemplo `MED-1`) se rechaza por permisos.
+
 ## CU10 - Pruebas de seguimiento y revisiones periódicas
 
 MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.seguimiento` (D-44):

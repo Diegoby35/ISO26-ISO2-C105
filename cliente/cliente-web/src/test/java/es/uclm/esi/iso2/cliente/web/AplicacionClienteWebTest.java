@@ -97,6 +97,7 @@ class AplicacionClienteWebTest {
             HttpResponse<String> inicio = get("/");
             HttpResponse<String> cu01 = get("/mis-citas");
             HttpResponse<String> cu02 = get("/confirmar-citas");
+            HttpResponse<String> cu03 = get("/cambiar-citas");
             HttpResponse<String> cu04 = get("/cancelar-citas");
             HttpResponse<String> cu07 = get("/historial-pruebas");
             HttpResponse<String> cu11 = get("/solicitudes");
@@ -123,6 +124,7 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(inicio.body().contains("Radiodiagnóstico SESCAM")),
                     () -> assertTrue(cu01.body().contains("Mis citas")),
                     () -> assertTrue(cu02.body().contains("Confirmar mis citas")),
+                    () -> assertTrue(cu03.body().contains("Pedir el cambio de una cita")),
                     () -> assertTrue(cu04.body().contains("Cancelar una cita")),
                     () -> assertTrue(cu07.body().contains("Mi historial de pruebas")),
                     () -> assertTrue(cu11.body().contains("Solicitar prueba diagnóstica")),
@@ -295,6 +297,22 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(confirmada.contains("Ha confirmado su cita")),
                     () -> assertEquals(confirmadas(antes) + 1, confirmadas(despues)),
                     () -> assertTrue(auditoria.contains("<td>PAC-3</td><td>CU02</td><td>MODIFICAR</td><td>CITA</td>")));
+        }
+
+        @Test
+        @DisplayName("el paciente pide el cambio de una cita (CU03), que sigue igual en sus citas (CU01), y queda en la auditoría (CU35)")
+        void solicitudDeCambioSinTocarLaCitaYAuditada() throws IOException, InterruptedException {
+            // Ejecutar: PAC-3 pide el cambio de su consulta del CU03
+            String antes = get("/mis-citas?idPaciente=PAC-3").body();
+            String pedida = post("/cambiar-citas/solicitar", "idPaciente=PAC-3&idCita=CITA-CU03-1&motivo=Viaje"
+                    + "&fecha1=2026-12-06&franja1=TARDE").body();
+            String despues = get("/mis-citas?idPaciente=PAC-3").body();
+            String auditoria = get("/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-3").body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(pedida.contains("Su solicitud de cambio ha quedado registrada")),
+                    () -> assertEquals(numero(antes, "Próximas citas"), numero(despues, "Próximas citas")),
+                    () -> assertTrue(auditoria.contains("<td>PAC-3</td><td>CU03</td><td>CREAR</td><td>CITA</td>")));
         }
 
         /** Citas que la pantalla del CU01 muestra como confirmadas. */
