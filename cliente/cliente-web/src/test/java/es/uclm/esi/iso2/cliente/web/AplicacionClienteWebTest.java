@@ -96,6 +96,7 @@ class AplicacionClienteWebTest {
             // Ejecutar
             HttpResponse<String> inicio = get("/");
             HttpResponse<String> cu01 = get("/mis-citas");
+            HttpResponse<String> cu02 = get("/confirmar-citas");
             HttpResponse<String> cu04 = get("/cancelar-citas");
             HttpResponse<String> cu07 = get("/historial-pruebas");
             HttpResponse<String> cu11 = get("/solicitudes");
@@ -121,6 +122,7 @@ class AplicacionClienteWebTest {
             assertAll(
                     () -> assertTrue(inicio.body().contains("Radiodiagnóstico SESCAM")),
                     () -> assertTrue(cu01.body().contains("Mis citas")),
+                    () -> assertTrue(cu02.body().contains("Confirmar mis citas")),
                     () -> assertTrue(cu04.body().contains("Cancelar una cita")),
                     () -> assertTrue(cu07.body().contains("Mi historial de pruebas")),
                     () -> assertTrue(cu11.body().contains("Solicitar prueba diagnóstica")),
@@ -278,6 +280,26 @@ class AplicacionClienteWebTest {
                             numero(despues, "Otras citas (canceladas o pasadas sin realizar)")),
                     () -> assertTrue(despues.contains("Radiografía de tórax")),
                     () -> assertTrue(auditoria.contains("<td>PAC-3</td><td>CU01</td><td>CONSULTAR</td><td>CITA</td>")));
+        }
+
+        @Test
+        @DisplayName("el paciente confirma una cita (CU02), la ve confirmada en sus citas (CU01) y queda en la auditoría (CU35)")
+        void confirmacionCompartidaConElCu01YAuditada() throws IOException, InterruptedException {
+            // Ejecutar: PAC-3 ve sus citas, confirma su consulta del CU02 y vuelve a verlas
+            String antes = get("/mis-citas?idPaciente=PAC-3").body();
+            String confirmada = post("/confirmar-citas/confirmar", "idPaciente=PAC-3&cita-001=CITA-CU02-1").body();
+            String despues = get("/mis-citas?idPaciente=PAC-3").body();
+            String auditoria = get("/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-3").body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(confirmada.contains("Ha confirmado su cita")),
+                    () -> assertEquals(confirmadas(antes) + 1, confirmadas(despues)),
+                    () -> assertTrue(auditoria.contains("<td>PAC-3</td><td>CU02</td><td>MODIFICAR</td><td>CITA</td>")));
+        }
+
+        /** Citas que la pantalla del CU01 muestra como confirmadas. */
+        private int confirmadas(String html) {
+            return html.split(" · Confirmada", -1).length - 1;
         }
 
         /** Número de citas que la pantalla del CU01 indica en el título de un bloque, por ejemplo "Próximas citas (2)". */
