@@ -22,4 +22,16 @@ class FabricaGestionHuecosAgendaTest {
                 () -> assertTrue(res.huecos().stream().anyMatch(HuecoDisponible::liberadoPorCancelacion)),
                 () -> assertFalse(res.entradasCompatibles().isEmpty()));
     }
+
+    @Test
+    @DisplayName("ResultadoHuecosAgenda normaliza listas nulas a listas vacías")
+    void resultadoHuecosNormalizaNulos() {
+        // Ejecutar
+        ResultadoHuecosAgenda vacio = new ResultadoHuecosAgenda(null, null);
+
+        // Comprobar
+        assertAll(
+                () -> assertTrue(vacio.huecos().isEmpty()),
+                () -> assertTrue(vacio.entradasCompatibles().isEmpty()));
+    }
 }
