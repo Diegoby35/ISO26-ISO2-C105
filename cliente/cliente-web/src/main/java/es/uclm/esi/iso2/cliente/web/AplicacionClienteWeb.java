@@ -262,8 +262,8 @@ public final class AplicacionClienteWeb {
      * las solicitudes entre el CU11, el CU14 y el CU15, para que el médico vea y gestione las que acaba de crear. El
      * CU20 usa las mismas citas y solicitudes, así que una prueba que registra el médico aparece realizada
      * en el CU25 y en el CU14. El CU18 informa las pruebas que registra el CU20, con las mismas citas,
-     * solicitudes y realizaciones; los informes se crean una sola vez para que los lean el CU19 y el CU06
-     * cuando se integren (D-23). El CU19 lee esos mismos informes y pide las imágenes a un RIS/PACS simulado (D-42). Los servicios que tocan datos clínicos (CU11, CU14, CU15, CU18, CU20 y CU25) se
+     * solicitudes y realizaciones; los informes se crean una sola vez y los leen el CU19 y el CU06
+     * (D-23). El CU19 lee esos mismos informes y pide las imágenes a un RIS/PACS simulado (D-42). Los servicios que tocan datos clínicos (CU11, CU14, CU15, CU18, CU20 y CU25) se
      * montan envueltos en su decorador de auditoría, que deja la traza en el registro de accesos que consulta
      * el administrador (CU35, D-22). El catálogo de tipos de prueba y el horario de citación se crean una
      * sola vez y se pasan a todos los casos de uso que los usan, para que lo que configura el administrador
