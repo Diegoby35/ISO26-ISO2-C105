@@ -16,6 +16,8 @@ import es.uclm.esi.iso2.cliente.web.administracion.cancelaciones.CancelacionesCo
 import es.uclm.esi.iso2.cliente.web.administracion.cancelaciones.CancelacionesHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
+import es.uclm.esi.iso2.cliente.web.administracion.huecos.HuecosAgendaControlador;
+import es.uclm.esi.iso2.cliente.web.administracion.huecos.HuecosAgendaHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.informes.InformesOperativosControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.informes.InformesOperativosHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.listaespera.ListaEsperaControlador;
@@ -74,6 +76,7 @@ import es.uclm.esi.iso2.servidor.administracion.agendas.FabricaGestionAgendaDiar
 import es.uclm.esi.iso2.servidor.administracion.bajas.FabricaBajaPacientes;
 import es.uclm.esi.iso2.servidor.administracion.cancelaciones.FabricaCancelacionCitas;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
+import es.uclm.esi.iso2.servidor.administracion.huecos.FabricaGestionHuecosAgenda;
 import es.uclm.esi.iso2.servidor.administracion.informes.FabricaInformesOperativos;
 import es.uclm.esi.iso2.servidor.administracion.listaespera.FabricaGestionListaEspera;
 import es.uclm.esi.iso2.servidor.administracion.pacientes.FabricaGestionPacientes;
@@ -101,6 +104,7 @@ import es.uclm.esi.iso2.servidor.auditoria.integracion.ConsultaSolicitudesServic
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CreacionInformesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GeneracionCitasSeguimientoServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionCitasAdminServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionHuecosAgendaServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionListaEsperaServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionPacientesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionSolicitudesServiceAuditado;
@@ -401,6 +405,12 @@ public final class AplicacionClienteWeb {
                 new ListaEsperaControlador(new GestionListaEsperaServiceAuditado(
                         FabricaGestionListaEspera.crearConDatosDeEjemplo(listaEspera, solicitudes, pacientes, reloj),
                         auditoria, listaEspera)), ListaEsperaHttp::atender);
+        // CU30 - Gestión de huecos disponibles en agenda, sobre agendas, citas y lista de espera compartidas
+        registrar(servidor, HuecosAgendaHttp.RUTA_HUECOS,
+                new HuecosAgendaControlador(new GestionHuecosAgendaServiceAuditado(
+                        FabricaGestionHuecosAgenda.crearConDatosDeEjemplo(
+                                agendas, citas, listaEspera, solicitudes, catalogo, reloj),
+                        auditoria, listaEspera)), HuecosAgendaHttp::atender);
         // CU31 - Informes operativos: solo lee los datos de los demás casos de uso, sin añadir datos propios (D-46)
         registrar(servidor, InformesOperativosHttp.RUTA_INFORMES, new InformesOperativosControlador(
                 FabricaInformesOperativos.crear(citas, agendas, realizaciones, cancelaciones, listaEspera, solicitudes,
