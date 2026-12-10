@@ -10,6 +10,8 @@ Proyecto de Visual Paradigm 18.1 con los diagramas de análisis y diseño de 9 c
 
 Los diagramas de diseño se han sacado del código de `develop` del 10/12/2026. La carpeta [`img/`](img) tiene la exportación en JPG (fondo blanco) de cada diagrama (`CUxx-n-tipo.jpg`).
 
+**Auditoría de accesos clínicos (CU35, D-22).** En los CU cuyo servicio se registra envuelto en un decorador `*ServiceAuditado` (CU04, CU05, CU18, CU19, CU25 y CU29), las secuencias de diseño dibujan ese decorador entre el controlador y el `*ServiceImpl`, con su llamada a `IAuditoriaClinica.registrar(...)` tras la operación (y el registro `DENEGADO` cuando el servicio lanza `SecurityException`), y el diagrama de clases de diseño incluye el decorador e `IAuditoriaClinica`. En el análisis aparece como la clase de control `AuditoriaAccesosClinicos`. El CU29 usa el decorador del CU28 (`GestionListaEsperaServiceAuditado`), que registra el cambio de prioridad con el código `CU29` (D-36). El CU16 y el CU31 no tienen decorador en el cableado real, y el CU35 es la propia auditoría.
+
 El CU36 (integración con sistemas hospitalarios) se añadirá cuando esté implementado.
 
 | CU | Nombre | Actor | Diagramas |
