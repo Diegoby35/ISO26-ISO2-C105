@@ -43,6 +43,8 @@ import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasControlador;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.consultainformes.ConsultaInformesControlador;
 import es.uclm.esi.iso2.cliente.web.medico.consultainformes.ConsultaInformesHttp;
+import es.uclm.esi.iso2.cliente.web.medico.estadisticas.EstadisticasSolicitudesControlador;
+import es.uclm.esi.iso2.cliente.web.medico.estadisticas.EstadisticasSolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.incidencias.IncidenciasControlador;
 import es.uclm.esi.iso2.cliente.web.medico.incidencias.IncidenciasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.informes.InformesControlador;
@@ -131,6 +133,7 @@ import es.uclm.esi.iso2.servidor.integracion.pacs.RisPacsSimulado;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaConsultaAgendas;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
 import es.uclm.esi.iso2.servidor.medico.consultainformes.FabricaConsultaInformes;
+import es.uclm.esi.iso2.servidor.medico.estadisticas.FabricaEstadisticasSolicitudes;
 import es.uclm.esi.iso2.servidor.medico.incidencias.FabricaRegistroIncidencias;
 import es.uclm.esi.iso2.servidor.medico.informes.FabricaCreacionInformes;
 import es.uclm.esi.iso2.servidor.medico.realizacion.FabricaRegistroRealizacion;
@@ -274,7 +277,9 @@ public final class AplicacionClienteWeb {
      * decorador (D-43). El CU10 muestra al paciente su plan de seguimiento sobre las mismas prescripciones del CU12 y
      * del CU13, con el mismo catálogo y fichas, sin modificarlas, y se audita con su decorador (D-44). El CU02
      * confirma esas mismas citas sin cambiar su estado: guarda las confirmaciones en un registro que comparte con el
-     * CU01, para que la consulta de citas las muestre como confirmadas, y se audita con su decorador (D-45).
+     * CU01, para que la consulta de citas las muestre como confirmadas, y se audita con su decorador (D-45). El
+     * CU22 solo lee las solicitudes, citas, realizaciones, prescripciones y catálogo compartidos para calcular las
+     * estadísticas del médico, sin datos de pacientes, así que no se audita (D-51).
      *
      * @return los temporizadores del CU13 y del CU05, ya en marcha, para que quien arranca el servidor los pare con él
      */
@@ -371,6 +376,10 @@ public final class AplicacionClienteWeb {
                 new ConsultaInformesServiceAuditado(FabricaConsultaInformes.crearConDatosDeEjemplo(citas, solicitudes,
                         realizaciones, informes, pacientes, reloj, catalogo, new RisPacsSimulado()), auditoria, citas)),
                 ConsultaInformesHttp::atender);
+        // CU22 - Estadísticas de solicitudes del médico: solo lee los datos compartidos, sin datos de pacientes (D-51)
+        registrar(servidor, EstadisticasSolicitudesHttp.RUTA_ESTADISTICAS, new EstadisticasSolicitudesControlador(
+                FabricaEstadisticasSolicitudes.crear(solicitudes, citas, realizaciones, prescripciones, catalogo, reloj)),
+                EstadisticasSolicitudesHttp::atender);
         // CU23 - Dar de alta y modificar datos de los pacientes
         registrar(servidor, PacientesHttp.RUTA_PACIENTES, new PacientesControlador(new GestionPacientesServiceAuditado(
                 FabricaGestionPacientes.crear(pacientes, reloj), auditoria)), PacientesHttp::atender);
