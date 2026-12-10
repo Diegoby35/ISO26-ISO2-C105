@@ -37,6 +37,8 @@ class InicioHttpTest {
                 () -> assertTrue(html.contains("<h2>Administrador (ADMIN-1)</h2>")),
                 () -> assertTrue(html.contains("href=\"/notificaciones-citas?paciente=PAC-3\"")),
                 () -> assertTrue(html.contains("CU05 - Recibir recordatorios de mis citas")),
+                () -> assertTrue(html.contains("href=\"/avisos-informes?idPaciente=PAC-3\"")),
+                () -> assertTrue(html.contains("CU06 - Ver los avisos de mis informes disponibles")),
                 () -> assertTrue(html.contains("href=\"/solicitudes\"")),
                 () -> assertTrue(html.contains("href=\"/agendas?idMedico=MED-1&amp;idAgenda=AG-RX-1\"")),
                 () -> assertTrue(html.contains("href=\"/consulta-agendas?idMedico=MED-1\"")),

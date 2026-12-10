@@ -33,6 +33,7 @@ import es.uclm.esi.iso2.cliente.web.paciente.cancelaciones.VistaCancelacionesPac
 import es.uclm.esi.iso2.cliente.web.paciente.citas.VistaCitasPacienteHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.confirmaciones.VistaConfirmacionCitasHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.historial.VistaHistorialPruebasHtml;
+import es.uclm.esi.iso2.cliente.web.paciente.informes.VistaAvisosInformesHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.seguimiento.VistaPlanSeguimientoHtml;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
@@ -67,6 +68,8 @@ public final class VistaInicioHtml {
                                 "CU04 - Cancelar una de mis citas")
                                 + enlace(VistaNotificacionesHtml.enlaceBuzon(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
                                         "CU05 - Recibir recordatorios de mis citas e instrucciones de preparación")
+                                + enlace(VistaAvisosInformesHtml.enlaceAvisos(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
+                                        "CU06 - Ver los avisos de mis informes disponibles")
                                 + enlace(VistaHistorialPruebasHtml.enlaceHistorial(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
                                         "CU07 - Consultar mi historial de pruebas realizadas")
                                 + enlace(VistaPlanSeguimientoHtml.enlacePlan(FabricaHistorialPruebas.PACIENTE_EJEMPLO),

@@ -67,6 +67,8 @@ import es.uclm.esi.iso2.cliente.web.paciente.confirmaciones.ConfirmacionCitasCon
 import es.uclm.esi.iso2.cliente.web.paciente.confirmaciones.ConfirmacionCitasHttp;
 import es.uclm.esi.iso2.cliente.web.paciente.historial.HistorialPruebasControlador;
 import es.uclm.esi.iso2.cliente.web.paciente.historial.HistorialPruebasHttp;
+import es.uclm.esi.iso2.cliente.web.paciente.informes.AvisosInformesControlador;
+import es.uclm.esi.iso2.cliente.web.paciente.informes.AvisosInformesHttp;
 import es.uclm.esi.iso2.cliente.web.paciente.seguimiento.PlanSeguimientoControlador;
 import es.uclm.esi.iso2.cliente.web.paciente.seguimiento.PlanSeguimientoHttp;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
@@ -106,6 +108,7 @@ import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionListaEsperaService
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionPacientesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionSolicitudesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.NotificacionRecordatoriosServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.AvisosInformesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.HistorialPruebasServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.PlanSeguimientoServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.PrescripcionSeguimientoServiceAuditado;
@@ -149,6 +152,9 @@ import es.uclm.esi.iso2.servidor.paciente.confirmaciones.ConfirmacionCitaReposit
 import es.uclm.esi.iso2.servidor.paciente.confirmaciones.FabricaConfirmacionCitas;
 import es.uclm.esi.iso2.servidor.paciente.confirmaciones.IConfirmacionCitaRepository;
 import es.uclm.esi.iso2.servidor.paciente.historial.FabricaHistorialPruebas;
+import es.uclm.esi.iso2.servidor.paciente.informes.FabricaAvisosInformes;
+import es.uclm.esi.iso2.servidor.paciente.informes.IAvisosInformesService;
+import es.uclm.esi.iso2.servidor.paciente.informes.TemporizadorAvisosInformes;
 import es.uclm.esi.iso2.servidor.paciente.seguimiento.FabricaPlanSeguimiento;
 import es.uclm.esi.iso2.servidor.realizacion.IRealizacionRepository;
 import es.uclm.esi.iso2.servidor.realizacion.RealizacionRepositoryEnMemoria;
@@ -176,20 +182,25 @@ public final class AplicacionClienteWeb {
     static final Duration PERIODO_GENERACION_SEGUIMIENTO = Duration.ofHours(1);
     /** Cada cuánto procesa el temporizador del CU05 los recordatorios de las citas próximas. */
     static final Duration PERIODO_RECORDATORIOS_CITAS = Duration.ofHours(1);
+    /** Cada cuánto avisa el temporizador del CU06 de los informes recién firmados. */
+    static final Duration PERIODO_AVISOS_INFORMES = Duration.ofMinutes(1);
 
     private static HttpServer servidorEnMarcha;
-    /** Temporizadores (CU13 y CU05) de la última aplicación arrancada; {@link #detener()} los para con el servidor. */
+    /** Temporizadores (CU13, CU05 y CU06) de la última aplicación arrancada; {@link #detener()} los para con el servidor. */
     private static Temporizadores temporizadoresEnMarcha;
 
     /**
      * Temporizadores que arranca {@link #registrarRutas(HttpServer, Clock)}: el de generación de citas de
-     * seguimiento (CU13, D-34) y el de recordatorios de citas (CU05, D-43). Se paran juntos.
+     * seguimiento (CU13, D-34), el de recordatorios de citas (CU05, D-43) y el de avisos de informes (CU06, D-49).
+     * Se paran juntos.
      */
-    record Temporizadores(TemporizadorGeneracionSeguimiento seguimiento, TemporizadorRecordatoriosCitas recordatorios) {
+    record Temporizadores(TemporizadorGeneracionSeguimiento seguimiento, TemporizadorRecordatoriosCitas recordatorios,
+                          TemporizadorAvisosInformes avisosInformes) {
 
         void detener() {
             seguimiento.detener();
             recordatorios.detener();
+            avisosInformes.detener();
         }
     }
 
@@ -202,7 +213,7 @@ public final class AplicacionClienteWeb {
                 + PaginaHtml.RUTA_INICIO);
     }
 
-    /** Para el servidor arrancado por {@link #main(String[])}, si lo hay, y los temporizadores del CU13 y del CU05. */
+    /** Para el servidor arrancado por {@link #main(String[])}, si lo hay, y los temporizadores del CU13, CU05 y CU06. */
     static synchronized void detener() {
         if (servidorEnMarcha != null) {
             servidorEnMarcha.stop(0);
@@ -274,9 +285,14 @@ public final class AplicacionClienteWeb {
      * decorador (D-43). El CU10 muestra al paciente su plan de seguimiento sobre las mismas prescripciones del CU12 y
      * del CU13, con el mismo catálogo y fichas, sin modificarlas, y se audita con su decorador (D-44). El CU02
      * confirma esas mismas citas sin cambiar su estado: guarda las confirmaciones en un registro que comparte con el
-     * CU01, para que la consulta de citas las muestre como confirmadas, y se audita con su decorador (D-45).
+     * CU01, para que la consulta de citas las muestre como confirmadas, y se audita con su decorador (D-45). El CU06
+     * avisa al paciente de los informes que firma el CU18 (y de los ya firmados de los datos de ejemplo), sobre los
+     * mismos informes, solicitudes, catálogo y fichas: un temporizador envía los avisos (envío simulado, D-04) y el
+     * paciente los consulta, abre el informe en el detalle del CU07 y los marca como leídos, auditado con su
+     * decorador (D-49).
      *
-     * @return los temporizadores del CU13 y del CU05, ya en marcha, para que quien arranca el servidor los pare con él
+     * @return los temporizadores del CU13, del CU05 y del CU06, ya en marcha, para que quien arranca el servidor los
+     *         pare con él
      */
     static Temporizadores registrarRutas(HttpServer servidor, Clock reloj) {
         ICitaRepository citas = new CitaRepositoryEnMemoria();
@@ -321,6 +337,11 @@ public final class AplicacionClienteWeb {
                 new HistorialPruebasServiceAuditado(FabricaHistorialPruebas.crearConDatosDeEjemplo(citas, solicitudes,
                         realizaciones, informes, pacientes, catalogo, reloj), auditoria, citas)),
                 HistorialPruebasHttp::atender);
+        // CU06 - Notificación de disponibilidad de informes, sobre los informes del CU18 y abiertos en el CU07; auditada
+        IAvisosInformesService avisosInformes = new AvisosInformesServiceAuditado(FabricaAvisosInformes.crear(informes,
+                solicitudes, catalogo, pacientes, reloj), auditoria);
+        registrar(servidor, AvisosInformesHttp.RUTA_AVISOS_INFORMES, new AvisosInformesControlador(avisosInformes),
+                AvisosInformesHttp::atender);
         // CU10 - Acceso a información sobre pruebas de seguimiento, sobre las prescripciones del CU12 y auditado
         registrar(servidor, PlanSeguimientoHttp.RUTA_PLAN_SEGUIMIENTO, new PlanSeguimientoControlador(
                 new PlanSeguimientoServiceAuditado(FabricaPlanSeguimiento.crearConDatosDeEjemplo(prescripciones,
@@ -415,7 +436,20 @@ public final class AplicacionClienteWeb {
         // CU35 - Auditoría de accesos a datos clínicos
         registrar(servidor, AuditoriaHttp.RUTA_AUDITORIA, new AuditoriaControlador(
                 FabricaAuditoriaAccesos.crearConDatosDeEjemplo(accesos, reloj)), AuditoriaHttp::atender);
-        return new Temporizadores(temporizador, recordatorios);
+        // El temporizador del CU06 se arranca al final, cuando ya están todos los informes de los datos de ejemplo
+        return new Temporizadores(temporizador, recordatorios, arrancarAvisosInformes(avisosInformes));
+    }
+
+    /**
+     * Avisa ahora de los informes ya firmados y después cada {@link #PERIODO_AVISOS_INFORMES} (CU06). La primera
+     * pasada se hace antes de abrir el servidor para que los avisos de los datos de ejemplo ya estén al entrar.
+     */
+    private static TemporizadorAvisosInformes arrancarAvisosInformes(IAvisosInformesService servicio) {
+        TemporizadorAvisosInformes temporizador = new TemporizadorAvisosInformes(servicio, CanalNotificacion.APP_MOVIL);
+        temporizador.ejecutarUnaVez();
+        long periodo = PERIODO_AVISOS_INFORMES.toMillis();
+        temporizador.iniciar(periodo, periodo, TimeUnit.MILLISECONDS);
+        return temporizador;
     }
 
     /** Procesa los recordatorios cada {@link #PERIODO_RECORDATORIOS_CITAS}, la primera vez pasado un periodo (CU05). */
