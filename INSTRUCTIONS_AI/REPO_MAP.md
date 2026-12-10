@@ -11,6 +11,7 @@
 - `pom.xml`
 - `INSTRUCTIONS_AI/GUIA_DESARROLLO_CU.md`
 - `INSTRUCTIONS_AI/`
+- `INSTRUCTIONS_AI/Especificacion_CU.md`
 
 ## servidor [main]
 - **`FabricaGestionRoles.java`**
@@ -177,6 +178,26 @@
     - L70: `p u b l i c L o c a l D a t e T i m e g e t F e c h a H o r a ( )`
     - L74: `p u b l i c E s t a d o C i t a g e t E s t a d o ( )`
     - L78: `p u b l i c S t r i n g g e t M e n s a j e ( )`
+- **`administracion/huecos/DatosAsignarHueco.java`**
+- **`administracion/huecos/EntradaEsperandoHueco.java`**
+- **`administracion/huecos/FabricaGestionHuecosAgenda.java`**
+    - L38: `p r i v a t e F a b r i c a G e s t i o n H u e c o s A g e n d a ( )`
+    - L41: `p u b l i c s t a t i c I G e s t i o n H u e c o s A g e n d a S e r v i c e c r e a r C o n D a t o ...`
+    - L51: `p u b l i c s t a t i c I G e s t i o n H u e c o s A g e n d a S e r v i c e c r e a r C o n D a t o ...`
+    - L65: `p u b l i c s t a t i c v o i d p o b l a r D a t o s D e E j e m p l o ( I A g e n d a R e p o s i t ...`
+- **`administracion/huecos/GestionHuecosAgendaServiceImpl.java`**
+    - L41: `p u b l i c G e s t i o n H u e c o s A g e n d a S e r v i c e I m p l ( I C o n t r o l A c c e s o ...`
+    - L57: `p u b l i c G e s t i o n H u e c o s A g e n d a S e r v i c e I m p l ( I C o n t r o l A c c e s o ...`
+    - L68: `p u b l i c R e s u l t a d o H u e c o s A g e n d a c o n s u l t a r H u e c o s D i s p o n i b l ...`
+    - L133: `p u b l i c R e s u l t a d o A s i g n a c i o n H u e c o a s i g n a r H u e c o ( S t r i n g i d ...`
+    - L211: `p r i v a t e v o i d v a l i d a r P e r m i s o s A d m i n i s t r a t i v o ( S t r i n g i d A d ...`
+    - L217: `p r i v a t e s t a t i c S t r i n g o b l i g a t o r i o ( S t r i n g v a l o r , S t r i n g m e ...`
+- **`administracion/huecos/HuecoDisponible.java`**
+- **`administracion/huecos/IGestionHuecosAgendaService.java`**
+    - L25: `R e s u l t a d o H u e c o s A g e n d a c o n s u l t a r H u e c o s D i s p o n i b l e s ( S t r ...`
+    - L39: `R e s u l t a d o A s i g n a c i o n H u e c o a s i g n a r H u e c o ( S t r i n g i d A d m i n i ...`
+- **`administracion/huecos/ResultadoAsignacionHueco.java`**
+- **`administracion/huecos/ResultadoHuecosAgenda.java`**
 - **`administracion/informes/DatosInformeOperativo.java`**
 - **`administracion/informes/FabricaInformesOperativos.java`**
     - L56: `p r i v a t e F a b r i c a I n f o r m e s O p e r a t i v o s ( )`
@@ -495,6 +516,11 @@
     - L89: `p r i v a t e R e s u l t a d o C i t a a u d i t a r ( S t r i n g i d U s u a r i o A d m i n , S t ...`
     - L101: `p r i v a t e S t r i n g p a c i e n t e D e ( S t r i n g i d C i t a )`
     - L105: `p r i v a t e v o i d r e g i s t r a r ( S t r i n g i d U s u a r i o , S t r i n g i d P a c i e n ...`
+- **`auditoria/integracion/GestionHuecosAgendaServiceAuditado.java`**
+    - L28: `p u b l i c G e s t i o n H u e c o s A g e n d a S e r v i c e A u d i t a d o ( I G e s t i o n H u ...`
+    - L37: `p u b l i c R e s u l t a d o H u e c o s A g e n d a c o n s u l t a r H u e c o s D i s p o n i b l ...`
+    - L54: `p u b l i c R e s u l t a d o A s i g n a c i o n H u e c o a s i g n a r H u e c o ( S t r i n g i d ...`
+    - L72: `p r i v a t e v o i d r e g i s t r a r ( S t r i n g i d U s u a r i o , S t r i n g i d P a c i e n ...`
 - **`auditoria/integracion/GestionListaEsperaServiceAuditado.java`**
     - L29: `p u b l i c G e s t i o n L i s t a E s p e r a S e r v i c e A u d i t a d o ( I G e s t i o n L i s ...`
     - L38: `p u b l i c R e s u l t a d o L i s t a E s p e r a c o n s u l t a r L i s t a E s p e r a ( S t r i ...`
@@ -1239,18 +1265,18 @@
 
 ## cliente-web [main]
 - **`AplicacionClienteWeb.java`**
-    - L184: `r e c o r d T e m p o r i z a d o r e s ( T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e ...`
-    - L192: `p r i v a t e A p l i c a c i o n C l i e n t e W e b ( )`
-    - L195: `p u b l i c s t a t i c v o i d m a i n ( S t r i n g [ ] a r g s ) t h r o w s I O E x c e p t i o n`
-    - L202: `s t a t i c s y n c h r o n i z e d v o i d d e t e n e r ( )`
-    - L214: `s t a t i c s y n c h r o n i z e d T e m p o r i z a d o r e s t e m p o r i z a d o r e s E n M a r ...`
-    - L219: `s t a t i c i n t p u e r t o ( S t r i n g [ ] a r g s )`
-    - L227: `s t a t i c H t t p S e r v e r i n i c i a r ( i n t p u e r t o , C l o c k r e l o j ) t h r o w s ...`
-    - L236: `p r i v a t e s t a t i c s y n c h r o n i z e d v o i d g u a r d a r T e m p o r i z a d o r e s ( ...`
-    - L277: `s t a t i c T e m p o r i z a d o r e s r e g i s t r a r R u t a s ( H t t p S e r v e r s e r v i d ...`
-    - L412: `p r i v a t e s t a t i c T e m p o r i z a d o r R e c o r d a t o r i o s C i t a s a r r a n c a r ...`
-    - L421: `p r i v a t e s t a t i c T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e n t o a r r a n ...`
-    - L428: `p r i v a t e s t a t i c < C > v o i d r e g i s t r a r ( H t t p S e r v e r s e r v i d o r , S t ...`
+    - L188: `r e c o r d T e m p o r i z a d o r e s ( T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e ...`
+    - L196: `p r i v a t e A p l i c a c i o n C l i e n t e W e b ( )`
+    - L199: `p u b l i c s t a t i c v o i d m a i n ( S t r i n g [ ] a r g s ) t h r o w s I O E x c e p t i o n`
+    - L206: `s t a t i c s y n c h r o n i z e d v o i d d e t e n e r ( )`
+    - L218: `s t a t i c s y n c h r o n i z e d T e m p o r i z a d o r e s t e m p o r i z a d o r e s E n M a r ...`
+    - L223: `s t a t i c i n t p u e r t o ( S t r i n g [ ] a r g s )`
+    - L231: `s t a t i c H t t p S e r v e r i n i c i a r ( i n t p u e r t o , C l o c k r e l o j ) t h r o w s ...`
+    - L240: `p r i v a t e s t a t i c s y n c h r o n i z e d v o i d g u a r d a r T e m p o r i z a d o r e s ( ...`
+    - L281: `s t a t i c T e m p o r i z a d o r e s r e g i s t r a r R u t a s ( H t t p S e r v e r s e r v i d ...`
+    - L422: `p r i v a t e s t a t i c T e m p o r i z a d o r R e c o r d a t o r i o s C i t a s a r r a n c a r ...`
+    - L431: `p r i v a t e s t a t i c T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e n t o a r r a n ...`
+    - L438: `p r i v a t e s t a t i c < C > v o i d r e g i s t r a r ( H t t p S e r v e r s e r v i d o r , S t ...`
 - **`administracion/agendas/AgendaDiariaControlador.java`**
     - L24: `p u b l i c A g e n d a D i a r i a C o n t r o l a d o r ( I G e s t i o n A g e n d a D i a r i a S ...`
     - L28: `p u b l i c R e s p u e s t a A g e n d a D i a r i a c o n s u l t a r ( S t r i n g i d A d m i n i ...`
@@ -1372,6 +1398,33 @@
     - L136: `p r i v a t e s t a t i c S t r i n g v o l v e r ( S t r i n g i d A d m i n i s t r a t i v o )`
     - L141: `p r i v a t e s t a t i c S t r i n g f e c h a ( L o c a l D a t e T i m e f e c h a H o r a )`
     - L145: `p r i v a t e s t a t i c S t r i n g e r r o r ( R e s p u e s t a C i t a s r e s p u e s t a )`
+- **`administracion/huecos/HuecosAgendaControlador.java`**
+    - L22: `p u b l i c H u e c o s A g e n d a C o n t r o l a d o r ( I G e s t i o n H u e c o s A g e n d a S ...`
+    - L26: `p u b l i c R e s p u e s t a H u e c o s A g e n d a c o n s u l t a r ( S t r i n g i d A d m i n i ...`
+    - L32: `p u b l i c R e s p u e s t a H u e c o s A g e n d a a s i g n a r ( S t r i n g i d A d m i n i s t ...`
+    - L41: `p r i v a t e s t a t i c R e s p u e s t a H u e c o s A g e n d a l l a m a r ( S u p p l i e r < R ...`
+    - L53: `p r i v a t e s t a t i c M o d a l i d a d a M o d a l i d a d ( S t r i n g t e x t o )`
+    - L64: `p r i v a t e s t a t i c L o c a l T i m e a H o r a ( S t r i n g t e x t o )`
+    - L75: `p r i v a t e s t a t i c S t r i n g v a c i o A N u l l ( S t r i n g t e x t o )`
+- **`administracion/huecos/HuecosAgendaHttp.java`**
+    - L20: `p r i v a t e H u e c o s A g e n d a H t t p ( )`
+    - L23: `p u b l i c s t a t i c v o i d a t e n d e r ( H t t p E x c h a n g e i n t e r c a m b i o , H u e ...`
+    - L43: `p r i v a t e s t a t i c S t r i n g a s i g n a r ( H u e c o s A g e n d a C o n t r o l a d o r c ...`
+- **`administracion/huecos/RespuestaHuecosAgenda.java`**
+    - L23: `p u b l i c s t a t i c R e s p u e s t a H u e c o s A g e n d a c o n C o n s u l t a ( R e s u l t ...`
+    - L27: `p u b l i c s t a t i c R e s p u e s t a H u e c o s A g e n d a c o n A s i g n a c i o n ( R e s u ...`
+    - L31: `p u b l i c s t a t i c R e s p u e s t a H u e c o s A g e n d a e r r o r ( T i p o E r r o r t i p ...`
+    - L35: `p u b l i c b o o l e a n e s C o r r e c t a ( )`
+- **`administracion/huecos/VistaHuecosAgendaHtml.java`**
+    - L26: `p r i v a t e V i s t a H u e c o s A g e n d a H t m l ( )`
+    - L29: `p u b l i c s t a t i c S t r i n g e n l a c e H u e c o s ( S t r i n g i d A d m i n i s t r a t i ...`
+    - L34: `p u b l i c s t a t i c S t r i n g a c c e s o ( )`
+    - L43: `p u b l i c s t a t i c S t r i n g l i s t a d o ( S t r i n g i d A d m i n , S t r i n g f i l t r ...`
+    - L80: `p r i v a t e s t a t i c S t r i n g t a b l a H u e c o s ( S t r i n g i d A d m i n , S t r i n g ...`
+    - L123: `p r i v a t e s t a t i c S t r i n g t a b l a E n t r a d a s ( L i s t < E n t r a d a E s p e r a ...`
+    - L144: `p r i v a t e s t a t i c S t r i n g m e n s a j e E r r o r ( R e s p u e s t a H u e c o s A g e n ...`
+    - L148: `p r i v a t e s t a t i c S t r i n g t i t u l o E r r o r ( T i p o E r r o r t i p o )`
+    - L156: `p r i v a t e s t a t i c S t r i n g o p c i o n ( S t r i n g v a l o r , S t r i n g e t i q u e t ...`
 - **`administracion/informes/ExportadorCsvInformeOperativo.java`**
     - L23: `p r i v a t e E x p o r t a d o r C s v I n f o r m e O p e r a t i v o ( )`
     - L27: `p u b l i c s t a t i c S t r i n g n o m b r e F i c h e r o ( R e s u l t a d o I n f o r m e O p e ...`
@@ -1637,11 +1690,11 @@
     - L16: `p r i v a t e I n i c i o H t t p ( )`
     - L19: `p u b l i c s t a t i c v o i d a t e n d e r ( H t t p E x c h a n g e i n t e r c a m b i o ) t h r ...`
 - **`inicio/VistaInicioHtml.java`**
-    - L50: `p r i v a t e V i s t a I n i c i o H t m l ( )`
-    - L53: `p u b l i c s t a t i c S t r i n g i n i c i o ( )`
-    - L122: `p u b l i c s t a t i c S t r i n g n o E n c o n t r a d a ( S t r i n g r u t a )`
-    - L127: `p r i v a t e s t a t i c S t r i n g s e c c i o n ( S t r i n g a c t o r , S t r i n g e l e m e n ...`
-    - L131: `p r i v a t e s t a t i c S t r i n g e n l a c e ( S t r i n g h r e f , S t r i n g t e x t o )`
+    - L51: `p r i v a t e V i s t a I n i c i o H t m l ( )`
+    - L54: `p u b l i c s t a t i c S t r i n g i n i c i o ( )`
+    - L125: `p u b l i c s t a t i c S t r i n g n o E n c o n t r a d a ( S t r i n g r u t a )`
+    - L130: `p r i v a t e s t a t i c S t r i n g s e c c i o n ( S t r i n g a c t o r , S t r i n g e l e m e n ...`
+    - L134: `p r i v a t e s t a t i c S t r i n g e n l a c e ( S t r i n g h r e f , S t r i n g t e x t o )`
 - **`medico/agendas/AgendasControlador.java`**
     - L21: `p u b l i c A g e n d a s C o n t r o l a d o r ( I G e s t i o n A g e n d a s S e r v i c e s e r v ...`
     - L25: `p u b l i c R e s p u e s t a A g e n d a v e r A g e n d a ( S t r i n g i d M e d i c o , S t r i n ...`
@@ -2081,6 +2134,8 @@
 - **`administracion/citas/GestionCitasAdminServiceTest.java`**
 - **`administracion/citas/GestionCitasHorarioCitacionTest.java`**
 - **`administracion/citas/GestionCitasSolapamientoTest.java`**
+- **`administracion/huecos/FabricaGestionHuecosAgendaTest.java`**
+- **`administracion/huecos/GestionHuecosAgendaServiceTest.java`**
 - **`administracion/informes/FabricaInformesOperativosTest.java`**
 - **`administracion/informes/InformesOperativosServiceTest.java`**
 - **`administracion/listaespera/FabricaGestionListaEsperaTest.java`**
@@ -2109,6 +2164,7 @@
 - **`auditoria/integracion/CreacionInformesServiceAuditadoTest.java`**
 - **`auditoria/integracion/DecoradoresAuditoriaTest.java`**
 - **`auditoria/integracion/GeneracionCitasSeguimientoServiceAuditadoTest.java`**
+- **`auditoria/integracion/GestionHuecosAgendaServiceAuditadoTest.java`**
 - **`auditoria/integracion/GestionListaEsperaServiceAuditadoTest.java`**
 - **`auditoria/integracion/GestionPacientesServiceAuditadoTest.java`**
 - **`auditoria/integracion/HistorialPruebasServiceAuditadoTest.java`**
@@ -2186,6 +2242,9 @@
 - **`administracion/citas/CitasHttpTest.java`**
 - **`administracion/citas/CitasSolicitudHttpTest.java`**
 - **`administracion/citas/VistaCitasHtmlTest.java`**
+- **`administracion/huecos/HuecosAgendaControladorTest.java`**
+- **`administracion/huecos/HuecosAgendaHttpTest.java`**
+- **`administracion/huecos/VistaHuecosAgendaHtmlTest.java`**
 - **`administracion/informes/ExportadorCsvInformeOperativoTest.java`**
 - **`administracion/informes/InformeDePrueba.java`**
 - **`administracion/informes/InformesOperativosControladorTest.java`**

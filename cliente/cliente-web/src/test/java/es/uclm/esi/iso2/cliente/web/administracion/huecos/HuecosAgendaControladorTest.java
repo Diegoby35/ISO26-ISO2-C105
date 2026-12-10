@@ -43,7 +43,7 @@ class HuecosAgendaControladorTest {
         void consultarConvierteModalidad() {
             // Preparar
             HuecoDisponible hueco = new HuecoDisponible("AG-1", "SALA-1", Modalidad.RADIOGRAFIA,
-                    LocalDate.of(2026, 12, 11), LocalTime.of(9, 0), 30, true);
+                    LocalDate.of(2026, 12, 11), LocalTime.of(9, 0), 30, true, List.of());
             EntradaEsperandoHueco entrada = new EntradaEsperandoHueco("LE-1", "PAC-1", "SOL-1", "RX-TORAX",
                     Modalidad.RADIOGRAFIA, Prioridad.URGENTE, LocalDateTime.of(2026, 12, 10, 10, 0), "");
             servicioFalso.consultaADevolver = new ResultadoHuecosAgenda(List.of(hueco), List.of(entrada));

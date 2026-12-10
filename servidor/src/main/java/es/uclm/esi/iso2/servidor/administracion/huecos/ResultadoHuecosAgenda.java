@@ -4,6 +4,7 @@ import java.util.List;
 
 /**
  * Resultado de la consulta de huecos disponibles y entradas activas ordenadas por prioridad y llegada (CU30).
+ * Cada hueco incluye únicamente las entradas con solicitud pendiente y sin conflicto del paciente en ese horario.
  */
 public record ResultadoHuecosAgenda(
         List<HuecoDisponible> huecos,

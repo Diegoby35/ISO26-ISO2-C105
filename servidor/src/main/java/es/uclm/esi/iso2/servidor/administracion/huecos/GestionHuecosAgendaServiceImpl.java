@@ -69,33 +69,6 @@ public class GestionHuecosAgendaServiceImpl implements IGestionHuecosAgendaServi
         validarPermisosAdministrativo(idAdministrativo);
         LocalDateTime ahora = LocalDateTime.now(reloj);
 
-        List<HuecoDisponible> huecos = new ArrayList<>();
-        for (AgendaRealizacion agenda : agendaRepository.buscarNoRealizadas()) {
-            if (modalidadFiltro != null && agenda.getModalidad() != modalidadFiltro) {
-                continue;
-            }
-            List<Cita> citasSala = citaRepository.buscarPorSalaOEquipo(agenda.getIdSalaOEquipo());
-            for (LocalTime hora : agenda.horasDeHueco()) {
-                LocalDateTime fechaHora = agenda.fechaHora(hora);
-                if (!fechaHora.isAfter(ahora) || agenda.estaBloqueado(hora)) {
-                    continue;
-                }
-                if (citaRepository.existeConflictoSala(agenda.getIdSalaOEquipo(), fechaHora, agenda.getMinutosPorHueco(), null)) {
-                    continue;
-                }
-                boolean liberadoPorCancelacion = citasSala.stream()
-                        .anyMatch(c -> c.getEstado() == EstadoCita.CANCELADA && c.getFechaHora().equals(fechaHora));
-                huecos.add(new HuecoDisponible(
-                        agenda.getId(),
-                        agenda.getIdSalaOEquipo(),
-                        agenda.getModalidad(),
-                        agenda.getFecha(),
-                        hora,
-                        agenda.getMinutosPorHueco(),
-                        liberadoPorCancelacion));
-            }
-        }
-
         List<EntradaEsperandoHueco> entradas = new ArrayList<>();
         for (EntradaListaEspera e : listaEsperaRepository.buscarActivas()) {
             Modalidad modalidad = catalogoPruebas.buscarPorCodigo(e.codigoTipoPrueba())
@@ -113,6 +86,44 @@ public class GestionHuecosAgendaServiceImpl implements IGestionHuecosAgendaServi
                     e.prioridad(),
                     e.fechaInclusion(),
                     e.observaciones()));
+        }
+        List<EntradaEsperandoHueco> entradasPendientes = entradas.stream()
+                .filter(e -> solicitudRepository.buscarPorId(e.idSolicitud())
+                        .map(s -> s.estado() == EstadoSolicitud.PENDIENTE)
+                        .orElse(false))
+                .toList();
+
+        List<HuecoDisponible> huecos = new ArrayList<>();
+        for (AgendaRealizacion agenda : agendaRepository.buscarNoRealizadas()) {
+            if (modalidadFiltro != null && agenda.getModalidad() != modalidadFiltro) {
+                continue;
+            }
+            List<Cita> citasSala = citaRepository.buscarPorSalaOEquipo(agenda.getIdSalaOEquipo());
+            for (LocalTime hora : agenda.horasDeHueco()) {
+                LocalDateTime fechaHora = agenda.fechaHora(hora);
+                if (!fechaHora.isAfter(ahora) || agenda.estaBloqueado(hora)) {
+                    continue;
+                }
+                if (citaRepository.existeConflictoSala(agenda.getIdSalaOEquipo(), fechaHora, agenda.getMinutosPorHueco(), null)) {
+                    continue;
+                }
+                boolean liberadoPorCancelacion = citasSala.stream()
+                        .anyMatch(c -> c.getEstado() == EstadoCita.CANCELADA && c.getFechaHora().equals(fechaHora));
+                List<EntradaEsperandoHueco> entradasSugeridas = entradasPendientes.stream()
+                        .filter(e -> e.modalidad() == agenda.getModalidad())
+                        .filter(e -> !citaRepository.existeConflictoPaciente(
+                                e.idPaciente(), fechaHora, agenda.getMinutosPorHueco(), null))
+                        .toList();
+                huecos.add(new HuecoDisponible(
+                        agenda.getId(),
+                        agenda.getIdSalaOEquipo(),
+                        agenda.getModalidad(),
+                        agenda.getFecha(),
+                        hora,
+                        agenda.getMinutosPorHueco(),
+                        liberadoPorCancelacion,
+                        entradasSugeridas));
+            }
         }
 
         return new ResultadoHuecosAgenda(huecos, entradas);
