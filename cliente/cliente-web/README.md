@@ -224,3 +224,15 @@ MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.notificaciones` (D-43):
 Programar y remitir los recordatorios lo hace el sistema, no el paciente: el `TemporizadorRecordatoriosCitas` los procesa cada hora con 24 horas de antelación y se para con `detener()`, junto con el del CU13. El envío por app, correo o SMS va detrás de `IEnvioNotificaciones` (D-04); hoy es el simulado (`EnvioNotificacionesSimulado`). `AplicacionClienteWeb` monta el servicio con las mismas citas, fichas, solicitudes y catálogo que el resto de casos de uso, envuelto en `NotificacionRecordatoriosServiceAuditado` (los accesos se ven en `/auditoria`, CU35). Si el paciente cancela una cita (CU04), no recibe recordatorios de ella.
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/notificaciones-citas?paciente=PAC-3> (también desde la sección *Paciente* del menú, con el mismo paciente que el CU01, el CU04 y el CU07). Solo el propio paciente ve sus recordatorios; una cita que no existe y una de otro paciente dan el mismo error.
+
+## CU36 - Gestionar la integración con sistemas hospitalarios
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.administrador.integraciones` (actor administrador, funcionalidad integraciones), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
+
+- **Vista:** `VistaIntegracionesHtml` genera el acceso, la tabla con el estado de cada sistema del hospital (SSO, HCE, Admisión y RIS/PACS), las alertas de fallo y el formulario para configurar una conexión. Si algún sistema no responde, muestra un aviso destacado (CA3).
+- **Controlador:** `IntegracionesControlador` llama al contrato del servidor (`IIntegracionesService`).
+- **HTTP:** `IntegracionesHttp` atiende la ruta `/integraciones` (solo lee) y, solo por POST, `/integraciones/conexion` (guardar) y `/integraciones/comprobar` (comprobar las conexiones activas).
+
+Los sistemas del hospital son simulados (D-04). Los cambios de configuración y los fallos de conexión quedan en el mismo registro de eventos que consulta el CU34 (`/actividad`, tipo *Fallo de integración*). El CU19 pide las imágenes a través del adaptador del RIS/PACS del CU36 (`RisPacsIntegrado`, mismo contrato `IRisPacs`, D-42, D-50): si se desactiva la conexión con el RIS/PACS, el informe se sigue viendo con el aviso de que las imágenes no están disponibles.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/integraciones?idAdministrador=ADMIN-1> (también desde el menú del administrador). Datos de ejemplo (ficticios): los cuatro sistemas configurados y activos, con Admisión sin responder. Para probarlo: pulsar *Comprobar las conexiones activas* y ver el aviso y la alerta de Admisión (y el fallo en `/actividad?idAdministrador=ADMIN-1&tipo=FALLO_INTEGRACION`), o elegir un estándar que no es del sistema (DICOM para la HCE) y ver el error. Cualquier usuario que no sea `ADMIN-1` se rechaza por permisos.

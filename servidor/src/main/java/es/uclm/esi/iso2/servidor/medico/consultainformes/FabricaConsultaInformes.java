@@ -70,7 +70,9 @@ public final class FabricaConsultaInformes {
     /**
      * Servicio sobre los repositorios compartidos con el CU18 y el CU20 (los informes que se firman allí se ven
      * aquí), con el registro de pacientes del CU23/CU24 y con el RIS/PACS que se indique. Con el simulado se le
-     * registran los estudios de ejemplo; con otro adaptador (el real del CU36), los estudios los da ese sistema.
+     * registran aquí los estudios de ejemplo. Con otro adaptador no se le registra nada: si es el del CU36
+     * ({@code RisPacsIntegrado}), quien lo crea registra los estudios con {@link #estudiosDeEjemplo} en el
+     * simulado que va detrás (D-50); si fuera un PACS real, los estudios los daría ese sistema.
      */
     public static IConsultaInformesService crearConDatosDeEjemplo(ICitaRepository citas,
                                                                   ISolicitudRepository solicitudes,
@@ -90,8 +92,12 @@ public final class FabricaConsultaInformes {
                 solicitudes, realizaciones, informes, catalogo, risPacs);
     }
 
-    /** Estudios del PACS simulado: la radiografía del CU19 y la mamografía del CU18 ({@code CITA-EJ-7}). */
-    private static void estudiosDeEjemplo(RisPacsSimulado risPacs, LocalDate hoy) {
+    /**
+     * Estudios del PACS simulado: la radiografía del CU19 y la mamografía del CU18 ({@code CITA-EJ-7}). Es
+     * pública para que, cuando el CU19 recibe el adaptador del CU36 ({@code RisPacsIntegrado}) en vez del
+     * simulado, la aplicación pueda registrar los mismos estudios en el simulado que hay detrás (D-50).
+     */
+    public static void estudiosDeEjemplo(RisPacsSimulado risPacs, LocalDate hoy) {
         LocalDate diaRadiografia = hoy.minusDays(5);
         risPacs.registrarEstudio(new EstudioImagen("1.2.826.0.1.3680043.10.1019.1", PRUEBA_CON_IMAGENES, "PAC-1",
                 Modalidad.RADIOGRAFIA, diaRadiografia.atTime(9, 40), "Radiografía de tórax PA y lateral",
