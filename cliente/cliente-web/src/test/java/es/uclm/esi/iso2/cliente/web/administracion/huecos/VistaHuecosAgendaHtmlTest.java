@@ -33,12 +33,12 @@ class VistaHuecosAgendaHtmlTest {
     @Test
     @DisplayName("Listado muestra huecos, sugerencias compatibles, formulario de asignación y escapa XSS")
     void listadoYSeguridad() {
-        HuecoDisponible cancelado = new HuecoDisponible("AG-1", "<script>alert(1)</script>",
-                Modalidad.RADIOGRAFIA, LocalDate.of(2026, 12, 11), LocalTime.of(9, 0), 30, true);
-        HuecoDisponible sinSugerencias = new HuecoDisponible("AG-2", "SALA-RM",
-                Modalidad.RESONANCIA, LocalDate.of(2026, 12, 11), LocalTime.of(10, 0), 30, false);
         EntradaEsperandoHueco entrada = new EntradaEsperandoHueco("LE-1", "PAC-1", "SOL-1", "RX-TORAX",
                 Modalidad.RADIOGRAFIA, Prioridad.URGENTE, LocalDateTime.of(2026, 12, 10, 10, 0), "<img src=x>");
+        HuecoDisponible cancelado = new HuecoDisponible("AG-1", "<script>alert(1)</script>",
+                Modalidad.RADIOGRAFIA, LocalDate.of(2026, 12, 11), LocalTime.of(9, 0), 30, true, List.of(entrada));
+        HuecoDisponible sinSugerencias = new HuecoDisponible("AG-2", "SALA-RM",
+                Modalidad.RESONANCIA, LocalDate.of(2026, 12, 11), LocalTime.of(10, 0), 30, false, List.of());
         RespuestaHuecosAgenda resp = RespuestaHuecosAgenda.conConsulta(
                 new ResultadoHuecosAgenda(List.of(cancelado, sinSugerencias), List.of(entrada)));
 

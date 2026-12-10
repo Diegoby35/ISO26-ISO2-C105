@@ -14,10 +14,12 @@ public interface IGestionHuecosAgendaService {
     /**
      * Consulta los huecos libres futuros de las agendas de realización y las entradas activas
      * de lista de espera ordenadas por prioridad y llegada (filtradas opcionalmente por modalidad).
+     * Cada hueco incluye sugerencias cuya solicitud sigue pendiente y cuyo paciente no tiene
+     * conflicto de citas en ese horario.
      *
      * @param idAdministrativo identificador del usuario administrativo
      * @param modalidadFiltro modalidad opcional para filtrar huecos y entradas (null para todas)
-     * @return huecos libres y entradas activas compatibles
+     * @return huecos libres con sus sugerencias elegibles y entradas activas de lista de espera
      * @throws SecurityException si el usuario no posee credencial administrativa
      */
     ResultadoHuecosAgenda consultarHuecosDisponibles(String idAdministrativo, Modalidad modalidadFiltro);

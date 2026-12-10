@@ -19,6 +19,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import es.uclm.esi.iso2.servidor.administracion.citas.ControlAccesoAdministrativoEnMemoria;
 import es.uclm.esi.iso2.servidor.agenda.AgendaRealizacion;
@@ -87,11 +90,19 @@ class GestionHuecosAgendaServiceTest {
         @DisplayName("ERR: rechaza usuarios nulos, en blanco o no administrativos")
         void rechazaNoAdministrativos() {
             assertAll(
-                    () -> assertThrows(SecurityException.class, () -> servicio.consultarHuecosDisponibles(null, null)),
-                    () -> assertThrows(SecurityException.class, () -> servicio.consultarHuecosDisponibles("  ", null)),
-                    () -> assertThrows(SecurityException.class, () -> servicio.consultarHuecosDisponibles("MED-1", null)),
-                    () -> assertThrows(SecurityException.class, () -> servicio.asignarHueco("PAC-1",
-                            new DatosAsignarHueco("AG-1", LocalTime.of(9, 0), "LE-RX"))));
+                    () -> assertThrowsConMensaje(SecurityException.class,
+                            "Acceso denegado: se requieren credenciales de personal administrativo",
+                            () -> servicio.consultarHuecosDisponibles(null, null)),
+                    () -> assertThrowsConMensaje(SecurityException.class,
+                            "Acceso denegado: se requieren credenciales de personal administrativo",
+                            () -> servicio.consultarHuecosDisponibles("  ", null)),
+                    () -> assertThrowsConMensaje(SecurityException.class,
+                            "Acceso denegado: se requieren credenciales de personal administrativo",
+                            () -> servicio.consultarHuecosDisponibles("MED-1", null)),
+                    () -> assertThrowsConMensaje(SecurityException.class,
+                            "Acceso denegado: se requieren credenciales de personal administrativo",
+                            () -> servicio.asignarHueco("PAC-1",
+                                    new DatosAsignarHueco("AG-1", LocalTime.of(9, 0), "LE-RX"))));
         }
     }
 
@@ -121,17 +132,28 @@ class GestionHuecosAgendaServiceTest {
                     "SALA-RX", LocalDateTime.of(MANANA, LocalTime.of(9, 0)), EstadoCita.CANCELADA));
             repoCitas.guardar(new Cita("C-OCUP", "PAC-3", TipoCita.PRUEBA_DIAGNOSTICA, null,
                     "SALA-RX", LocalDateTime.of(MANANA, LocalTime.of(9, 30)), EstadoCita.PROGRAMADA));
+            repoCitas.guardar(new Cita("C-PAC1", "PAC-1", TipoCita.CONSULTA, "MED-1",
+                    null, LocalDateTime.of(MANANA, LocalTime.of(9, 0)), EstadoCita.PROGRAMADA));
+            repoSolicitudes.guardar(new SolicitudPruebaDiagnostica("SOL-RX-OK", "PAC-4", "MED-1", "RX-TORAX",
+                    "Tos", "Control", Prioridad.ORDINARIA, LocalDateTime.now(RELOJ), EstadoSolicitud.PENDIENTE));
+            repoLista.guardar(new EntradaListaEspera("LE-RX-OK", "PAC-4", "SOL-RX-OK", "RX-TORAX",
+                    Prioridad.ORDINARIA, "", LocalDateTime.now(RELOJ), EstadoEntradaListaEspera.ACTIVA));
+            repoSolicitudes.guardar(new SolicitudPruebaDiagnostica("SOL-RX-CITADA", "PAC-5", "MED-1", "RX-TORAX",
+                    "Tos", "Control", Prioridad.ORDINARIA, LocalDateTime.now(RELOJ), EstadoSolicitud.CITADA));
+            repoLista.guardar(new EntradaListaEspera("LE-RX-CITADA", "PAC-5", "SOL-RX-CITADA", "RX-TORAX",
+                    Prioridad.ORDINARIA, "", LocalDateTime.now(RELOJ), EstadoEntradaListaEspera.ACTIVA));
 
             // Ejecutar
             ResultadoHuecosAgenda res = servicio.consultarHuecosDisponibles(ADMIN, Modalidad.RADIOGRAFIA);
 
-            // Comprobar: solo 09:00 de AG-RX (liberado por cancelación) y solo LE-RX
+            // Comprobar: el hueco solo sugiere la solicitud pendiente sin conflicto de paciente
             assertAll(
                     () -> assertEquals(1, res.huecos().size()),
                     () -> assertEquals(LocalTime.of(9, 0), res.huecos().get(0).hora()),
                     () -> assertTrue(res.huecos().get(0).liberadoPorCancelacion()),
-                    () -> assertEquals(1, res.entradasCompatibles().size()),
-                    () -> assertEquals("LE-RX", res.entradasCompatibles().get(0).idEntrada()));
+                    () -> assertEquals(3, res.entradasCompatibles().size()),
+                    () -> assertEquals(1, res.huecos().get(0).entradasSugeridas().size()),
+                    () -> assertEquals("LE-RX-OK", res.huecos().get(0).entradasSugeridas().get(0).idEntrada()));
         }
     }
 
@@ -164,43 +186,67 @@ class GestionHuecosAgendaServiceTest {
                     () -> assertTrue(trasAsignar.entradasCompatibles().isEmpty()));
         }
 
-        @Test
-        @DisplayName("ERR/CE: rechaza datos inválidos, modalidad incompatible, hueco bloqueado/ocupado y conflictos")
-        void rechazaAsignacionesInvalidas() {
+        @ParameterizedTest
+        @CsvSource(
+                value = {
+                        "datos nulos|NULL|NULL|NULL|argumento|Los datos de asignación del hueco son obligatorios",
+                        "agenda nula|NULL|09:00|LE-RX|argumento|El identificador de la agenda es obligatorio",
+                        "agenda vacía||09:00|LE-RX|argumento|El identificador de la agenda es obligatorio",
+                        "hora nula|AG-RX|NULL|LE-RX|argumento|La hora del hueco es obligatoria",
+                        "hora vacía|AG-RX||LE-RX|argumento|La hora del hueco es obligatoria",
+                        "entrada nula|AG-RX|09:00|NULL|argumento|El identificador de la entrada en lista de espera es obligatorio",
+                        "entrada vacía|AG-RX|09:00||argumento|El identificador de la entrada en lista de espera es obligatorio",
+                        "agenda inexistente|AG-NO|09:00|LE-RX|argumento|No existe ninguna agenda con identificador: AG-NO",
+                        "hora fuera de hueco|AG-RX|12:00|LE-RX|argumento|La hora indicada no corresponde a un hueco de la agenda",
+                        "entrada inexistente|AG-RX|09:00|LE-NO|argumento|No existe ninguna entrada en lista de espera con identificador: LE-NO",
+                        "hueco pasado|AG-PAS|09:00|LE-RX|estado|No se puede asignar un hueco cuya hora ya ha pasado",
+                        "hueco bloqueado|AG-RX|09:30|LE-RX|estado|El hueco seleccionado está bloqueado",
+                        "hueco ocupado|AG-RX|10:00|LE-RX|estado|El hueco seleccionado ya está ocupado por otra cita activa",
+                        "modalidad incompatible|AG-RX|09:00|LE-RM|estado|La modalidad de la prueba (RESONANCIA) no es compatible con la de la agenda (RADIOGRAFIA)",
+                        "solicitud no pendiente|AG-RX|09:00|LE-RX-CITADA|estado|La solicitud no está pendiente de citación (estado: CITADA)",
+                        "conflicto del paciente|AG-RX|09:00|LE-RX|estado|El paciente ya tiene otra cita activa en ese horario"
+                },
+                delimiter = '|',
+                nullValues = "NULL",
+                emptyValue = "")
+        @DisplayName("ERR/CE: cada validación de asignación informa el mensaje de error correspondiente")
+        void rechazaAsignacionesInvalidas(String caso, String idAgenda, String horaTexto, String idEntrada,
+                                          String tipoError, String mensajeEsperado) {
             // Preparar
             AgendaRealizacion agRx = new AgendaRealizacion("AG-RX", "SALA-RX", Modalidad.RADIOGRAFIA, "MED-1",
                     MANANA, LocalTime.of(9, 0), LocalTime.of(10, 30), 30);
             agRx.bloquear(LocalTime.of(9, 30), "Bloqueado");
             repoAgendas.guardar(agRx);
-
             repoCitas.guardar(new Cita("C-OCUP", "PAC-3", TipoCita.PRUEBA_DIAGNOSTICA, null,
                     "SALA-RX", LocalDateTime.of(MANANA, LocalTime.of(10, 0)), EstadoCita.PROGRAMADA));
-            repoCitas.guardar(new Cita("C-PAC1", "PAC-1", TipoCita.CONSULTA, "MED-1",
-                    null, LocalDateTime.of(MANANA, LocalTime.of(9, 0)), EstadoCita.PROGRAMADA));
+            if ("hueco pasado".equals(caso)) {
+                AgendaRealizacion agendaPasada = new AgendaRealizacion("AG-PAS", "SALA-RX", Modalidad.RADIOGRAFIA,
+                        "MED-1", LocalDate.of(2026, 12, 10), LocalTime.of(9, 0), LocalTime.of(9, 30), 30);
+                repoAgendas.guardar(agendaPasada);
+            }
+            if ("solicitud no pendiente".equals(caso)) {
+                repoSolicitudes.guardar(new SolicitudPruebaDiagnostica("SOL-RX-CITADA", "PAC-4", "MED-1", "RX-TORAX",
+                        "Tos", "Control", Prioridad.ORDINARIA, LocalDateTime.now(RELOJ), EstadoSolicitud.CITADA));
+                repoLista.guardar(new EntradaListaEspera("LE-RX-CITADA", "PAC-4", "SOL-RX-CITADA", "RX-TORAX",
+                        Prioridad.ORDINARIA, "", LocalDateTime.now(RELOJ), EstadoEntradaListaEspera.ACTIVA));
+            }
+            if ("conflicto del paciente".equals(caso)) {
+                repoCitas.guardar(new Cita("C-PAC1", "PAC-1", TipoCita.CONSULTA, "MED-1",
+                        null, LocalDateTime.of(MANANA, LocalTime.of(9, 0)), EstadoCita.PROGRAMADA));
+            }
+            DatosAsignarHueco datos = "datos nulos".equals(caso) ? null
+                    : new DatosAsignarHueco(idAgenda,
+                            horaTexto == null || horaTexto.isBlank() ? null : LocalTime.parse(horaTexto),
+                            idEntrada);
+            Class<? extends RuntimeException> tipoEsperado = "argumento".equals(tipoError)
+                    ? IllegalArgumentException.class
+                    : IllegalStateException.class;
 
-            // Ejecutar & Comprobar
-            assertAll(
-                    () -> assertThrows(IllegalArgumentException.class, () -> servicio.asignarHueco(ADMIN, null)),
-                    () -> assertThrows(IllegalArgumentException.class, () -> servicio.asignarHueco(ADMIN,
-                            new DatosAsignarHueco(" ", LocalTime.of(9, 0), "LE-RX"))),
-                    () -> assertThrows(IllegalArgumentException.class, () -> servicio.asignarHueco(ADMIN,
-                            new DatosAsignarHueco("AG-RX", null, "LE-RX"))),
-                    () -> assertThrows(IllegalArgumentException.class, () -> servicio.asignarHueco(ADMIN,
-                            new DatosAsignarHueco("AG-RX", LocalTime.of(9, 0), " "))),
-                    () -> assertThrows(IllegalArgumentException.class, () -> servicio.asignarHueco(ADMIN,
-                            new DatosAsignarHueco("AG-NO", LocalTime.of(9, 0), "LE-RX"))),
-                    () -> assertThrows(IllegalArgumentException.class, () -> servicio.asignarHueco(ADMIN,
-                            new DatosAsignarHueco("AG-RX", LocalTime.of(12, 0), "LE-RX"))),
-                    () -> assertThrows(IllegalArgumentException.class, () -> servicio.asignarHueco(ADMIN,
-                            new DatosAsignarHueco("AG-RX", LocalTime.of(9, 0), "LE-NO"))),
-                    () -> assertThrows(IllegalStateException.class, () -> servicio.asignarHueco(ADMIN,
-                            new DatosAsignarHueco("AG-RX", LocalTime.of(9, 30), "LE-RX"))),
-                    () -> assertThrows(IllegalStateException.class, () -> servicio.asignarHueco(ADMIN,
-                            new DatosAsignarHueco("AG-RX", LocalTime.of(10, 0), "LE-RX"))),
-                    () -> assertThrows(IllegalStateException.class, () -> servicio.asignarHueco(ADMIN,
-                            new DatosAsignarHueco("AG-RX", LocalTime.of(9, 0), "LE-RM"))),
-                    () -> assertThrows(IllegalStateException.class, () -> servicio.asignarHueco(ADMIN,
-                            new DatosAsignarHueco("AG-RX", LocalTime.of(9, 0), "LE-RX"))));
+            // Ejecutar
+            RuntimeException excepcion = assertThrows(tipoEsperado, () -> servicio.asignarHueco(ADMIN, datos));
+
+            // Comprobar
+            assertEquals(mensajeEsperado, excepcion.getMessage());
         }
 
         @Test
@@ -241,5 +287,12 @@ class GestionHuecosAgendaServiceTest {
                 return false;
             }
         }
+    }
+
+    private static <T extends Throwable> void assertThrowsConMensaje(Class<T> tipoEsperado,
+                                                                      String mensajeEsperado,
+                                                                      Executable accion) {
+        T excepcion = assertThrows(tipoEsperado, accion);
+        assertEquals(mensajeEsperado, excepcion.getMessage());
     }
 }

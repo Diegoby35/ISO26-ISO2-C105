@@ -70,7 +70,7 @@ public final class VistaHuecosAgendaHtml {
 
         List<EntradaEsperandoHueco> entradas = respuesta.consulta().entradasCompatibles();
         html.append("<h2>Huecos disponibles</h2>\n")
-                .append(tablaHuecos(idAdmin, filtroModalidad, respuesta.consulta().huecos(), entradas))
+                .append(tablaHuecos(idAdmin, filtroModalidad, respuesta.consulta().huecos()))
                 .append("<h2>Pacientes en lista de espera</h2>\n")
                 .append(tablaEntradas(entradas))
                 .append(pie());
@@ -78,7 +78,7 @@ public final class VistaHuecosAgendaHtml {
     }
 
     private static String tablaHuecos(String idAdmin, String filtroModalidad,
-                                      List<HuecoDisponible> huecos, List<EntradaEsperandoHueco> entradas) {
+                                      List<HuecoDisponible> huecos) {
         if (huecos.isEmpty()) {
             return "<p>No hay huecos libres disponibles con los filtros indicados.</p>\n";
         }
@@ -89,9 +89,7 @@ public final class VistaHuecosAgendaHtml {
         int fila = 0;
         for (HuecoDisponible h : huecos) {
             fila++;
-            List<EntradaEsperandoHueco> sugeridas = entradas.stream()
-                    .filter(e -> e.modalidad() == h.modalidad())
-                    .toList();
+            List<EntradaEsperandoHueco> sugeridas = h.entradasSugeridas();
             html.append("<tr><td>").append(escapar(h.idAgenda()))
                     .append("</td><td>").append(escapar(h.idSalaOEquipo()))
                     .append("</td><td>").append(escapar(h.modalidad().name()))
