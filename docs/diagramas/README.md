@@ -1,0 +1,25 @@
+# Diagramas de análisis y diseño
+
+Proyecto de Visual Paradigm 18.1 con los diagramas de análisis y diseño de 9 casos de uso ya implementados: [`SESCAM-analisis-diseno.vpp`](SESCAM-analisis-diseno.vpp). Cada CU tiene su paquete con 5 diagramas:
+
+1. **Clases de análisis**: clases *boundary*, *control* y *entity*.
+2. **Secuencia de análisis**: el escenario principal entre esas clases.
+3. **Clases de diseño**: las clases reales del código (cliente web y servidor), con sus atributos, sus métodos públicos y sus relaciones.
+4. **Secuencia de diseño**: la operación principal del CU, desde la petición HTTP hasta los repositorios.
+5. **Boceto de pantalla**: la página del cliente web.
+
+Los diagramas de diseño se han sacado del código de `develop` del 10/12/2026. La carpeta [`img/`](img) tiene la exportación en PNG de cada diagrama (`CUxx-n-tipo.png`).
+
+El CU36 (integración con sistemas hospitalarios) se añadirá cuando esté implementado.
+
+| CU | Nombre | Actor | Diagramas |
+|---|---|---|---|
+| CU04 | Solicitud de cancelación de citas | Paciente | [Clases análisis](img/CU04-1-clases-analisis.png) · [Secuencia análisis](img/CU04-2-secuencia-analisis.png) · [Clases diseño](img/CU04-3-clases-diseno.png) · [Secuencia diseño](img/CU04-4-secuencia-diseno.png) · [Boceto](img/CU04-5-boceto.png) |
+| CU05 | Notificaciones y recordatorios de citas | Paciente / sistema | [Clases análisis](img/CU05-1-clases-analisis.png) · [Secuencia análisis](img/CU05-2-secuencia-analisis.png) · [Clases diseño](img/CU05-3-clases-diseno.png) · [Secuencia diseño](img/CU05-4-secuencia-diseno.png) · [Boceto](img/CU05-5-boceto.png) |
+| CU16 | Gestión de agendas de realización | Médico | [Clases análisis](img/CU16-1-clases-analisis.png) · [Secuencia análisis](img/CU16-2-secuencia-analisis.png) · [Clases diseño](img/CU16-3-clases-diseno.png) · [Secuencia diseño](img/CU16-4-secuencia-diseno.png) · [Boceto](img/CU16-5-boceto.png) |
+| CU18 | Creación de informes | Médico | [Clases análisis](img/CU18-1-clases-analisis.png) · [Secuencia análisis](img/CU18-2-secuencia-analisis.png) · [Clases diseño](img/CU18-3-clases-diseno.png) · [Secuencia diseño](img/CU18-4-secuencia-diseno.png) · [Boceto](img/CU18-5-boceto.png) |
+| CU19 | Consulta de informes e imágenes | Médico | [Clases análisis](img/CU19-1-clases-analisis.png) · [Secuencia análisis](img/CU19-2-secuencia-analisis.png) · [Clases diseño](img/CU19-3-clases-diseno.png) · [Secuencia diseño](img/CU19-4-secuencia-diseno.png) · [Boceto](img/CU19-5-boceto.png) |
+| CU25 | Creación y reprogramación de citas | Administrativo | [Clases análisis](img/CU25-1-clases-analisis.png) · [Secuencia análisis](img/CU25-2-secuencia-analisis.png) · [Clases diseño](img/CU25-3-clases-diseno.png) · [Secuencia diseño](img/CU25-4-secuencia-diseno.png) · [Boceto](img/CU25-5-boceto.png) |
+| CU29 | Gestión de prioridades (lista de espera) | Administrativo | [Clases análisis](img/CU29-1-clases-analisis.png) · [Secuencia análisis](img/CU29-2-secuencia-analisis.png) · [Clases diseño](img/CU29-3-clases-diseno.png) · [Secuencia diseño](img/CU29-4-secuencia-diseno.png) · [Boceto](img/CU29-5-boceto.png) |
+| CU31 | Informes operativos | Administrativo | [Clases análisis](img/CU31-1-clases-analisis.png) · [Secuencia análisis](img/CU31-2-secuencia-analisis.png) · [Clases diseño](img/CU31-3-clases-diseno.png) · [Secuencia diseño](img/CU31-4-secuencia-diseno.png) · [Boceto](img/CU31-5-boceto.png) |
+| CU35 | Auditoría de accesos a datos clínicos | Administrador | [Clases análisis](img/CU35-1-clases-analisis.png) · [Secuencia análisis](img/CU35-2-secuencia-analisis.png) · [Clases diseño](img/CU35-3-clases-diseno.png) · [Secuencia diseño](img/CU35-4-secuencia-diseno.png) · [Boceto](img/CU35-5-boceto.png) |
