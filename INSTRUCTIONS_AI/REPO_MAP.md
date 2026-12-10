@@ -585,6 +585,11 @@
     - L46: `p u b l i c R e s u l t a d o R e a l i z a c i o n r e g i s t r a r R e a l i z a c i o n ( S t r i ...`
     - L52: `p r i v a t e R e s u l t a d o R e a l i z a c i o n a u d i t a r ( S t r i n g i d M e d i c o , S ...`
     - L64: `p r i v a t e v o i d r e g i s t r a r ( S t r i n g i d M e d i c o , S t r i n g i d C i t a , O p ...`
+- **`auditoria/integracion/SolicitudCambioCitasServiceAuditado.java`**
+    - L31: `p u b l i c S o l i c i t u d C a m b i o C i t a s S e r v i c e A u d i t a d o ( I S o l i c i t u ...`
+    - L39: `p u b l i c R e s u l t a d o A g e n d a C a m b i o s c o n s u l t a r A g e n d a ( S t r i n g i ...`
+    - L55: `p u b l i c R e s u l t a d o S o l i c i t u d C a m b i o s o l i c i t a r C a m b i o ( S t r i n ...`
+    - L70: `p r i v a t e v o i d r e g i s t r a r ( S t r i n g i d U s u a r i o , S t r i n g i d P a c i e n ...`
 - **`auditoria/integracion/SolicitudPruebasServiceAuditado.java`**
     - L29: `p u b l i c S o l i c i t u d P r u e b a s S e r v i c e A u d i t a d o ( I S o l i c i t u d P r u ...`
     - L35: `p u b l i c R e s u l t a d o S o l i c i t u d s o l i c i t a r P r u e b a ( S t r i n g i d M e d ...`
@@ -1085,6 +1090,47 @@
     - L15: `p u b l i c R e g i s t r o P a c i e n t e s E n M e m o r i a ( M a p < S t r i n g , S e t < S t r ...`
     - L20: `p u b l i c b o o l e a n e x i s t e P a c i e n t e ( S t r i n g i d P a c i e n t e )`
     - L25: `p u b l i c b o o l e a n e s P a c i e n t e D e l M e d i c o ( S t r i n g i d P a c i e n t e , S ...`
+- **`paciente/cambios/CitaCambiable.java`**
+- **`paciente/cambios/DatosSolicitudCambio.java`**
+- **`paciente/cambios/EstadoSolicitudCambio.java`**
+    - L9: `P E N D I E N T E ( " ) , A T E N D I D A ( " ) , R E C H A Z A D A ( " )`
+    - L17: `E s t a d o S o l i c i t u d C a m b i o ( S t r i n g e t i q u e t a )`
+    - L22: `p u b l i c S t r i n g e t i q u e t a ( )`
+- **`paciente/cambios/FabricaSolicitudCambioCitas.java`**
+    - L37: `p r i v a t e F a b r i c a S o l i c i t u d C a m b i o C i t a s ( )`
+    - L40: `p u b l i c s t a t i c I S o l i c i t u d C a m b i o C i t a s S e r v i c e c r e a r C o n D a t ...`
+    - L49: `p u b l i c s t a t i c I S o l i c i t u d C a m b i o C i t a s S e r v i c e c r e a r C o n D a t ...`
+- **`paciente/cambios/FranjaHoraria.java`**
+    - L8: `M A N A N A ( " ) , T A R D E ( " ) , I N D I F E R E N T E ( " )`
+    - L14: `F r a n j a H o r a r i a ( S t r i n g e t i q u e t a )`
+    - L19: `p u b l i c S t r i n g e t i q u e t a ( )`
+- **`paciente/cambios/ISolicitudCambioCitasService.java`**
+    - L21: `R e s u l t a d o A g e n d a C a m b i o s c o n s u l t a r A g e n d a ( S t r i n g i d P a c i e ...`
+    - L30: `R e s u l t a d o S o l i c i t u d C a m b i o s o l i c i t a r C a m b i o ( S t r i n g i d P a c ...`
+- **`paciente/cambios/ISolicitudCambioRepository.java`**
+    - L13: `S o l i c i t u d C a m b i o C i t a a n a d i r ( S o l i c i t u d C a m b i o C i t a s o l i c i ...`
+    - L16: `O p t i o n a l < S o l i c i t u d C a m b i o C i t a > b u s c a r P e n d i e n t e P o r C i t a ...`
+    - L19: `L i s t < S o l i c i t u d C a m b i o C i t a > b u s c a r P o r P a c i e n t e ( S t r i n g i d ...`
+    - L22: `L i s t < S o l i c i t u d C a m b i o C i t a > b u s c a r P e n d i e n t e s ( )`
+- **`paciente/cambios/PreferenciaCambio.java`**
+- **`paciente/cambios/ResultadoAgendaCambios.java`**
+- **`paciente/cambios/ResultadoSolicitudCambio.java`**
+    - L39: `s t a t i c R e s u l t a d o S o l i c i t u d C a m b i o d e s d e ( S o l i c i t u d C a m b i o ...`
+- **`paciente/cambios/SolicitudCambioCita.java`**
+- **`paciente/cambios/SolicitudCambioCitasServiceImpl.java`**
+    - L44: `p u b l i c S o l i c i t u d C a m b i o C i t a s S e r v i c e I m p l ( I C o n t r o l A c c e s ...`
+    - L53: `p u b l i c R e s u l t a d o A g e n d a C a m b i o s c o n s u l t a r A g e n d a ( S t r i n g i ...`
+    - L69: `p u b l i c R e s u l t a d o S o l i c i t u d C a m b i o s o l i c i t a r C a m b i o ( S t r i n ...`
+    - L110: `p r i v a t e s t a t i c L i s t < P r e f e r e n c i a C a m b i o > p r e f e r e n c i a s V a l ...`
+    - L135: `p r i v a t e s t a t i c S t r i n g l u g a r ( C i t a c i t a )`
+    - L142: `p r i v a t e s t a t i c b o o l e a n e s P e n d i e n t e ( C i t a c i t a )`
+    - L146: `p r i v a t e v o i d a u t o r i z a r ( S t r i n g i d P a c i e n t e )`
+    - L152: `p r i v a t e s t a t i c S t r i n g o b l i g a t o r i o ( S t r i n g v a l o r , S t r i n g m e ...`
+- **`paciente/cambios/SolicitudCambioRepositoryEnMemoria.java`**
+    - L17: `p u b l i c s y n c h r o n i z e d S o l i c i t u d C a m b i o C i t a a n a d i r ( S o l i c i t ...`
+    - L28: `p u b l i c O p t i o n a l < S o l i c i t u d C a m b i o C i t a > b u s c a r P e n d i e n t e P ...`
+    - L39: `p u b l i c L i s t < S o l i c i t u d C a m b i o C i t a > b u s c a r P o r P a c i e n t e ( S t ...`
+    - L52: `p u b l i c L i s t < S o l i c i t u d C a m b i o C i t a > b u s c a r P e n d i e n t e s ( )`
 - **`paciente/cancelaciones/CancelacionCitasPacienteServiceImpl.java`**
     - L39: `p u b l i c C a n c e l a c i o n C i t a s P a c i e n t e S e r v i c e I m p l ( I C o n t r o l A ...`
     - L48: `p u b l i c R e s u l t a d o A g e n d a P a c i e n t e c o n s u l t a r A g e n d a ( S t r i n g ...`
@@ -1321,19 +1367,19 @@
 
 ## cliente-web [main]
 - **`AplicacionClienteWeb.java`**
-    - L197: `r e c o r d T e m p o r i z a d o r e s ( T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e ...`
-    - L207: `p r i v a t e A p l i c a c i o n C l i e n t e W e b ( )`
-    - L210: `p u b l i c s t a t i c v o i d m a i n ( S t r i n g [ ] a r g s ) t h r o w s I O E x c e p t i o n`
-    - L217: `s t a t i c s y n c h r o n i z e d v o i d d e t e n e r ( )`
-    - L229: `s t a t i c s y n c h r o n i z e d T e m p o r i z a d o r e s t e m p o r i z a d o r e s E n M a r ...`
-    - L234: `s t a t i c i n t p u e r t o ( S t r i n g [ ] a r g s )`
-    - L242: `s t a t i c H t t p S e r v e r i n i c i a r ( i n t p u e r t o , C l o c k r e l o j ) t h r o w s ...`
-    - L251: `p r i v a t e s t a t i c s y n c h r o n i z e d v o i d g u a r d a r T e m p o r i z a d o r e s ( ...`
-    - L297: `s t a t i c T e m p o r i z a d o r e s r e g i s t r a r R u t a s ( H t t p S e r v e r s e r v i d ...`
-    - L447: `p r i v a t e s t a t i c T e m p o r i z a d o r A v i s o s I n f o r m e s a r r a n c a r A v i s ...`
-    - L456: `p r i v a t e s t a t i c T e m p o r i z a d o r R e c o r d a t o r i o s C i t a s a r r a n c a r ...`
-    - L465: `p r i v a t e s t a t i c T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e n t o a r r a n ...`
-    - L472: `p r i v a t e s t a t i c < C > v o i d r e g i s t r a r ( H t t p S e r v e r s e r v i d o r , S t ...`
+    - L202: `r e c o r d T e m p o r i z a d o r e s ( T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e ...`
+    - L212: `p r i v a t e A p l i c a c i o n C l i e n t e W e b ( )`
+    - L215: `p u b l i c s t a t i c v o i d m a i n ( S t r i n g [ ] a r g s ) t h r o w s I O E x c e p t i o n`
+    - L222: `s t a t i c s y n c h r o n i z e d v o i d d e t e n e r ( )`
+    - L234: `s t a t i c s y n c h r o n i z e d T e m p o r i z a d o r e s t e m p o r i z a d o r e s E n M a r ...`
+    - L239: `s t a t i c i n t p u e r t o ( S t r i n g [ ] a r g s )`
+    - L247: `s t a t i c H t t p S e r v e r i n i c i a r ( i n t p u e r t o , C l o c k r e l o j ) t h r o w s ...`
+    - L256: `p r i v a t e s t a t i c s y n c h r o n i z e d v o i d g u a r d a r T e m p o r i z a d o r e s ( ...`
+    - L303: `s t a t i c T e m p o r i z a d o r e s r e g i s t r a r R u t a s ( H t t p S e r v e r s e r v i d ...`
+    - L458: `p r i v a t e s t a t i c T e m p o r i z a d o r A v i s o s I n f o r m e s a r r a n c a r A v i s ...`
+    - L467: `p r i v a t e s t a t i c T e m p o r i z a d o r R e c o r d a t o r i o s C i t a s a r r a n c a r ...`
+    - L476: `p r i v a t e s t a t i c T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e n t o a r r a n ...`
+    - L483: `p r i v a t e s t a t i c < C > v o i d r e g i s t r a r ( H t t p S e r v e r s e r v i d o r , S t ...`
 - **`administracion/agendas/AgendaDiariaControlador.java`**
     - L24: `p u b l i c A g e n d a D i a r i a C o n t r o l a d o r ( I G e s t i o n A g e n d a D i a r i a S ...`
     - L28: `p u b l i c R e s p u e s t a A g e n d a D i a r i a c o n s u l t a r ( S t r i n g i d A d m i n i ...`
@@ -1747,11 +1793,11 @@
     - L16: `p r i v a t e I n i c i o H t t p ( )`
     - L19: `p u b l i c s t a t i c v o i d a t e n d e r ( H t t p E x c h a n g e i n t e r c a m b i o ) t h r ...`
 - **`inicio/VistaInicioHtml.java`**
-    - L52: `p r i v a t e V i s t a I n i c i o H t m l ( )`
-    - L55: `p u b l i c s t a t i c S t r i n g i n i c i o ( )`
-    - L128: `p u b l i c s t a t i c S t r i n g n o E n c o n t r a d a ( S t r i n g r u t a )`
-    - L133: `p r i v a t e s t a t i c S t r i n g s e c c i o n ( S t r i n g a c t o r , S t r i n g e l e m e n ...`
-    - L137: `p r i v a t e s t a t i c S t r i n g e n l a c e ( S t r i n g h r e f , S t r i n g t e x t o )`
+    - L53: `p r i v a t e V i s t a I n i c i o H t m l ( )`
+    - L56: `p u b l i c s t a t i c S t r i n g i n i c i o ( )`
+    - L131: `p u b l i c s t a t i c S t r i n g n o E n c o n t r a d a ( S t r i n g r u t a )`
+    - L136: `p r i v a t e s t a t i c S t r i n g s e c c i o n ( S t r i n g a c t o r , S t r i n g e l e m e n ...`
+    - L140: `p r i v a t e s t a t i c S t r i n g e n l a c e ( S t r i n g h r e f , S t r i n g t e x t o )`
 - **`medico/agendas/AgendasControlador.java`**
     - L21: `p u b l i c A g e n d a s C o n t r o l a d o r ( I G e s t i o n A g e n d a s S e r v i c e s e r v ...`
     - L25: `p u b l i c R e s p u e s t a A g e n d a v e r A g e n d a ( S t r i n g i d M e d i c o , S t r i n ...`
@@ -2031,6 +2077,42 @@
     - L31: `p u b l i c s t a t i c S t r i n g f o r m u l a r i o ( L i s t < T i p o P r u e b a > t i p o s , ...`
     - L44: `p u b l i c s t a t i c S t r i n g f o r m u l a r i o ( L i s t < T i p o P r u e b a > t i p o s , ...`
     - L81: `p u b l i c s t a t i c S t r i n g c o n f i r m a c i o n ( R e s u l t a d o S o l i c i t u d r e ...`
+- **`paciente/cambios/CambiosCitasControlador.java`**
+    - L26: `p u b l i c C a m b i o s C i t a s C o n t r o l a d o r ( I S o l i c i t u d C a m b i o C i t a s ...`
+    - L31: `p u b l i c R e s p u e s t a C a m b i o s C i t a s c o n s u l t a r A g e n d a ( S t r i n g i d ...`
+    - L36: `p u b l i c R e s p u e s t a C a m b i o s C i t a s s o l i c i t a r C a m b i o ( S t r i n g i d ...`
+    - L50: `p r i v a t e s t a t i c L o c a l D a t e f e c h a ( S t r i n g t e x t o )`
+    - L61: `p r i v a t e s t a t i c F r a n j a H o r a r i a f r a n j a ( S t r i n g t e x t o )`
+    - L73: `p r i v a t e s t a t i c R e s p u e s t a C a m b i o s C i t a s l l a m a r ( S u p p l i e r < R ...`
+    - L85: `p r i v a t e s t a t i c S t r i n g v a c i o A N u l l ( S t r i n g t e x t o )`
+- **`paciente/cambios/CambiosCitasHttp.java`**
+    - L27: `p r i v a t e C a m b i o s C i t a s H t t p ( )`
+    - L30: `p u b l i c s t a t i c v o i d a t e n d e r ( H t t p E x c h a n g e i n t e r c a m b i o , C a m ...`
+    - L48: `p r i v a t e s t a t i c S t r i n g s o l i c i t a r ( C a m b i o s C i t a s C o n t r o l a d o ...`
+- **`paciente/cambios/FormularioCambio.java`**
+    - L26: `p u b l i c s t a t i c F o r m u l a r i o C a m b i o v a c i o ( S t r i n g i d C i t a )`
+    - L31: `p u b l i c s t a t i c F o r m u l a r i o C a m b i o d e s d e ( M a p < S t r i n g , S t r i n g ...`
+    - L42: `p r i v a t e s t a t i c L i s t < S t r i n g > c o m p l e t a r ( L i s t < S t r i n g > v a l o ...`
+- **`paciente/cambios/RespuestaCambiosCitas.java`**
+    - L28: `p u b l i c s t a t i c R e s p u e s t a C a m b i o s C i t a s c o n A g e n d a ( R e s u l t a d ...`
+    - L32: `p u b l i c s t a t i c R e s p u e s t a C a m b i o s C i t a s c o n S o l i c i t u d ( R e s u l ...`
+    - L36: `p u b l i c s t a t i c R e s p u e s t a C a m b i o s C i t a s e r r o r ( T i p o E r r o r t i p ...`
+    - L40: `p u b l i c b o o l e a n e s C o r r e c t a ( )`
+- **`paciente/cambios/VistaCambiosCitasHtml.java`**
+    - L38: `p r i v a t e V i s t a C a m b i o s C i t a s H t m l ( )`
+    - L42: `p u b l i c s t a t i c S t r i n g e n l a c e C a m b i a r C i t a s ( S t r i n g i d P a c i e n ...`
+    - L47: `p u b l i c s t a t i c S t r i n g e n l a c e P e d i r C a m b i o ( S t r i n g i d P a c i e n t ...`
+    - L52: `p u b l i c s t a t i c S t r i n g a c c e s o ( )`
+    - L64: `p u b l i c s t a t i c S t r i n g a g e n d a ( S t r i n g i d P a c i e n t e , R e s p u e s t a ...`
+    - L95: `p r i v a t e s t a t i c S t r i n g f o r m u l a r i o P a c i e n t e ( )`
+    - L101: `p r i v a t e s t a t i c S t r i n g s e c c i o n F o r m u l a r i o ( R e s u l t a d o A g e n d ...`
+    - L129: `p r i v a t e s t a t i c S t r i n g d e s p l e g a b l e F r a n j a ( i n t f i l a , S t r i n g ...`
+    - L141: `p r i v a t e s t a t i c S t r i n g t a b l a C i t a s ( R e s u l t a d o A g e n d a C a m b i o ...`
+    - L159: `p r i v a t e s t a t i c S t r i n g t a b l a S o l i c i t u d e s ( L i s t < R e s u l t a d o S ...`
+    - L178: `p r i v a t e s t a t i c S t r i n g t i p o ( T i p o C i t a t i p o )`
+    - L182: `p r i v a t e s t a t i c S t r i n g f e c h a ( L o c a l D a t e T i m e f e c h a H o r a )`
+    - L186: `p r i v a t e s t a t i c S t r i n g m e n s a j e E r r o r ( R e s p u e s t a C a m b i o s C i t ...`
+    - L190: `p r i v a t e s t a t i c S t r i n g t i t u l o E r r o r ( T i p o E r r o r t i p o )`
 - **`paciente/cancelaciones/CancelacionesPacienteControlador.java`**
     - L18: `p u b l i c C a n c e l a c i o n e s P a c i e n t e C o n t r o l a d o r ( I C a n c e l a c i o n ...`
     - L23: `p u b l i c R e s p u e s t a C a n c e l a c i o n e s P a c i e n t e c o n s u l t a r A g e n d a ...`
@@ -2256,6 +2338,7 @@
 - **`auditoria/integracion/PlanSeguimientoServiceAuditadoTest.java`**
 - **`auditoria/integracion/PrescripcionSeguimientoServiceAuditadoTest.java`**
 - **`auditoria/integracion/RegistroIncidenciasServiceAuditadoTest.java`**
+- **`auditoria/integracion/SolicitudCambioCitasServiceAuditadoTest.java`**
 - **`cancelacion/CancelacionRepositoryEnMemoriaTest.java`**
 - **`catalogo/CatalogoPruebasEditableTest.java`**
 - **`catalogo/CatalogoPruebasEnMemoriaTest.java`**
@@ -2294,6 +2377,7 @@
 - **`paciente/FichaPacienteTest.java`**
 - **`paciente/PacienteRepositoryEnMemoriaTest.java`**
 - **`paciente/RegistroPacientesEnMemoriaTest.java`**
+- **`paciente/cambios/SolicitudCambioCitasServiceTest.java`**
 - **`paciente/cancelaciones/CancelacionCitasPacienteServiceTest.java`**
 - **`paciente/cancelaciones/FabricaCancelacionCitasPacienteTest.java`**
 - **`paciente/citas/ConsultaCitasPacienteServiceTest.java`**
@@ -2393,6 +2477,9 @@
 - **`medico/solicitudes/VistaConsultaSolicitudesHtmlTest.java`**
 - **`medico/solicitudes/VistaGestionSolicitudesHtmlTest.java`**
 - **`medico/solicitudes/VistaSolicitudPruebaHtmlTest.java`**
+- **`paciente/cambios/CambiosCitasControladorTest.java`**
+- **`paciente/cambios/CambiosCitasHttpTest.java`**
+- **`paciente/cambios/VistaCambiosCitasHtmlTest.java`**
 - **`paciente/cancelaciones/CancelacionesPacienteControladorTest.java`**
 - **`paciente/cancelaciones/CancelacionesPacienteHttpTest.java`**
 - **`paciente/cancelaciones/VistaCancelacionesPacienteHtmlTest.java`**

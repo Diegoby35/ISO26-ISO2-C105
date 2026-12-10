@@ -30,6 +30,7 @@ class InicioHttpTest {
                 () -> assertTrue(html.contains("<h2>Paciente (PAC-3)</h2>")),
                 () -> assertTrue(html.contains("href=\"/mis-citas?idPaciente=PAC-3\"")),
                 () -> assertTrue(html.contains("href=\"/confirmar-citas?idPaciente=PAC-3\"")),
+                () -> assertTrue(html.contains("href=\"/cambiar-citas?idPaciente=PAC-3\"")),
                 () -> assertTrue(html.contains("href=\"/cancelar-citas?idPaciente=PAC-3\"")),
                 () -> assertTrue(html.contains("href=\"/historial-pruebas?idPaciente=PAC-3\"")),
                 () -> assertTrue(html.contains("<h2>Médico (MED-1, MED-2)</h2>")),
