@@ -119,6 +119,7 @@ class AplicacionClienteWebTest {
             HttpResponse<String> cu33 = get("/roles");
             HttpResponse<String> cu34 = get("/actividad?idAdministrador=ADMIN-1");
             HttpResponse<String> cu35 = get("/auditoria");
+            HttpResponse<String> cu36 = get("/integraciones?idAdministrador=ADMIN-1");
             HttpResponse<String> desconocida = get("/desconocida");
             // Comprobar
             assertAll(
@@ -148,8 +149,29 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(cu34.body().contains("Auditoría de actividades del sistema")),
                     () -> assertTrue(cu34.body().contains("Credenciales no válidas")),
                     () -> assertTrue(cu35.body().contains("Auditoría de accesos a datos clínicos")),
+                    () -> assertTrue(cu36.body().contains("Integración con los sistemas hospitalarios")),
                     () -> assertEquals(200, cu33.statusCode()),
                     () -> assertEquals(404, desconocida.statusCode()));
+        }
+
+        @Test
+        @DisplayName("CU36: un fallo de conexión sale como alerta y en la auditoría del CU34, y el CU19 pide las imágenes por su adaptador")
+        void integracionesCu36() throws IOException, InterruptedException {
+            // Ejecutar
+            HttpResponse<String> imagenes = get("/consulta-informes/imagenes?idMedico=MED-1&idCita=CITA-CU19-1");
+            HttpResponse<String> comprobar = post("/integraciones/comprobar", "idAdministrador=ADMIN-1");
+            HttpResponse<String> auditoria = get("/actividad?idAdministrador=ADMIN-1&tipo=FALLO_INTEGRACION");
+            HttpResponse<String> desactivar = post("/integraciones/conexion", "idAdministrador=ADMIN-1&sistema=RIS_PACS"
+                    + "&direccion=https%3A%2F%2Fpacs.hospital-ejemplo.es%2Fdicomweb&estandar=DICOM&tiempoEspera=10");
+            HttpResponse<String> sinPacs = get("/consulta-informes/imagenes?idMedico=MED-1&idCita=CITA-CU19-1");
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(imagenes.body().contains("Posteroanterior (PA)")),
+                    () -> assertTrue(comprobar.body().contains("No responde: Admisión.")),
+                    () -> assertTrue(auditoria.body().contains("No se puede conectar con Admisión")),
+                    () -> assertTrue(desactivar.body().contains("<td>Desactivada</td>")),
+                    () -> assertFalse(sinPacs.body().contains("Posteroanterior (PA)")),
+                    () -> assertTrue(sinPacs.body().contains("RIS/PACS")));
         }
 
         @Test
