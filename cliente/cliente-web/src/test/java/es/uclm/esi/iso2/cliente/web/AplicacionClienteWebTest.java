@@ -100,6 +100,8 @@ class AplicacionClienteWebTest {
             HttpResponse<String> cu03 = get("/cambiar-citas");
             HttpResponse<String> cu04 = get("/cancelar-citas");
             HttpResponse<String> cu07 = get("/historial-pruebas");
+            HttpResponse<String> cu08Paciente = get("/incidencias-paciente");
+            HttpResponse<String> cu08Admision = get("/incidencias-admision");
             HttpResponse<String> cu11 = get("/solicitudes");
             HttpResponse<String> cu14 = get("/mis-solicitudes?idMedico=MED-1");
             HttpResponse<String> cu15 = get("/consulta-solicitudes?idMedico=MED-1");
@@ -128,6 +130,8 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(cu03.body().contains("Pedir el cambio de una cita")),
                     () -> assertTrue(cu04.body().contains("Cancelar una cita")),
                     () -> assertTrue(cu07.body().contains("Mi historial de pruebas")),
+                    () -> assertTrue(cu08Paciente.body().contains("Comunicar una incidencia")),
+                    () -> assertTrue(cu08Admision.body().contains("Incidencias comunicadas por los pacientes")),
                     () -> assertTrue(cu11.body().contains("Solicitar prueba diagnóstica")),
                     () -> assertTrue(cu14.body().contains("Mis solicitudes de pruebas")),
                     () -> assertTrue(cu15.body().contains("Consultar solicitudes de pruebas")),
@@ -186,6 +190,36 @@ class AplicacionClienteWebTest {
                     () -> assertFalse(buzon.body().contains("procesar")),
                     () -> assertTrue(instrucciones.body().contains("Instrucciones de preparación de la cita CITA-CU04-1")),
                     () -> assertTrue(leidaAjena.body().contains("No tiene ningún recordatorio con ese identificador.")));
+        }
+
+        @Test
+        @DisplayName("CU08: la incidencia del paciente llega a Admisión, que la cierra; el paciente ve la respuesta y queda auditado (CU35)")
+        void incidenciasCu08() throws IOException, InterruptedException {
+            // Preparar: el formulario del paciente trae su identificador de envío y las citas compartidas
+            String pagina = get("/incidencias-paciente?idPaciente=PAC-3").body();
+            Matcher clave = Pattern.compile("name=\"claveEnvio\" value=\"([^\"]+)\"").matcher(pagina);
+            assertTrue(clave.find());
+            // Ejecutar
+            HttpResponse<String> comunicar = post("/incidencias-paciente/comunicar", "idPaciente=PAC-3"
+                    + "&idCita=CITA-CU08-2&tipo=INSTALACIONES&descripcion=No+funciona+el+ascensor&claveEnvio="
+                    + clave.group(1));
+            String bandeja = get("/incidencias-admision?idAdministrativo=ADMVO-1").body();
+            Matcher nueva = Pattern.compile("name=\"idIncidencia\" value=\"(INCP-[0-9A-F]{8})\"").matcher(bandeja);
+            assertTrue(nueva.find());
+            HttpResponse<String> cerrar = post("/incidencias-admision/cerrar", "idAdministrativo=ADMVO-1&idIncidencia="
+                    + nueva.group(1) + "&respuesta=Ya+est%C3%A1+arreglado");
+            String despues = get("/incidencias-paciente?idPaciente=PAC-3").body();
+            String auditoria = get("/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-3").body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(pagina.contains("<option value=\"CITA-CU03-1\">")),
+                    () -> assertEquals(303, comunicar.statusCode()),
+                    () -> assertTrue(bandeja.contains("Incidencias abiertas (2)")),
+                    () -> assertTrue(bandeja.contains("No funciona el ascensor")),
+                    () -> assertEquals(303, cerrar.statusCode()),
+                    () -> assertTrue(despues.contains("<td>Cerrada</td><td>Ya está arreglado")),
+                    () -> assertTrue(auditoria.contains("<td>PAC-3</td><td>CU08</td><td>CREAR</td>")),
+                    () -> assertTrue(auditoria.contains("<td>ADMVO-1</td><td>CU08</td><td>MODIFICAR</td>")));
         }
 
         @Test
