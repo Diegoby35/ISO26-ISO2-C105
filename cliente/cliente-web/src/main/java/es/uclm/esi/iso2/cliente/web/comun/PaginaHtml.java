@@ -15,11 +15,12 @@ public final class PaginaHtml {
 
     /**
      * Reglas del cliente web adaptable (RNF-03): las cajas incluyen el borde en su ancho, el texto largo
-     * se parte y cada tabla que no cabe se desplaza dentro de su propia caja (las tablas de datos
-     * necesitan sus dos dimensiones, excepción del criterio 1.4.10 de WCAG 2.1), así que la página nunca
+     * se parte y cada tabla que no cabe se desplaza dentro de su propia caja (todas las tablas del cliente
+     * son de datos, con cabeceras {@code th}, y necesitan filas y columnas para entenderse: es la excepción
+     * del criterio 1.4.10 de WCAG 2.1; no se deben usar tablas para maquetar), así que la página nunca
      * se sale del ancho de la pantalla. En pantallas estrechas (hasta 48rem, 768 px) los márgenes se
-     * reducen, los formularios de las filas pasan a ocupar varias líneas, los botones y los campos tienen
-     * el tamaño mínimo para tocarlos con el dedo (44 px) y las casillas y los botones de opción miden
+     * reducen, los formularios de las filas pasan a ocupar varias líneas, los botones y los campos miden
+     * al menos 44 px de alto para tocarlos con el dedo y las casillas y los botones de opción miden
      * 24 px, el mínimo del criterio 2.5.8 de WCAG 2.2 (a su tamaño normal, 13 px, cuesta acertar). Su
      * ancho lleva {@code !important} porque algunas vistas (CU20, CU31) les ponen {@code width:auto} en
      * línea para que no ocupen toda la fila en escritorio, y eso ganaría a esta regla.

@@ -27,14 +27,14 @@ Página para la Wiki (resumen del apartado 3.3 de la memoria). Se usa el modelo 
 **Cómo está hecho:** todas las pantallas generan su cabecera con `PaginaHtml.cabecera`, que incluye la etiqueta `viewport` (el móvil usa el ancho real de la pantalla) y las reglas comunes:
 
 - ninguna caja se sale de la pantalla (`box-sizing: border-box`, texto largo partido, imágenes al 100 % como máximo);
-- una tabla que no cabe se desplaza en horizontal dentro de su propia caja, sin ensanchar la página. Las tablas de datos necesitan sus filas y columnas para entenderse, que es la excepción del criterio 1.4.10 (*Reflow*) de WCAG 2.1;
+- una tabla que no cabe se desplaza en horizontal dentro de su propia caja, sin ensanchar la página. El criterio 1.4.10 (*Reflow*) de WCAG 2.1 solo exceptúa el contenido que necesita filas y columnas para entenderse; en este cliente lo cumplen todas las tablas: las 30 que salen en las páginas medidas son de datos, con cabeceras (`th`), y ninguna se usa para maquetar. Una tabla nueva tiene que seguir siéndolo;
 - hasta 48rem (768 px): márgenes más pequeños, los formularios de las filas ocupan varias líneas, los botones y campos miden al menos 44 px de alto para tocarlos con el dedo y las casillas y botones de opción pasan de 13 a 24 px, el mínimo del criterio 2.5.8 de WCAG 2.2.
 
-**Test automático:** `PaginaHtmlTest.cabeceraAdaptable` comprueba que la cabecera lleva la etiqueta `viewport` y estas reglas.
+**Test automático:** `PaginaHtmlTest.cabeceraAdaptable` comprueba que la cabecera lleva la etiqueta `viewport` y estas reglas. No comprueba su efecto en pantalla: eso se comprueba midiendo en el navegador, como se explica a continuación.
 
-**Comprobación en el navegador (10/12/2026):** se mide si la página es más ancha que la pantalla, la altura de botones, desplegables y campos y el tamaño de las casillas y botones de opción, con los datos de ejemplo y en seis anchos. Primero se midieron las 28 pantallas de `develop` 1.30.0 antes y después del cambio; el 11/12/2026 se repitió en la rama de la D-52, con el CU30, el CU03 y el CU06 ya integrados, sobre las 32 páginas: el inicio y los 31 enlaces de su menú.
+**Comprobación en el navegador (10/12/2026):** se mide si la página es más ancha que la pantalla, la altura de botones, desplegables y campos y el tamaño de las casillas y botones de opción, con los datos de ejemplo y en seis anchos. Primero se midieron las 28 pantallas de `develop` 1.30.0 antes y después del cambio; el 11/12/2026 se repitió en la rama de la D-52, con el CU30, el CU03 y el CU06 ya integrados, sobre las 32 páginas: el inicio y los 31 enlaces de su menú, tal como se abren (sin enviar formularios). Además se abrieron las 30 páginas que reciben parámetros con identificadores que no existen y muy largos, sin espacios: 27 muestran su mensaje de error y ninguna se sale del ancho ni tiene controles pequeños a 360 y 768 px. También se midió el **ancho** de los botones: ninguno baja de 44 px.
 
-| Ancho | Dispositivo | Se salen antes del cambio (28) | Después del cambio (28) | Rama D-52 (32) | Botones y campos de menos de 44 px | Casillas de menos de 24 px (de 23) |
+| Ancho | Dispositivo | Se salen antes del cambio (28) | Después del cambio (28) | Rama D-52 (32) | Botones y campos de menos de 44 px de alto | Casillas de menos de 24 px (de 23) |
 |---|---|---|---|---|---|---|
 | 360 px | Móvil pequeño | 19 | 0 | **0** | 0 | 0 |
 | 375 px | Móvil | — | 0 | **0** | 0 | 0 |
@@ -53,5 +53,6 @@ Antes del cambio, 19 de las 28 pantallas se salían a 360 px (sobre todo por las
 
 - la comprobación se ha hecho con el modo de dispositivo del navegador (Chromium), no en teléfonos reales;
 - falta repetirla en Safari de iOS y iPadOS;
+- no cubre todos los estados: no se midieron los resultados que salen después de enviar cada formulario (confirmaciones, errores de validación de un `POST`), aunque usan la misma cabecera y las mismas reglas;
 - las pantallas de los CU que se integren después (CU36, CU22…) usan la misma cabecera, pero hay que volver a medirlas antes de la `v1.0.0`;
 - 24 px es el mínimo de WCAG 2.2 (nivel AA) para las casillas; el tamaño recomendado de 44 px (nivel AAA) solo se cumple en botones y campos.

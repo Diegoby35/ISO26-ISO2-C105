@@ -1769,17 +1769,17 @@
 - **`comun/AtencionHttp.java`**
     - L16: `v o i d a t e n d e r ( H t t p E x c h a n g e i n t e r c a m b i o , C c o n t r o l a d o r ) t h ...`
 - **`comun/PaginaHtml.java`**
-    - L50: `p r i v a t e P a g i n a H t m l ( )`
-    - L58: `p u b l i c s t a t i c S t r i n g c a b e c e r a ( S t r i n g t i t u l o )`
-    - L66: `p u b l i c s t a t i c S t r i n g p i e ( )`
-    - L71: `p u b l i c s t a t i c S t r i n g e r r o r ( S t r i n g t i t u l o , S t r i n g m e n s a j e )`
-    - L76: `p u b l i c s t a t i c S t r i n g a v i s o ( S t r i n g m e n s a j e )`
-    - L81: `p u b l i c s t a t i c S t r i n g c a m p o ( S t r i n g n o m b r e , S t r i n g e t i q u e t a ...`
-    - L86: `p u b l i c s t a t i c S t r i n g c a m p o ( S t r i n g n o m b r e , S t r i n g e t i q u e t a ...`
-    - L94: `p u b l i c s t a t i c S t r i n g c a m p o C o n I d ( S t r i n g i d , S t r i n g n o m b r e , ...`
-    - L101: `p u b l i c s t a t i c S t r i n g o c u l t o ( S t r i n g n o m b r e , S t r i n g v a l o r )`
-    - L106: `p u b l i c s t a t i c S t r i n g e s c a p a r ( S t r i n g t e x t o )`
-    - L125: `p u b l i c s t a t i c S t r i n g u r l ( S t r i n g t e x t o )`
+    - L51: `p r i v a t e P a g i n a H t m l ( )`
+    - L59: `p u b l i c s t a t i c S t r i n g c a b e c e r a ( S t r i n g t i t u l o )`
+    - L67: `p u b l i c s t a t i c S t r i n g p i e ( )`
+    - L72: `p u b l i c s t a t i c S t r i n g e r r o r ( S t r i n g t i t u l o , S t r i n g m e n s a j e )`
+    - L77: `p u b l i c s t a t i c S t r i n g a v i s o ( S t r i n g m e n s a j e )`
+    - L82: `p u b l i c s t a t i c S t r i n g c a m p o ( S t r i n g n o m b r e , S t r i n g e t i q u e t a ...`
+    - L87: `p u b l i c s t a t i c S t r i n g c a m p o ( S t r i n g n o m b r e , S t r i n g e t i q u e t a ...`
+    - L95: `p u b l i c s t a t i c S t r i n g c a m p o C o n I d ( S t r i n g i d , S t r i n g n o m b r e , ...`
+    - L102: `p u b l i c s t a t i c S t r i n g o c u l t o ( S t r i n g n o m b r e , S t r i n g v a l o r )`
+    - L107: `p u b l i c s t a t i c S t r i n g e s c a p a r ( S t r i n g t e x t o )`
+    - L126: `p u b l i c s t a t i c S t r i n g u r l ( S t r i n g t e x t o )`
 - **`comun/UtilidadesHttp.java`**
     - L18: `p r i v a t e U t i l i d a d e s H t t p ( )`
     - L22: `p u b l i c s t a t i c b o o l e a n e s P o s t ( H t t p E x c h a n g e i n t e r c a m b i o )`
