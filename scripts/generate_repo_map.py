@@ -3,7 +3,7 @@
 """
 Generador automático de REPO_MAP.md para agentes de IA (Ahorro de tokens).
 
-Escanea los módulos Java del proyecto (servidor, cliente-web, cliente-movil) y extrae
+Escanea los módulos Java del proyecto (servidor y cliente-web) y extrae
 un índice compacto con las clases, interfaces, records, enums, firmas de métodos y sus
 números de línea exactos (Lxx), ignorando compilados (target/) y archivos de sistema.
 
@@ -27,7 +27,6 @@ IGNORE_DIRS = {
 MODULE_PREFIXES = [
     ("servidor [main]", Path("servidor/src/main/java/es/uclm/esi/iso2/servidor")),
     ("cliente-web [main]", Path("cliente/cliente-web/src/main/java/es/uclm/esi/iso2/cliente/web")),
-    ("cliente-movil [main]", Path("cliente/cliente-movil/src/main/java/es/uclm/esi/iso2/cliente/movil")),
     ("servidor [test]", Path("servidor/src/test/java/es/uclm/esi/iso2/servidor")),
     ("cliente-web [test]", Path("cliente/cliente-web/src/test/java/es/uclm/esi/iso2/cliente/web")),
 ]
