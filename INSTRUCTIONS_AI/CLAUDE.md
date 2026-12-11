@@ -10,7 +10,7 @@ Proyecto: Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica (SE
 - Plan, actas y especificaciones: Wiki del repositorio.
 
 ## Estructura
-Maven multimódulo, Java 21: `pom.xml` padre (versión del **producto**), `servidor/` y `cliente/` (`cliente-web`, `cliente-movil`). Cada módulo tiene su propia versión. El cliente depende solo de las interfaces `I*Service` y sus DTO del servidor.
+Maven multimódulo, Java 21: `pom.xml` padre (versión del **producto**), `servidor/` y `cliente/` (`cliente-web`, adaptable a móvil y tableta; el cliente móvil se retiró con la D-52). Cada módulo tiene su propia versión. El cliente depende solo de las interfaces `I*Service` y sus DTO del servidor.
 
 ## Pruebas
 - Solo unitarias, con JUnit 6 y **sin Mockito**: dobles escritos a mano.
