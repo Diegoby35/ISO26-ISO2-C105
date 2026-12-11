@@ -3,7 +3,6 @@
 > **Prefijos de ruta base (para reconstruir la ruta completa):**
 > - `servidor [main]` → `servidor/src/main/java/es/uclm/esi/iso2/servidor/`
 > - `cliente-web [main]` → `cliente/cliente-web/src/main/java/es/uclm/esi/iso2/cliente/web/`
-> - `cliente-movil [main]` → `cliente/cliente-movil/src/main/java/es/uclm/esi/iso2/cliente/movil/`
 > - `servidor [test]` → `servidor/src/test/java/es/uclm/esi/iso2/servidor/`
 > - `cliente-web [test]` → `cliente/cliente-web/src/test/java/es/uclm/esi/iso2/cliente/web/`
 
@@ -1770,17 +1769,17 @@
 - **`comun/AtencionHttp.java`**
     - L16: `v o i d a t e n d e r ( H t t p E x c h a n g e i n t e r c a m b i o , C c o n t r o l a d o r ) t h ...`
 - **`comun/PaginaHtml.java`**
-    - L27: `p r i v a t e P a g i n a H t m l ( )`
-    - L35: `p u b l i c s t a t i c S t r i n g c a b e c e r a ( S t r i n g t i t u l o )`
-    - L43: `p u b l i c s t a t i c S t r i n g p i e ( )`
-    - L48: `p u b l i c s t a t i c S t r i n g e r r o r ( S t r i n g t i t u l o , S t r i n g m e n s a j e )`
-    - L53: `p u b l i c s t a t i c S t r i n g a v i s o ( S t r i n g m e n s a j e )`
-    - L58: `p u b l i c s t a t i c S t r i n g c a m p o ( S t r i n g n o m b r e , S t r i n g e t i q u e t a ...`
-    - L63: `p u b l i c s t a t i c S t r i n g c a m p o ( S t r i n g n o m b r e , S t r i n g e t i q u e t a ...`
-    - L71: `p u b l i c s t a t i c S t r i n g c a m p o C o n I d ( S t r i n g i d , S t r i n g n o m b r e , ...`
-    - L78: `p u b l i c s t a t i c S t r i n g o c u l t o ( S t r i n g n o m b r e , S t r i n g v a l o r )`
-    - L83: `p u b l i c s t a t i c S t r i n g e s c a p a r ( S t r i n g t e x t o )`
-    - L102: `p u b l i c s t a t i c S t r i n g u r l ( S t r i n g t e x t o )`
+    - L51: `p r i v a t e P a g i n a H t m l ( )`
+    - L59: `p u b l i c s t a t i c S t r i n g c a b e c e r a ( S t r i n g t i t u l o )`
+    - L67: `p u b l i c s t a t i c S t r i n g p i e ( )`
+    - L72: `p u b l i c s t a t i c S t r i n g e r r o r ( S t r i n g t i t u l o , S t r i n g m e n s a j e )`
+    - L77: `p u b l i c s t a t i c S t r i n g a v i s o ( S t r i n g m e n s a j e )`
+    - L82: `p u b l i c s t a t i c S t r i n g c a m p o ( S t r i n g n o m b r e , S t r i n g e t i q u e t a ...`
+    - L87: `p u b l i c s t a t i c S t r i n g c a m p o ( S t r i n g n o m b r e , S t r i n g e t i q u e t a ...`
+    - L95: `p u b l i c s t a t i c S t r i n g c a m p o C o n I d ( S t r i n g i d , S t r i n g n o m b r e , ...`
+    - L102: `p u b l i c s t a t i c S t r i n g o c u l t o ( S t r i n g n o m b r e , S t r i n g v a l o r )`
+    - L107: `p u b l i c s t a t i c S t r i n g e s c a p a r ( S t r i n g t e x t o )`
+    - L126: `p u b l i c s t a t i c S t r i n g u r l ( S t r i n g t e x t o )`
 - **`comun/UtilidadesHttp.java`**
     - L18: `p r i v a t e U t i l i d a d e s H t t p ( )`
     - L22: `p u b l i c s t a t i c b o o l e a n e s P o s t ( H t t p E x c h a n g e i n t e r c a m b i o )`
@@ -2502,6 +2501,3 @@
 - **`paciente/seguimiento/PlanSeguimientoControladorTest.java`**
 - **`paciente/seguimiento/PlanSeguimientoHttpTest.java`**
 - **`paciente/seguimiento/VistaPlanSeguimientoHtmlTest.java`**
-
-## otros
-- **`cliente/cliente-movil/src/test/java/es/uclm/esi/iso2/cliente/movil/ArranqueTest.java`**
