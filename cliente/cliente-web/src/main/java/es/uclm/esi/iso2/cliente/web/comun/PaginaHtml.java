@@ -22,7 +22,7 @@ public final class PaginaHtml {
      * reducen, los formularios de las filas pasan a ocupar varias líneas, los botones y los campos miden
      * al menos 44 px de alto para tocarlos con el dedo y las casillas y los botones de opción miden
      * 24 px, el mínimo del criterio 2.5.8 de WCAG 2.2 (a su tamaño normal, 13 px, cuesta acertar). Su
-     * ancho lleva {@code !important} porque algunas vistas (CU20, CU32) les ponen {@code width:auto} en
+     * ancho lleva {@code !important} porque algunas vistas (CU20, CU32, CU36) les ponen {@code width:auto} en
      * línea para que no ocupen toda la fila en escritorio, y eso ganaría a esta regla.
      */
     private static final String ESTILOS_ADAPTABLES = "*,*::before,*::after{box-sizing:border-box}"
