@@ -260,3 +260,20 @@ MVC en el paquete `es.uclm.esi.iso2.cliente.web.administrador.integraciones` (ac
 Los sistemas del hospital son simulados (D-04). Los cambios de configuración y los fallos de conexión quedan en el mismo registro de eventos que consulta el CU34 (`/actividad`, tipo *Fallo de integración*). El CU19 pide las imágenes a través del adaptador del RIS/PACS del CU36 (`RisPacsIntegrado`, mismo contrato `IRisPacs`, D-42, D-50): si se desactiva la conexión con el RIS/PACS, el informe se sigue viendo con el aviso de que las imágenes no están disponibles.
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/integraciones?idAdministrador=ADMIN-1> (también desde el menú del administrador). Datos de ejemplo (ficticios): los cuatro sistemas configurados y activos, con Admisión sin responder. Para probarlo: pulsar *Comprobar las conexiones activas* y ver el aviso y la alerta de Admisión (y el fallo en `/actividad?idAdministrador=ADMIN-1&tipo=FALLO_INTEGRACION`), o elegir un estándar que no es del sistema (DICOM para la HCE) y ver el error. Cualquier usuario que no sea `ADMIN-1` se rechaza por permisos.
+
+## CU08 - Comunicar incidencias
+
+MVC en dos paquetes, uno por actor (D-53):
+
+- **Paciente**, paquete `es.uclm.esi.iso2.cliente.web.paciente.incidencias`:
+  - **Vista:** `VistaIncidenciasPacienteHtml` muestra el formulario para comunicar una incidencia (desplegable con sus citas, desplegable con el tipo y la descripción), sus incidencias, la más reciente primero, con su estado y la respuesta de Admisión, y sus citas, cada una con el enlace *Comunicar una incidencia* que la deja elegida en el formulario.
+  - **Controlador:** `IncidenciasPacienteControlador` llama al contrato del servidor (`IComunicacionIncidenciasService`).
+  - **HTTP:** `IncidenciasPacienteHttp` atiende `/incidencias-paciente` (solo lee) y `/incidencias-paciente/comunicar` (solo POST). Si la incidencia se comunica, redirige (303) a la página del paciente con el aviso; si hay un error, vuelve al formulario con lo escrito.
+- **Admisión**, paquete `es.uclm.esi.iso2.cliente.web.administracion.incidencias`:
+  - **Vista:** `VistaIncidenciasAdmisionHtml` muestra las incidencias abiertas, de la más antigua a la más reciente y cada una con su formulario para cerrarla con una respuesta, y las cerradas, con la respuesta y quién las cerró.
+  - **Controlador:** `IncidenciasAdmisionControlador` llama al contrato del servidor (`IGestionIncidenciasPacienteService`).
+  - **HTTP:** `IncidenciasAdmisionHttp` atiende `/incidencias-admision` (solo lee) y `/incidencias-admision/cerrar` (solo POST, redirige con 303 a la bandeja).
+
+Al comunicar una incidencia se avisa a Admisión detrás de `IAvisoAdmision` (D-04); hoy es el simulado (`AvisoAdmisionSimulado`) y el aviso no lleva la descripción ni datos del paciente. Si el aviso falla, la incidencia no se guarda y el paciente puede reintentar. Cada formulario lleva un identificador de envío que solo se acepta una vez, así que un doble clic no duplica la incidencia. `AplicacionClienteWeb` monta los dos servicios con el mismo registro de incidencias y las mismas citas y fichas que los demás casos de uso, envueltos en `ComunicacionIncidenciasServiceAuditado` y `GestionIncidenciasPacienteServiceAuditado` (los accesos se ven en `/auditoria`, CU35).
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/incidencias-paciente?idPaciente=PAC-3> (también desde la sección *Paciente* del menú): `PAC-3` tiene una incidencia abierta y otra ya cerrada con la respuesta de Admisión. Para probarlo: elegir una cita y un tipo, describir lo que pasó y enviarla; después abrir <http://localhost:8080/incidencias-admision?idAdministrativo=ADMVO-1> (sección *Administrativo* del menú), escribir una respuesta y cerrarla, y volver a la página del paciente para ver la respuesta. Una cita de otro paciente y una que no existe dan el mismo error; una incidencia cerrada no se puede volver a cerrar, y un usuario que no sea de Admisión (por ejemplo `PAC-3`) se rechaza por permisos.
