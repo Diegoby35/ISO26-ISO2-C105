@@ -26,6 +26,18 @@ La confirmación no cambia el estado de la cita: se guarda en un registro propio
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/confirmar-citas?idPaciente=PAC-3> (también desde el menú del paciente o desde *Mis citas*). Para probarlo: marcar una o las dos citas pendientes y confirmar; pulsar sin marcar ninguna (error de selección); abrir `/mis-citas?idPaciente=PAC-3` y ver la cita confirmada. Un usuario que no sea paciente (por ejemplo `MED-1`) se rechaza por permisos.
 
+## CU03 - Solicitud de cambio de citas programadas
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.cambios` (actor paciente, funcionalidad cambios), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
+
+- **Vista:** `VistaCambiosCitasHtml` genera el acceso, la tabla de citas pendientes con el enlace «Pedir cambio», el formulario de la cita elegida (motivo y hasta tres opciones de día y franja) y la tabla de solicitudes con su estado.
+- **Controlador:** `CambiosCitasControlador` convierte el formulario (`FormularioCambio`) en los datos del contrato del servidor (`ISolicitudCambioCitasService`).
+- **HTTP:** `CambiosCitasHttp` atiende `GET /cambiar-citas` (con `idCita`, el formulario) y `POST /cambiar-citas/solicitar` (un GET a esta última no registra nada).
+
+Pedir un cambio no cambia la cita: la petición queda pendiente para que la revise Admisión, y solo puede haber una pendiente por cita (D-48). Es distinto de cancelarla (CU04). Cada cita mostrada y cada petición quedan en la auditoría del CU35.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/cambiar-citas?idPaciente=PAC-3> (también desde el menú del paciente). Para probarlo: pulsar «Pedir cambio» en una cita, escribir el motivo y una o varias opciones y enviar; enviar sin opciones o con un día de hoy (error de datos); ver que la cita sigue igual en `/mis-citas?idPaciente=PAC-3` (CU01). Un usuario que no sea paciente (por ejemplo `MED-1`) se rechaza por permisos.
+
 ## CU10 - Pruebas de seguimiento y revisiones periódicas
 
 MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.seguimiento` (D-44):
@@ -224,6 +236,18 @@ MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.notificaciones` (D-43):
 Programar y remitir los recordatorios lo hace el sistema, no el paciente: el `TemporizadorRecordatoriosCitas` los procesa cada hora con 24 horas de antelación y se para con `detener()`, junto con el del CU13. El envío por app, correo o SMS va detrás de `IEnvioNotificaciones` (D-04); hoy es el simulado (`EnvioNotificacionesSimulado`). `AplicacionClienteWeb` monta el servicio con las mismas citas, fichas, solicitudes y catálogo que el resto de casos de uso, envuelto en `NotificacionRecordatoriosServiceAuditado` (los accesos se ven en `/auditoria`, CU35). Si el paciente cancela una cita (CU04), no recibe recordatorios de ella.
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/notificaciones-citas?paciente=PAC-3> (también desde la sección *Paciente* del menú, con el mismo paciente que el CU01, el CU04 y el CU07). Solo el propio paciente ve sus recordatorios; una cita que no existe y una de otro paciente dan el mismo error.
+
+## CU06 - Notificación de disponibilidad de informes
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.informes` (D-49):
+
+- **Vista:** `VistaAvisosInformesHtml` muestra los avisos del paciente, el más reciente primero, con la prueba, si el informe es nuevo o se ha actualizado, el canal y el estado. Cada aviso tiene el enlace *Ver informe*, que abre el detalle de la prueba del CU07, y los nuevos tienen el botón *Marcar como leído*.
+- **Controlador:** `AvisosInformesControlador` llama al contrato del servidor (`IAvisosInformesService`).
+- **HTTP:** `AvisosInformesHttp` atiende `/avisos-informes` (avisos, solo lee) y `/avisos-informes/leido` (solo POST, marca un aviso como leído).
+
+Avisar lo hace el sistema, no el paciente: el `TemporizadorAvisosInformes` revisa cada minuto los informes firmados en el CU18 y avisa de la versión vigente de cada prueba que todavía no tiene aviso (la primera pasada se hace al arrancar, para los informes ya firmados de los datos de ejemplo). Los borradores no avisan, y una corrección firmada llega como *Informe actualizado*. El envío va detrás de `IEnvioAvisosInforme` (D-04); hoy es el simulado (`EnvioAvisosInformeSimulado`) y el texto que se envía no lleva datos clínicos. `AplicacionClienteWeb` monta el servicio con los mismos informes, solicitudes, catálogo y fichas que el CU18 y el CU07, envuelto en `AvisosInformesServiceAuditado` (los accesos se ven en `/auditoria`, CU35). Abrir el informe no marca el aviso como leído, porque es un GET.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/avisos-informes?idPaciente=PAC-3> (también desde la sección *Paciente* del menú): `PAC-3` tiene el aviso de su radiografía de tórax (informe corregido, versión 2) y no el de la ecografía, cuyo informe sigue en borrador. Para ver llegar un aviso nuevo: firmar como `MED-1` el informe de `CITA-EJ-6` en `/informes` y, como mucho un minuto después, abrir los avisos de `PAC-1`. Solo el propio paciente ve sus avisos; un aviso que no existe y uno de otro paciente dan el mismo error.
 
 ## CU36 - Gestionar la integración con sistemas hospitalarios
 

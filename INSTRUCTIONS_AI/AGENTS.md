@@ -9,7 +9,7 @@
 ## 2. Resumen del Sistema
 - **Propósito:** Sistema Integral de Gestión de Radiodiagnóstico e Imagen Médica para el SESCAM (solicitudes de pruebas diagnósticas, gestión de agendas y citas, registro de realización, informes médicos, gestión de pacientes, roles, auditoría clínica y configuración del sistema).
 - **Stack:**
-  - **Build:** Maven multi-módulo (`pom.xml` raíz, `servidor`, `cliente` → `cliente-web`, `cliente-movil`).
+  - **Build:** Maven multi-módulo (`pom.xml` raíz, `servidor`, `cliente` → `cliente-web`). El cliente móvil se retiró con la D-52: el cliente web es adaptable a móvil y tableta (RNF-03).
   - **Backend (`servidor`):** Java 21 puro sin frameworks externos; persistencia en memoria hilo-segura (`ConcurrentHashMap`); desacoplamiento temporal mediante `java.time.Clock`.
   - **Frontend (`cliente/cliente-web`):** Java 21 con `com.sun.net.httpserver.HttpServer` del JDK y generación de HTML en servidor (sin JavaScript ni frameworks). Comunicación simulada llamando directamente a las interfaces `I*Service` del módulo `servidor`.
   - **Testing y Calidad:** JUnit 6 (Jupiter `6.1.3`), Maven Surefire y JaCoCo (`0.8.16`, cobertura mínima de líneas del 75%, si es posible elevar esta cifra se hace).
@@ -28,7 +28,6 @@
   - `comun/` → Utilidades HTTP (`UtilidadesHttp`), plantilla y escaping HTML (`PaginaHtml`) y contrato de manejador (`AtencionHttp`).
   - `inicio/` → Página de inicio y menú de navegación por actor (`InicioHttp`, `VistaInicioHtml`).
   - `<actor>/<funcionalidad>/` → Capa web por caso de uso (`*Http`, `*Controlador`, `Vista*Html`, `Respuesta*`, `Formulario*`).
-- `cliente/cliente-movil/` → Submódulo cliente móvil (actualmente esqueleto inicial).
 - `servidor/src/test/java/` y `cliente/cliente-web/src/test/java/` → Tests en JUnit Jupiter con dobles escritos a mano (sin Mockito).
 
 ## 4. Flujo de Datos Típico
