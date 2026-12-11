@@ -3,6 +3,7 @@ package es.uclm.esi.iso2.cliente.web;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
@@ -32,6 +33,8 @@ import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaControlador
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.configuracion.ConfiguracionControlador;
 import es.uclm.esi.iso2.cliente.web.administrador.configuracion.ConfiguracionHttp;
+import es.uclm.esi.iso2.cliente.web.administrador.integraciones.IntegracionesControlador;
+import es.uclm.esi.iso2.cliente.web.administrador.integraciones.IntegracionesHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesControlador;
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
 import es.uclm.esi.iso2.cliente.web.comun.AtencionHttp;
@@ -86,6 +89,14 @@ import es.uclm.esi.iso2.servidor.administracion.seguimiento.FabricaGeneracionCit
 import es.uclm.esi.iso2.servidor.administracion.seguimiento.IGeneracionCitasSeguimientoService;
 import es.uclm.esi.iso2.servidor.administracion.seguimiento.TemporizadorGeneracionSeguimiento;
 import es.uclm.esi.iso2.servidor.actividad.EventoSistemaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.actividad.IEventoSistemaRepository;
+import es.uclm.esi.iso2.servidor.actividad.IRegistroActividad;
+import es.uclm.esi.iso2.servidor.actividad.RegistroActividad;
+import es.uclm.esi.iso2.servidor.administrador.integraciones.FabricaIntegraciones;
+import es.uclm.esi.iso2.servidor.integracion.ConexionesRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.integracion.IConexionesRepository;
+import es.uclm.esi.iso2.servidor.integracion.MonitorIntegraciones;
+import es.uclm.esi.iso2.servidor.integracion.SistemasHospitalariosSimulados;
 import es.uclm.esi.iso2.servidor.administrador.actividad.FabricaAuditoriaSistema;
 import es.uclm.esi.iso2.servidor.administrador.auditoria.FabricaAuditoriaAccesos;
 import es.uclm.esi.iso2.servidor.administrador.configuracion.FabricaConfiguracionSistema;
@@ -133,6 +144,7 @@ import es.uclm.esi.iso2.servidor.informe.IInformeRepository;
 import es.uclm.esi.iso2.servidor.informe.InformeRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.listaespera.IListaEsperaRepository;
 import es.uclm.esi.iso2.servidor.listaespera.ListaEsperaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.integracion.pacs.RisPacsIntegrado;
 import es.uclm.esi.iso2.servidor.integracion.pacs.RisPacsSimulado;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaConsultaAgendas;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
@@ -296,6 +308,10 @@ public final class AplicacionClienteWeb {
      * CU18 (y de los ya firmados de los datos de ejemplo), sobre los mismos informes, solicitudes, catálogo y fichas:
      * un temporizador envía los avisos (envío simulado, D-04) y el paciente los consulta, abre el informe en el
      * detalle del CU07 y los marca como leídos, auditado con su decorador (D-49).
+     * El CU36 guarda la configuración de las conexiones con el SSO, la HCE, Admisión y el RIS/PACS (sistemas
+     * simulados, D-04): el CU19 pide las imágenes a través de su adaptador del RIS/PACS, que solo llama al sistema
+     * si la conexión está activa, y los cambios y los fallos de conexión quedan en el mismo registro de eventos que
+     * consulta el administrador en el CU34 (D-50).
      *
      * @return los temporizadores del CU13, del CU05 y del CU06, ya en marcha, para que quien arranca el servidor los
      *         pare con él
@@ -317,6 +333,14 @@ public final class AplicacionClienteWeb {
         ICancelacionRepository cancelaciones = new CancelacionRepositoryEnMemoria();
         IIncidenciaRepository incidencias = new IncidenciaRepositoryEnMemoria();
         IConfirmacionCitaRepository confirmaciones = new ConfirmacionCitaRepositoryEnMemoria();
+        // CU34 y CU36: un solo registro de eventos del sistema; el CU36 deja en él los cambios y los fallos
+        IEventoSistemaRepository eventosSistema = new EventoSistemaRepositoryEnMemoria();
+        IRegistroActividad registroActividad = new RegistroActividad(eventosSistema, reloj);
+        // CU36: configuración de las conexiones, monitor de fallos y sistemas del hospital simulados (D-04)
+        IConexionesRepository conexiones = new ConexionesRepositoryEnMemoria();
+        MonitorIntegraciones monitorIntegraciones = new MonitorIntegraciones(registroActividad, reloj);
+        RisPacsSimulado pacsHospital = new RisPacsSimulado();
+        FabricaConsultaInformes.estudiosDeEjemplo(pacsHospital, LocalDate.now(reloj));
         servidor.createContext(PaginaHtml.RUTA_INICIO, InicioHttp::atender);
         // CU01 - Consulta de citas programadas por el paciente, sobre las citas compartidas y auditada; muestra las
         // confirmaciones del CU02
@@ -398,10 +422,11 @@ public final class AplicacionClienteWeb {
                 FabricaCreacionInformes.crearConDatosDeEjemplo(citas, solicitudes, realizaciones, informes,
                         pacientes, reloj, catalogo),
                 auditoria, citas, informes)), InformesHttp::atender);
-        // CU19 - Consulta de informes e imágenes (RIS/PACS simulado hasta el CU36)
+        // CU19 - Consulta de informes e imágenes, a través del adaptador del RIS/PACS del CU36 (D-42, D-50)
         registrar(servidor, ConsultaInformesHttp.RUTA_CONSULTA_INFORMES, new ConsultaInformesControlador(
                 new ConsultaInformesServiceAuditado(FabricaConsultaInformes.crearConDatosDeEjemplo(citas, solicitudes,
-                        realizaciones, informes, pacientes, reloj, catalogo, new RisPacsSimulado()), auditoria, citas)),
+                        realizaciones, informes, pacientes, reloj, catalogo,
+                        new RisPacsIntegrado(pacsHospital, conexiones, monitorIntegraciones)), auditoria, citas)),
                 ConsultaInformesHttp::atender);
         // CU23 - Dar de alta y modificar datos de los pacientes
         registrar(servidor, PacientesHttp.RUTA_PACIENTES, new PacientesControlador(new GestionPacientesServiceAuditado(
@@ -443,10 +468,14 @@ public final class AplicacionClienteWeb {
                 new RolesControlador(FabricaGestionRoles.crearConDatosDeEjemplo()), RolesHttp::atender);
         // CU34 - Auditoría de actividades del sistema
         registrar(servidor, ActividadHttp.RUTA_ACTIVIDAD, new ActividadControlador(FabricaAuditoriaSistema
-                .crearConDatosDeEjemplo(new EventoSistemaRepositoryEnMemoria(), reloj)), ActividadHttp::atender);
+                .crearConDatosDeEjemplo(eventosSistema, reloj)), ActividadHttp::atender);
         // CU35 - Auditoría de accesos a datos clínicos
         registrar(servidor, AuditoriaHttp.RUTA_AUDITORIA, new AuditoriaControlador(
                 FabricaAuditoriaAccesos.crearConDatosDeEjemplo(accesos, reloj)), AuditoriaHttp::atender);
+        // CU36 - Integración con los sistemas hospitalarios, con el mismo registro de eventos que el CU34
+        registrar(servidor, IntegracionesHttp.RUTA_INTEGRACIONES, new IntegracionesControlador(
+                FabricaIntegraciones.crearConDatosDeEjemplo(conexiones, new SistemasHospitalariosSimulados(),
+                        monitorIntegraciones, registroActividad)), IntegracionesHttp::atender);
         // El temporizador del CU06 se arranca al final, cuando ya están todos los informes de los datos de ejemplo
         return new Temporizadores(temporizador, recordatorios, arrancarAvisosInformes(avisosInformes));
     }

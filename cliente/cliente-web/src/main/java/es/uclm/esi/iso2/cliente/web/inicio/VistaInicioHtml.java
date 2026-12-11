@@ -17,6 +17,7 @@ import es.uclm.esi.iso2.cliente.web.administracion.seguimiento.VistaSeguimientoC
 import es.uclm.esi.iso2.cliente.web.administrador.actividad.VistaActividadHtml;
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.VistaAuditoriaHtml;
 import es.uclm.esi.iso2.cliente.web.administrador.configuracion.VistaConfiguracionHtml;
+import es.uclm.esi.iso2.cliente.web.administrador.integraciones.VistaIntegracionesHtml;
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
@@ -123,7 +124,9 @@ public final class VistaInicioHtml {
                                 + enlace(VistaActividadHtml.enlaceActividad(administrador),
                                         "CU34 - Auditar las actividades del sistema")
                                 + enlace(VistaAuditoriaHtml.enlaceAuditoria(administrador, "PAC-1"),
-                                        "CU35 - Auditar los accesos a los datos clínicos de un paciente"))
+                                        "CU35 - Auditar los accesos a los datos clínicos de un paciente")
+                                + enlace(VistaIntegracionesHtml.enlaceIntegraciones(administrador),
+                                        "CU36 - Gestionar la integración con los sistemas hospitalarios"))
                 + pie();
     }
 
