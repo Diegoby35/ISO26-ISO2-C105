@@ -151,7 +151,7 @@ public final class VistaIncidenciasAdmisionHtml {
         return switch (tipo) {
             case PERMISOS -> "Sin permisos";
             case VALIDACION -> "Revise los datos";
-            case CONFLICTO -> "No se ha podido cerrar";
+            case CONFLICTO -> "No se puede realizar la operación";
         };
     }
 }

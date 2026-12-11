@@ -145,7 +145,7 @@ class VistaIncidenciasPacienteHtmlTest {
             assertAll(
                     () -> assertTrue(conAviso.contains("role=\"status\">Comunicada")),
                     () -> assertFalse(conError.contains("role=\"status\"")),
-                    () -> assertTrue(conError.contains("No se ha podido comunicar:</strong> Dos veces")));
+                    () -> assertTrue(conError.contains("No se puede realizar la operación:</strong> Dos veces")));
         }
 
         @Test

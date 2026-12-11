@@ -99,7 +99,7 @@ class IncidenciasAdmisionHttpTest {
                 () -> assertEquals(200, sinRespuesta.getResponseCode()),
                 () -> assertTrue(sinRespuesta.html().contains("Escriba la respuesta para el paciente.")),
                 () -> assertTrue(sinRespuesta.html().contains("Incidencias abiertas (1)")),
-                () -> assertTrue(otraVez.html().contains("No se ha podido cerrar:</strong> La incidencia ya está cerrada.")));
+                () -> assertTrue(otraVez.html().contains("No se puede realizar la operación:</strong> La incidencia ya está cerrada.")));
     }
 
     @Test
