@@ -10,6 +10,7 @@ import es.uclm.esi.iso2.cliente.web.administracion.bajas.VistaBajasHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.cancelaciones.VistaCancelacionesHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.huecos.VistaHuecosAgendaHtml;
+import es.uclm.esi.iso2.cliente.web.administracion.incidencias.VistaIncidenciasAdmisionHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.informes.VistaInformesOperativosHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.listaespera.VistaListaEsperaHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.pacientes.VistaPacientesHtml;
@@ -37,6 +38,7 @@ import es.uclm.esi.iso2.cliente.web.paciente.cambios.VistaCambiosCitasHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.confirmaciones.VistaConfirmacionCitasHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.historial.VistaHistorialPruebasHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.informes.VistaAvisosInformesHtml;
+import es.uclm.esi.iso2.cliente.web.paciente.incidencias.VistaIncidenciasPacienteHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.seguimiento.VistaPlanSeguimientoHtml;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
@@ -77,6 +79,8 @@ public final class VistaInicioHtml {
                                         "CU06 - Ver los avisos de mis informes disponibles")
                                 + enlace(VistaHistorialPruebasHtml.enlaceHistorial(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
                                         "CU07 - Consultar mi historial de pruebas realizadas")
+                                + enlace(VistaIncidenciasPacienteHtml.enlaceIncidencias(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
+                                        "CU08 - Comunicar una incidencia")
                                 + enlace(VistaPlanSeguimientoHtml.enlacePlan(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
                                         "CU10 - Consultar mis pruebas de seguimiento y revisiones periódicas"))
                 + seccion("Médico (" + medico + ", " + FabricaGestionAgendas.OTRO_MEDICO_EJEMPLO + ")",
@@ -118,7 +122,9 @@ public final class VistaInicioHtml {
                                 + enlace(VistaInformesOperativosHtml.enlaceInformes(administrativo),
                                         "CU31 - Informes operativos de ocupación, esperas y cancelaciones")
                                 + enlace(VistaSeguimientoCitasHtml.enlaceSeguimientoCitas(administrativo),
-                                        "CU13 - Citas de seguimiento pendientes de asignar"))
+                                        "CU13 - Citas de seguimiento pendientes de asignar")
+                                + enlace(VistaIncidenciasAdmisionHtml.enlaceBandeja(administrativo),
+                                        "CU08 - Incidencias comunicadas por los pacientes"))
                 + seccion("Administrador (" + administrador + ")",
                         enlace(VistaConfiguracionHtml.enlaceConfiguracion(administrador),
                                 "CU32 - Configurar los parámetros del sistema")

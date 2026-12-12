@@ -19,6 +19,8 @@ import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.huecos.HuecosAgendaControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.huecos.HuecosAgendaHttp;
+import es.uclm.esi.iso2.cliente.web.administracion.incidencias.IncidenciasAdmisionControlador;
+import es.uclm.esi.iso2.cliente.web.administracion.incidencias.IncidenciasAdmisionHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.informes.InformesOperativosControlador;
 import es.uclm.esi.iso2.cliente.web.administracion.informes.InformesOperativosHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.listaespera.ListaEsperaControlador;
@@ -76,6 +78,8 @@ import es.uclm.esi.iso2.cliente.web.paciente.historial.HistorialPruebasControlad
 import es.uclm.esi.iso2.cliente.web.paciente.historial.HistorialPruebasHttp;
 import es.uclm.esi.iso2.cliente.web.paciente.informes.AvisosInformesControlador;
 import es.uclm.esi.iso2.cliente.web.paciente.informes.AvisosInformesHttp;
+import es.uclm.esi.iso2.cliente.web.paciente.incidencias.IncidenciasPacienteControlador;
+import es.uclm.esi.iso2.cliente.web.paciente.incidencias.IncidenciasPacienteHttp;
 import es.uclm.esi.iso2.cliente.web.paciente.seguimiento.PlanSeguimientoControlador;
 import es.uclm.esi.iso2.cliente.web.paciente.seguimiento.PlanSeguimientoHttp;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
@@ -84,6 +88,7 @@ import es.uclm.esi.iso2.servidor.administracion.bajas.FabricaBajaPacientes;
 import es.uclm.esi.iso2.servidor.administracion.cancelaciones.FabricaCancelacionCitas;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
 import es.uclm.esi.iso2.servidor.administracion.huecos.FabricaGestionHuecosAgenda;
+import es.uclm.esi.iso2.servidor.administracion.incidencias.FabricaGestionIncidenciasPaciente;
 import es.uclm.esi.iso2.servidor.administracion.informes.FabricaInformesOperativos;
 import es.uclm.esi.iso2.servidor.administracion.listaespera.FabricaGestionListaEspera;
 import es.uclm.esi.iso2.servidor.administracion.pacientes.FabricaGestionPacientes;
@@ -125,6 +130,8 @@ import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionPacientesServiceAu
 import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionSolicitudesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.NotificacionRecordatoriosServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.AvisosInformesServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.ComunicacionIncidenciasServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.GestionIncidenciasPacienteServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.HistorialPruebasServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.PlanSeguimientoServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.PrescripcionSeguimientoServiceAuditado;
@@ -142,6 +149,8 @@ import es.uclm.esi.iso2.servidor.configuracion.IParametrosCitacionEditables;
 import es.uclm.esi.iso2.servidor.configuracion.ParametrosCitacionEnMemoria;
 import es.uclm.esi.iso2.servidor.incidencia.IIncidenciaRepository;
 import es.uclm.esi.iso2.servidor.incidencia.IncidenciaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.incidencia.IIncidenciaPacienteRepository;
+import es.uclm.esi.iso2.servidor.incidencia.IncidenciaPacienteRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.informe.IInformeRepository;
 import es.uclm.esi.iso2.servidor.informe.InformeRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.listaespera.IListaEsperaRepository;
@@ -175,10 +184,12 @@ import es.uclm.esi.iso2.servidor.paciente.historial.FabricaHistorialPruebas;
 import es.uclm.esi.iso2.servidor.paciente.informes.FabricaAvisosInformes;
 import es.uclm.esi.iso2.servidor.paciente.informes.IAvisosInformesService;
 import es.uclm.esi.iso2.servidor.paciente.informes.TemporizadorAvisosInformes;
+import es.uclm.esi.iso2.servidor.paciente.incidencias.FabricaComunicacionIncidencias;
 import es.uclm.esi.iso2.servidor.paciente.seguimiento.FabricaPlanSeguimiento;
 import es.uclm.esi.iso2.servidor.realizacion.IRealizacionRepository;
 import es.uclm.esi.iso2.servidor.realizacion.RealizacionRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.necesidadcita.NecesidadCitaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.notificacion.AvisoAdmisionSimulado;
 import es.uclm.esi.iso2.servidor.notificacion.CanalNotificacion;
 import es.uclm.esi.iso2.servidor.notificacion.NotificacionCitaRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.seguimiento.IPrescripcionSeguimientoRepository;
@@ -382,6 +393,17 @@ public final class AplicacionClienteWeb {
                 solicitudes, catalogo, pacientes, reloj), auditoria);
         registrar(servidor, AvisosInformesHttp.RUTA_AVISOS_INFORMES, new AvisosInformesControlador(avisosInformes),
                 AvisosInformesHttp::atender);
+        // CU08 - Comunicar incidencias: el paciente las comunica sobre las citas compartidas y Admisión las ve y
+        // las cierra; las dos partes comparten el registro de incidencias y quedan auditadas
+        IIncidenciaPacienteRepository incidenciasPacientes = new IncidenciaPacienteRepositoryEnMemoria();
+        registrar(servidor, IncidenciasPacienteHttp.RUTA_INCIDENCIAS_PACIENTE, new IncidenciasPacienteControlador(
+                new ComunicacionIncidenciasServiceAuditado(FabricaComunicacionIncidencias.crearConDatosDeEjemplo(
+                        citas, incidenciasPacientes, pacientes, new AvisoAdmisionSimulado(), reloj), auditoria,
+                        citas)), IncidenciasPacienteHttp::atender);
+        registrar(servidor, IncidenciasAdmisionHttp.RUTA_INCIDENCIAS_ADMISION, new IncidenciasAdmisionControlador(
+                new GestionIncidenciasPacienteServiceAuditado(FabricaGestionIncidenciasPaciente.crearConDatosDeEjemplo(
+                        citas, incidenciasPacientes, reloj), auditoria, incidenciasPacientes)),
+                IncidenciasAdmisionHttp::atender);
         // CU10 - Acceso a información sobre pruebas de seguimiento, sobre las prescripciones del CU12 y auditado
         registrar(servidor, PlanSeguimientoHttp.RUTA_PLAN_SEGUIMIENTO, new PlanSeguimientoControlador(
                 new PlanSeguimientoServiceAuditado(FabricaPlanSeguimiento.crearConDatosDeEjemplo(prescripciones,

@@ -272,3 +272,20 @@ MVC en el paquete `es.uclm.esi.iso2.cliente.web.medico.estadisticas` (D-51):
 El médico solo ve las solicitudes que pidió él. El periodo es obligatorio (como mucho un año) y se aplica a la fecha de la solicitud; el tipo de prueba y la prioridad son opcionales, y vacíos significan "todos". `AplicacionClienteWeb` monta el servicio sobre las mismas solicitudes, citas, realizaciones, prescripciones y catálogo que el resto de casos de uso, sin datos propios, así que una solicitud nueva del CU11 cuenta al momento. El resultado solo lleva datos agregados, sin pacientes ni contenido clínico, así que no se audita en el CU35, igual que el CU31. El CSV usa el mismo formato que el del CU31: punto y coma, coma decimal y marca UTF-8.
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/estadisticas-solicitudes?idMedico=MED-1> (también desde la sección *Médico* del menú) y elegir un periodo. Para ver que se actualiza en el momento: crear una solicitud como `MED-1` en `/solicitudes` (CU11), volver a consultar el día de hoy y ver que suma una más; el enlace de exportar descarga el CSV con los mismos filtros. Un usuario que no es médico se rechaza por permisos.
+
+## CU08 - Comunicar incidencias
+
+MVC en dos paquetes, uno por actor (D-53):
+
+- **Paciente**, paquete `es.uclm.esi.iso2.cliente.web.paciente.incidencias`:
+  - **Vista:** `VistaIncidenciasPacienteHtml` muestra el formulario para comunicar una incidencia (desplegable con sus citas, desplegable con el tipo y la descripción), sus incidencias, la más reciente primero, con su estado y la respuesta de Admisión, y sus citas, cada una con el enlace *Comunicar una incidencia* que la deja elegida en el formulario.
+  - **Controlador:** `IncidenciasPacienteControlador` llama al contrato del servidor (`IComunicacionIncidenciasService`).
+  - **HTTP:** `IncidenciasPacienteHttp` atiende `/incidencias-paciente` (solo lee) y `/incidencias-paciente/comunicar` (solo POST). Si la incidencia se comunica, redirige (303) a la página del paciente con el aviso; si hay un error, vuelve al formulario con lo escrito.
+- **Admisión**, paquete `es.uclm.esi.iso2.cliente.web.administracion.incidencias`:
+  - **Vista:** `VistaIncidenciasAdmisionHtml` muestra las incidencias abiertas, de la más antigua a la más reciente y cada una con su formulario para cerrarla con una respuesta, y las cerradas, con la respuesta y quién las cerró.
+  - **Controlador:** `IncidenciasAdmisionControlador` llama al contrato del servidor (`IGestionIncidenciasPacienteService`).
+  - **HTTP:** `IncidenciasAdmisionHttp` atiende `/incidencias-admision` (solo lee) y `/incidencias-admision/cerrar` (solo POST, redirige con 303 a la bandeja).
+
+Al comunicar una incidencia se avisa a Admisión detrás de `IAvisoAdmision` (D-04); hoy es el simulado (`AvisoAdmisionSimulado`) y el aviso no lleva la descripción ni datos del paciente. Si el aviso falla, la incidencia no se guarda y el paciente puede reintentar. Cada formulario lleva un identificador de envío que solo se acepta una vez, así que un doble clic no duplica la incidencia. `AplicacionClienteWeb` monta los dos servicios con el mismo registro de incidencias y las mismas citas y fichas que los demás casos de uso, envueltos en `ComunicacionIncidenciasServiceAuditado` y `GestionIncidenciasPacienteServiceAuditado` (los accesos se ven en `/auditoria`, CU35).
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/incidencias-paciente?idPaciente=PAC-3> (también desde la sección *Paciente* del menú): `PAC-3` tiene una incidencia abierta y otra ya cerrada con la respuesta de Admisión. Para probarlo: elegir una cita y un tipo, describir lo que pasó y enviarla; después abrir <http://localhost:8080/incidencias-admision?idAdministrativo=ADMVO-1> (sección *Administrativo* del menú), escribir una respuesta y cerrarla, y volver a la página del paciente para ver la respuesta. Una cita de otro paciente y una que no existe dan el mismo error; una incidencia cerrada no se puede volver a cerrar, y un usuario que no sea de Admisión (por ejemplo `PAC-3`) se rechaza por permisos.
