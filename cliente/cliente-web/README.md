@@ -260,3 +260,15 @@ MVC en el paquete `es.uclm.esi.iso2.cliente.web.administrador.integraciones` (ac
 Los sistemas del hospital son simulados (D-04). Los cambios de configuración y los fallos de conexión quedan en el mismo registro de eventos que consulta el CU34 (`/actividad`, tipo *Fallo de integración*). El CU19 pide las imágenes a través del adaptador del RIS/PACS del CU36 (`RisPacsIntegrado`, mismo contrato `IRisPacs`, D-42, D-50): si se desactiva la conexión con el RIS/PACS, el informe se sigue viendo con el aviso de que las imágenes no están disponibles.
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/integraciones?idAdministrador=ADMIN-1> (también desde el menú del administrador). Datos de ejemplo (ficticios): los cuatro sistemas configurados y activos, con Admisión sin responder. Para probarlo: pulsar *Comprobar las conexiones activas* y ver el aviso y la alerta de Admisión (y el fallo en `/actividad?idAdministrador=ADMIN-1&tipo=FALLO_INTEGRACION`), o elegir un estándar que no es del sistema (DICOM para la HCE) y ver el error. Cualquier usuario que no sea `ADMIN-1` se rechaza por permisos.
+
+## CU22 - Estadísticas de solicitudes del médico
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.medico.estadisticas` (D-51):
+
+- **Vista:** `VistaEstadisticasSolicitudesHtml` genera el formulario de filtros (médico, periodo, tipo de prueba y prioridad) y, si llega el periodo, las estadísticas: el resumen de solicitudes por estado, los tiempos de espera por prioridad, el uso de recursos por tipo de prueba y modalidad y la adherencia al seguimiento.
+- **Controlador:** `EstadisticasSolicitudesControlador` llama al contrato del servidor (`IEstadisticasSolicitudesService`).
+- **HTTP:** `EstadisticasSolicitudesHttp` atiende `/estadisticas-solicitudes` (estadísticas) y `/estadisticas-solicitudes/exportar` (las mismas estadísticas en CSV, con `ExportadorCsvEstadisticasSolicitudes`). Las dos rutas son solo GET, porque el CU22 consulta y exporta pero no cambia datos.
+
+El médico solo ve las solicitudes que pidió él. El periodo es obligatorio (como mucho un año) y se aplica a la fecha de la solicitud; el tipo de prueba y la prioridad son opcionales, y vacíos significan "todos". `AplicacionClienteWeb` monta el servicio sobre las mismas solicitudes, citas, realizaciones, prescripciones y catálogo que el resto de casos de uso, sin datos propios, así que una solicitud nueva del CU11 cuenta al momento. El resultado solo lleva datos agregados, sin pacientes ni contenido clínico, así que no se audita en el CU35, igual que el CU31. El CSV usa el mismo formato que el del CU31: punto y coma, coma decimal y marca UTF-8.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/estadisticas-solicitudes?idMedico=MED-1> (también desde la sección *Médico* del menú) y elegir un periodo. Para ver que se actualiza en el momento: crear una solicitud como `MED-1` en `/solicitudes` (CU11), volver a consultar el día de hoy y ver que suma una más; el enlace de exportar descarga el CSV con los mismos filtros. Un usuario que no es médico se rechaza por permisos.
