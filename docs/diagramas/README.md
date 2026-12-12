@@ -1,6 +1,6 @@
 # Diagramas de análisis y diseño
 
-Proyecto de Visual Paradigm 18.1 con los diagramas de análisis y diseño de 9 casos de uso ya implementados: [`SESCAM-analisis-diseno.vpp`](SESCAM-analisis-diseno.vpp). Cada CU tiene su paquete con 5 diagramas:
+Proyecto de Visual Paradigm 18.1 con los diagramas de análisis y diseño de 10 casos de uso ya implementados: [`SESCAM-analisis-diseno.vpp`](SESCAM-analisis-diseno.vpp). Cada CU tiene su paquete con 5 diagramas:
 
 1. **Clases de análisis**: clases *boundary*, *control* y *entity*.
 2. **Secuencia de análisis**: el escenario principal entre esas clases.
@@ -12,7 +12,7 @@ Los diagramas de diseño se han sacado del código de `develop` del 10/12/2026. 
 
 **Auditoría de accesos clínicos (CU35, D-22).** En los CU cuyo servicio se registra envuelto en un decorador `*ServiceAuditado` (CU04, CU05, CU18, CU19, CU25 y CU29), las secuencias de diseño dibujan ese decorador entre el controlador y el `*ServiceImpl`, con su llamada a `IAuditoriaClinica.registrar(...)` tras la operación (y el registro `DENEGADO` cuando el servicio lanza `SecurityException`), y el diagrama de clases de diseño incluye el decorador e `IAuditoriaClinica`. En el análisis aparece como la clase de control `AuditoriaAccesosClinicos`. El CU29 usa el decorador del CU28 (`GestionListaEsperaServiceAuditado`), que registra el cambio de prioridad con el código `CU29` (D-36). El CU16 y el CU31 no tienen decorador en el cableado real, y el CU35 es la propia auditoría.
 
-El CU36 (integración con sistemas hospitalarios) se añadirá cuando esté implementado.
+**Integración con los sistemas hospitalarios (CU36).** Sus diagramas de diseño se han sacado del código de `develop` del 12/12/2026. No lleva decorador de auditoría clínica porque no toca datos de pacientes: los cambios de configuración (`CAMBIO_CONFIGURACION`) y los fallos de conexión (`FALLO_INTEGRACION`) se registran en la auditoría del sistema del CU34 a través de `IRegistroActividad`. La secuencia de diseño recorre las dos operaciones que cambian algo: guardar una conexión y comprobar las conexiones activas, donde un sistema que no responde deja una alerta en `MonitorIntegraciones`.
 
 | CU | Nombre | Actor | Diagramas |
 |---|---|---|---|
@@ -25,3 +25,4 @@ El CU36 (integración con sistemas hospitalarios) se añadirá cuando esté impl
 | CU29 | Gestión de prioridades (lista de espera) | Administrativo | [Clases análisis](img/CU29-1-clases-analisis.jpg) · [Secuencia análisis](img/CU29-2-secuencia-analisis.jpg) · [Clases diseño](img/CU29-3-clases-diseno.jpg) · [Secuencia diseño](img/CU29-4-secuencia-diseno.jpg) · [Boceto](img/CU29-5-boceto.jpg) |
 | CU31 | Informes operativos | Administrativo | [Clases análisis](img/CU31-1-clases-analisis.jpg) · [Secuencia análisis](img/CU31-2-secuencia-analisis.jpg) · [Clases diseño](img/CU31-3-clases-diseno.jpg) · [Secuencia diseño](img/CU31-4-secuencia-diseno.jpg) · [Boceto](img/CU31-5-boceto.jpg) |
 | CU35 | Auditoría de accesos a datos clínicos | Administrador | [Clases análisis](img/CU35-1-clases-analisis.jpg) · [Secuencia análisis](img/CU35-2-secuencia-analisis.jpg) · [Clases diseño](img/CU35-3-clases-diseno.jpg) · [Secuencia diseño](img/CU35-4-secuencia-diseno.jpg) · [Boceto](img/CU35-5-boceto.jpg) |
+| CU36 | Integración con los sistemas hospitalarios | Administrador | [Clases análisis](img/CU36-1-clases-analisis.jpg) · [Secuencia análisis](img/CU36-2-secuencia-analisis.jpg) · [Clases diseño](img/CU36-3-clases-diseno.jpg) · [Secuencia diseño](img/CU36-4-secuencia-diseno.jpg) · [Boceto](img/CU36-5-boceto.jpg) |
