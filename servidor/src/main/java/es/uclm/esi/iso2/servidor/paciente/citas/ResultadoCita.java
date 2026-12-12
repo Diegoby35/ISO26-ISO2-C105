@@ -16,6 +16,7 @@ import es.uclm.esi.iso2.servidor.cita.TipoCita;
  * @param tipoPrueba nombre de la prueba en el catálogo, "Consulta médica" o un texto genérico si no se conoce
  * @param lugar      sala o equipo de la prueba, o médico de la consulta (el sistema no tiene centros, D-41)
  * @param estado     estado de la cita
+ * @param confirmada true si el paciente la ha confirmado y la confirmación sigue valiendo (CU02, D-45)
  */
 public record ResultadoCita(
         String idCita,
@@ -23,7 +24,8 @@ public record ResultadoCita(
         TipoCita tipo,
         String tipoPrueba,
         String lugar,
-        EstadoCita estado) {
+        EstadoCita estado,
+        boolean confirmada) {
 
     public ResultadoCita {
         Objects.requireNonNull(idCita, "La cita es obligatoria");
@@ -32,5 +34,11 @@ public record ResultadoCita(
         Objects.requireNonNull(tipoPrueba, "El tipo de prueba es obligatorio");
         Objects.requireNonNull(lugar, "El lugar es obligatorio");
         Objects.requireNonNull(estado, "El estado de la cita es obligatorio");
+    }
+
+    /** Cita sin confirmar. */
+    public ResultadoCita(String idCita, LocalDateTime fechaHora, TipoCita tipo, String tipoPrueba, String lugar,
+                         EstadoCita estado) {
+        this(idCita, fechaHora, tipo, tipoPrueba, lugar, estado, false);
     }
 }

@@ -60,6 +60,22 @@ class VistaCitasPacienteHtmlTest {
         }
 
         @Test
+        @DisplayName("CE: una cita confirmada en el CU02 lleva «Confirmada» junto al estado, y hay enlace para confirmar")
+        void confirmada() {
+            // Preparar
+            ResultadoCita confirmada = new ResultadoCita("C-1", FECHA, TipoCita.CONSULTA, "Consulta médica",
+                    "Consulta del médico MED-1", EstadoCita.PROGRAMADA, true);
+            // Ejecutar
+            String html = VistaCitasPacienteHtml.citas("PAC-3", FiltrosCitas.vacios(), correcta(
+                    List.of(confirmada, cita("C-2", EstadoCita.PROGRAMADA)), List.of(), List.of()));
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(html.contains("<td>Programada · Confirmada</td>")),
+                    () -> assertTrue(html.contains("<td>Programada</td>")),
+                    () -> assertTrue(html.contains("href=\"/confirmar-citas?idPaciente=PAC-3\">Confirmar mis próximas citas")));
+        }
+
+        @Test
         @DisplayName("CE: un bloque vacío lo dice, en lugar de una tabla vacía")
         void sinCitas() {
             // Ejecutar

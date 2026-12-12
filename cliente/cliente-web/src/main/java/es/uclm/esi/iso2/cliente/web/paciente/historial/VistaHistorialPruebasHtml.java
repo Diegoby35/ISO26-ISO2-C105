@@ -12,6 +12,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import es.uclm.esi.iso2.cliente.web.paciente.historial.RespuestaHistorialPruebas.TipoError;
+import es.uclm.esi.iso2.cliente.web.paciente.seguimiento.VistaPlanSeguimientoHtml;
 import es.uclm.esi.iso2.servidor.paciente.historial.ResultadoDetallePrueba;
 import es.uclm.esi.iso2.servidor.paciente.historial.ResultadoHistorialPruebas;
 import es.uclm.esi.iso2.servidor.paciente.historial.ResultadoPruebaRealizada;
@@ -56,6 +57,8 @@ public final class VistaHistorialPruebasHtml {
                 .append(tablaPruebas(historial))
                 .append("<p>Las pruebas que todavía no se han realizado no aparecen aquí. El resultado de cada "
                         + "prueba se puede ver cuando el médico firma su informe.</p>\n")
+                .append("<p><a href=\"").append(VistaPlanSeguimientoHtml.enlacePlan(historial.idPaciente()))
+                .append("\">Ver mis pruebas de seguimiento y revisiones periódicas</a></p>\n")
                 .append(pie());
         return html.toString();
     }

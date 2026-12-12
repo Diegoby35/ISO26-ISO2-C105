@@ -19,5 +19,9 @@ public enum TipoRecursoClinico {
     INCIDENCIA_PRUEBA,
     NOTIFICACION_CITA,
     /** Estudio de imagen del RIS/PACS consultado desde un informe (CU19, D-42). */
-    ESTUDIO_IMAGEN
+    ESTUDIO_IMAGEN,
+    /** Aviso al paciente de que tiene un informe disponible (CU06, D-49). */
+    AVISO_INFORME,
+    /** Incidencia que comunica un paciente sobre una de sus citas y que gestiona Admisión (CU08, D-53). */
+    INCIDENCIA_PACIENTE
 }

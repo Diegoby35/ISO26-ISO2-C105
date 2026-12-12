@@ -16,6 +16,8 @@ import es.uclm.esi.iso2.servidor.cita.EstadoCita;
 import es.uclm.esi.iso2.servidor.cita.ICitaRepository;
 import es.uclm.esi.iso2.servidor.cita.TipoCita;
 import es.uclm.esi.iso2.servidor.paciente.IControlAccesoPaciente;
+import es.uclm.esi.iso2.servidor.paciente.confirmaciones.ConfirmacionCitaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.paciente.confirmaciones.IConfirmacionCitaRepository;
 import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
 
 /**
@@ -25,7 +27,8 @@ import es.uclm.esi.iso2.servidor.solicitud.ISolicitudRepository;
  * <p>Una cita es <em>próxima</em> si está programada o reprogramada y su hora todavía no ha llegado (según el
  * reloj del servidor); <em>realizada</em> si está {@code REALIZADA}; y <em>otra</em> si está cancelada o si su
  * hora ya pasó sin realizarse. El tipo de prueba sale de la solicitud de la cita y del catálogo, como en el CU07.
- * Como el sistema no tiene centros, el lugar es la sala o el equipo de la prueba, o el médico de la consulta.</p>
+ * Como el sistema no tiene centros, el lugar es la sala o el equipo de la prueba, o el médico de la consulta.
+ * Cada cita indica si el paciente la ha confirmado (CU02, D-45), según el registro de confirmaciones.</p>
  *
  * <p>Orden de las comprobaciones: paciente autorizado y filtro válido.</p>
  */
@@ -47,14 +50,23 @@ public class ConsultaCitasPacienteServiceImpl implements IConsultaCitasPacienteS
     private final ICitaRepository citas;
     private final ISolicitudRepository solicitudes;
     private final ICatalogoPruebas catalogo;
+    private final IConfirmacionCitaRepository confirmaciones;
     private final Clock reloj;
 
+    /** Sin confirmaciones compartidas: ninguna cita sale confirmada salvo que se confirme en este registro. */
     public ConsultaCitasPacienteServiceImpl(IControlAccesoPaciente controlAcceso, ICitaRepository citas,
                                             ISolicitudRepository solicitudes, ICatalogoPruebas catalogo, Clock reloj) {
+        this(controlAcceso, citas, solicitudes, catalogo, new ConfirmacionCitaRepositoryEnMemoria(), reloj);
+    }
+
+    public ConsultaCitasPacienteServiceImpl(IControlAccesoPaciente controlAcceso, ICitaRepository citas,
+                                            ISolicitudRepository solicitudes, ICatalogoPruebas catalogo,
+                                            IConfirmacionCitaRepository confirmaciones, Clock reloj) {
         this.controlAcceso = Objects.requireNonNull(controlAcceso, "El control de acceso es obligatorio");
         this.citas = Objects.requireNonNull(citas, "El repositorio de citas es obligatorio");
         this.solicitudes = Objects.requireNonNull(solicitudes, "El repositorio de solicitudes es obligatorio");
         this.catalogo = Objects.requireNonNull(catalogo, "El catálogo de pruebas es obligatorio");
+        this.confirmaciones = Objects.requireNonNull(confirmaciones, "El registro de confirmaciones es obligatorio");
         this.reloj = Objects.requireNonNull(reloj, "El reloj es obligatorio");
     }
 
@@ -98,8 +110,11 @@ public class ConsultaCitasPacienteServiceImpl implements IConsultaCitasPacienteS
     }
 
     private ResultadoCita resumen(Cita cita) {
+        boolean confirmada = confirmaciones.buscarPorCita(cita.getId())
+                .filter(confirmacion -> confirmacion.vigentePara(cita))
+                .isPresent();
         return new ResultadoCita(cita.getId(), cita.getFechaHora(), cita.getTipo(), tipoDePrueba(cita), lugar(cita),
-                cita.getEstado());
+                cita.getEstado(), confirmada);
     }
 
     private String tipoDePrueba(Cita cita) {

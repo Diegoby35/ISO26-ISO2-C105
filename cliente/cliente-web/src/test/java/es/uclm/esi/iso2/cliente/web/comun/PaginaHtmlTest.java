@@ -43,6 +43,26 @@ class PaginaHtmlTest {
     }
 
     @Test
+    @DisplayName("RNF-03: la cabecera usa el ancho real del móvil y trae las reglas para pantallas estrechas")
+    void cabeceraAdaptable() {
+        // Ejecutar
+        String html = PaginaHtml.cabecera("Título");
+        // Comprobar: la etiqueta viewport va en el head, antes de los estilos; las tablas se desplazan
+        // dentro de su caja en vez de ensanchar la página y hay reglas propias hasta 48rem (768 px)
+        assertAll(
+                () -> assertTrue(html.contains(
+                        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")),
+                () -> assertTrue(html.indexOf("name=\"viewport\"") < html.indexOf("<style>")),
+                () -> assertTrue(html.contains("box-sizing:border-box")),
+                () -> assertTrue(html.contains(
+                        "@media (max-width:48rem){")),
+                () -> assertTrue(html.contains("table{display:block;max-width:100%;overflow-x:auto}")),
+                () -> assertTrue(html.contains("min-height:2.75rem")),
+                () -> assertTrue(html.contains(
+                        "input[type=checkbox],input[type=radio]{width:1.5rem!important;height:1.5rem")));
+    }
+
+    @Test
     @DisplayName("los campos llevan etiqueta asociada y escapan su valor")
     void campos() {
         // Ejecutar

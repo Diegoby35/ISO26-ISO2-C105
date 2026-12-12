@@ -14,6 +14,42 @@ El paciente se identifica con su propio identificador (D-39) y solo ve sus citas
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/mis-citas?idPaciente=PAC-3> (también desde el menú del paciente). Para probarlo: filtrar por tipo, estado o fechas; poner *desde* después de *hasta* (no válido); cancelar una cita en `/cancelar-citas?idPaciente=PAC-3` (CU04) y ver que pasa a *Otras*. Un usuario que no sea paciente (por ejemplo `MED-1`) se rechaza por permisos.
 
+## CU02 - Confirmación de citas programadas
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.confirmaciones` (actor paciente, funcionalidad confirmaciones), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
+
+- **Vista:** `VistaConfirmacionCitasHtml` genera el acceso y la agenda: las citas pendientes con fecha, hora, lugar, tipo y estado («Pendiente de confirmar» o «Confirmada el …»), una casilla en cada cita sin confirmar y el botón «Confirmar las citas marcadas».
+- **Controlador:** `ConfirmacionCitasControlador` llama al contrato del servidor (`IConfirmacionCitasService`).
+- **HTTP:** `ConfirmacionCitasHttp` atiende `GET /confirmar-citas` y `POST /confirmar-citas/confirmar` (un GET a esta última no confirma).
+
+La confirmación no cambia el estado de la cita: se guarda en un registro propio que comparte con el CU01, así que en *Mis citas* la cita sale como «Programada · Confirmada» (D-45). Si después se reprograma, hay que confirmarla otra vez. Si una de las citas marcadas no se puede confirmar, no se confirma ninguna. Cada cita mostrada y cada confirmación quedan en la auditoría del CU35.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/confirmar-citas?idPaciente=PAC-3> (también desde el menú del paciente o desde *Mis citas*). Para probarlo: marcar una o las dos citas pendientes y confirmar; pulsar sin marcar ninguna (error de selección); abrir `/mis-citas?idPaciente=PAC-3` y ver la cita confirmada. Un usuario que no sea paciente (por ejemplo `MED-1`) se rechaza por permisos.
+
+## CU03 - Solicitud de cambio de citas programadas
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.cambios` (actor paciente, funcionalidad cambios), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
+
+- **Vista:** `VistaCambiosCitasHtml` genera el acceso, la tabla de citas pendientes con el enlace «Pedir cambio», el formulario de la cita elegida (motivo y hasta tres opciones de día y franja) y la tabla de solicitudes con su estado.
+- **Controlador:** `CambiosCitasControlador` convierte el formulario (`FormularioCambio`) en los datos del contrato del servidor (`ISolicitudCambioCitasService`).
+- **HTTP:** `CambiosCitasHttp` atiende `GET /cambiar-citas` (con `idCita`, el formulario) y `POST /cambiar-citas/solicitar` (un GET a esta última no registra nada).
+
+Pedir un cambio no cambia la cita: la petición queda pendiente para que la revise Admisión, y solo puede haber una pendiente por cita (D-48). Es distinto de cancelarla (CU04). Cada cita mostrada y cada petición quedan en la auditoría del CU35.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/cambiar-citas?idPaciente=PAC-3> (también desde el menú del paciente). Para probarlo: pulsar «Pedir cambio» en una cita, escribir el motivo y una o varias opciones y enviar; enviar sin opciones o con un día de hoy (error de datos); ver que la cita sigue igual en `/mis-citas?idPaciente=PAC-3` (CU01). Un usuario que no sea paciente (por ejemplo `MED-1`) se rechaza por permisos.
+
+## CU10 - Pruebas de seguimiento y revisiones periódicas
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.seguimiento` (D-44):
+
+- **Vista:** `VistaPlanSeguimientoHtml` muestra cada prueba de seguimiento del paciente con su objetivo, la explicación del médico, la frecuencia, las indicaciones de preparación y la tabla de próximas revisiones con su fecha estimada.
+- **Controlador:** `PlanSeguimientoControlador` llama al contrato del servidor (`IPlanSeguimientoService`).
+- **HTTP:** `PlanSeguimientoHttp` atiende `/plan-seguimiento`, solo por GET: la consulta no modifica la prescripción.
+
+Es un apartado del historial clínico: la página del CU07 enlaza con él y él con el historial. Usa las mismas prescripciones que el CU12 y el CU13, y cada seguimiento mostrado queda en la auditoría del CU35.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/plan-seguimiento?idPaciente=PAC-3> (también desde el menú del paciente). Para probarlo: ver la revisión oncológica (revisiones 2 a 4, la 2 hoy), el cribado sin fin (próximas 4) y el seguimiento finalizado; prescribir un seguimiento nuevo a PAC-3 en `/seguimiento` (CU12, con `MED-1`) y ver que aparece. Un usuario que no sea paciente (por ejemplo `MED-1`) se rechaza por permisos.
+
 ## CU11 - Solicitud de pruebas diagnósticas
 
 Está organizado como MVC en el paquete `es.uclm.esi.iso2.cliente.web.medico.solicitudes` (actor médico, funcionalidad solicitudes: los paquetes no se nombran por caso de uso). El arranque, `AplicacionClienteWeb`, está en `es.uclm.esi.iso2.cliente.web`:
@@ -200,3 +236,56 @@ MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.notificaciones` (D-43):
 Programar y remitir los recordatorios lo hace el sistema, no el paciente: el `TemporizadorRecordatoriosCitas` los procesa cada hora con 24 horas de antelación y se para con `detener()`, junto con el del CU13. El envío por app, correo o SMS va detrás de `IEnvioNotificaciones` (D-04); hoy es el simulado (`EnvioNotificacionesSimulado`). `AplicacionClienteWeb` monta el servicio con las mismas citas, fichas, solicitudes y catálogo que el resto de casos de uso, envuelto en `NotificacionRecordatoriosServiceAuditado` (los accesos se ven en `/auditoria`, CU35). Si el paciente cancela una cita (CU04), no recibe recordatorios de ella.
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/notificaciones-citas?paciente=PAC-3> (también desde la sección *Paciente* del menú, con el mismo paciente que el CU01, el CU04 y el CU07). Solo el propio paciente ve sus recordatorios; una cita que no existe y una de otro paciente dan el mismo error.
+
+## CU06 - Notificación de disponibilidad de informes
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.informes` (D-49):
+
+- **Vista:** `VistaAvisosInformesHtml` muestra los avisos del paciente, el más reciente primero, con la prueba, si el informe es nuevo o se ha actualizado, el canal y el estado. Cada aviso tiene el enlace *Ver informe*, que abre el detalle de la prueba del CU07, y los nuevos tienen el botón *Marcar como leído*.
+- **Controlador:** `AvisosInformesControlador` llama al contrato del servidor (`IAvisosInformesService`).
+- **HTTP:** `AvisosInformesHttp` atiende `/avisos-informes` (avisos, solo lee) y `/avisos-informes/leido` (solo POST, marca un aviso como leído).
+
+Avisar lo hace el sistema, no el paciente: el `TemporizadorAvisosInformes` revisa cada minuto los informes firmados en el CU18 y avisa de la versión vigente de cada prueba que todavía no tiene aviso (la primera pasada se hace al arrancar, para los informes ya firmados de los datos de ejemplo). Los borradores no avisan, y una corrección firmada llega como *Informe actualizado*. El envío va detrás de `IEnvioAvisosInforme` (D-04); hoy es el simulado (`EnvioAvisosInformeSimulado`) y el texto que se envía no lleva datos clínicos. `AplicacionClienteWeb` monta el servicio con los mismos informes, solicitudes, catálogo y fichas que el CU18 y el CU07, envuelto en `AvisosInformesServiceAuditado` (los accesos se ven en `/auditoria`, CU35). Abrir el informe no marca el aviso como leído, porque es un GET.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/avisos-informes?idPaciente=PAC-3> (también desde la sección *Paciente* del menú): `PAC-3` tiene el aviso de su radiografía de tórax (informe corregido, versión 2) y no el de la ecografía, cuyo informe sigue en borrador. Para ver llegar un aviso nuevo: firmar como `MED-1` el informe de `CITA-EJ-6` en `/informes` y, como mucho un minuto después, abrir los avisos de `PAC-1`. Solo el propio paciente ve sus avisos; un aviso que no existe y uno de otro paciente dan el mismo error.
+
+## CU36 - Gestionar la integración con sistemas hospitalarios
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.administrador.integraciones` (actor administrador, funcionalidad integraciones), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
+
+- **Vista:** `VistaIntegracionesHtml` genera el acceso, la tabla con el estado de cada sistema del hospital (SSO, HCE, Admisión y RIS/PACS), las alertas de fallo y el formulario para configurar una conexión. Si algún sistema no responde, muestra un aviso destacado (CA3).
+- **Controlador:** `IntegracionesControlador` llama al contrato del servidor (`IIntegracionesService`).
+- **HTTP:** `IntegracionesHttp` atiende la ruta `/integraciones` (solo lee) y, solo por POST, `/integraciones/conexion` (guardar) y `/integraciones/comprobar` (comprobar las conexiones activas).
+
+Los sistemas del hospital son simulados (D-04). Los cambios de configuración y los fallos de conexión quedan en el mismo registro de eventos que consulta el CU34 (`/actividad`, tipo *Fallo de integración*). El CU19 pide las imágenes a través del adaptador del RIS/PACS del CU36 (`RisPacsIntegrado`, mismo contrato `IRisPacs`, D-42, D-50): si se desactiva la conexión con el RIS/PACS, el informe se sigue viendo con el aviso de que las imágenes no están disponibles.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/integraciones?idAdministrador=ADMIN-1> (también desde el menú del administrador). Datos de ejemplo (ficticios): los cuatro sistemas configurados y activos, con Admisión sin responder. Para probarlo: pulsar *Comprobar las conexiones activas* y ver el aviso y la alerta de Admisión (y el fallo en `/actividad?idAdministrador=ADMIN-1&tipo=FALLO_INTEGRACION`), o elegir un estándar que no es del sistema (DICOM para la HCE) y ver el error. Cualquier usuario que no sea `ADMIN-1` se rechaza por permisos.
+
+## CU22 - Estadísticas de solicitudes del médico
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.medico.estadisticas` (D-51):
+
+- **Vista:** `VistaEstadisticasSolicitudesHtml` genera el formulario de filtros (médico, periodo, tipo de prueba y prioridad) y, si llega el periodo, las estadísticas: el resumen de solicitudes por estado, los tiempos de espera por prioridad, el uso de recursos por tipo de prueba y modalidad y la adherencia al seguimiento.
+- **Controlador:** `EstadisticasSolicitudesControlador` llama al contrato del servidor (`IEstadisticasSolicitudesService`).
+- **HTTP:** `EstadisticasSolicitudesHttp` atiende `/estadisticas-solicitudes` (estadísticas) y `/estadisticas-solicitudes/exportar` (las mismas estadísticas en CSV, con `ExportadorCsvEstadisticasSolicitudes`). Las dos rutas son solo GET, porque el CU22 consulta y exporta pero no cambia datos.
+
+El médico solo ve las solicitudes que pidió él. El periodo es obligatorio (como mucho un año) y se aplica a la fecha de la solicitud; el tipo de prueba y la prioridad son opcionales, y vacíos significan "todos". `AplicacionClienteWeb` monta el servicio sobre las mismas solicitudes, citas, realizaciones, prescripciones y catálogo que el resto de casos de uso, sin datos propios, así que una solicitud nueva del CU11 cuenta al momento. El resultado solo lleva datos agregados, sin pacientes ni contenido clínico, así que no se audita en el CU35, igual que el CU31. El CSV usa el mismo formato que el del CU31: punto y coma, coma decimal y marca UTF-8.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/estadisticas-solicitudes?idMedico=MED-1> (también desde la sección *Médico* del menú) y elegir un periodo. Para ver que se actualiza en el momento: crear una solicitud como `MED-1` en `/solicitudes` (CU11), volver a consultar el día de hoy y ver que suma una más; el enlace de exportar descarga el CSV con los mismos filtros. Un usuario que no es médico se rechaza por permisos.
+
+## CU08 - Comunicar incidencias
+
+MVC en dos paquetes, uno por actor (D-53):
+
+- **Paciente**, paquete `es.uclm.esi.iso2.cliente.web.paciente.incidencias`:
+  - **Vista:** `VistaIncidenciasPacienteHtml` muestra el formulario para comunicar una incidencia (desplegable con sus citas, desplegable con el tipo y la descripción), sus incidencias, la más reciente primero, con su estado y la respuesta de Admisión, y sus citas, cada una con el enlace *Comunicar una incidencia* que la deja elegida en el formulario.
+  - **Controlador:** `IncidenciasPacienteControlador` llama al contrato del servidor (`IComunicacionIncidenciasService`).
+  - **HTTP:** `IncidenciasPacienteHttp` atiende `/incidencias-paciente` (solo lee) y `/incidencias-paciente/comunicar` (solo POST). Si la incidencia se comunica, redirige (303) a la página del paciente con el aviso; si hay un error, vuelve al formulario con lo escrito.
+- **Admisión**, paquete `es.uclm.esi.iso2.cliente.web.administracion.incidencias`:
+  - **Vista:** `VistaIncidenciasAdmisionHtml` muestra las incidencias abiertas, de la más antigua a la más reciente y cada una con su formulario para cerrarla con una respuesta, y las cerradas, con la respuesta y quién las cerró.
+  - **Controlador:** `IncidenciasAdmisionControlador` llama al contrato del servidor (`IGestionIncidenciasPacienteService`).
+  - **HTTP:** `IncidenciasAdmisionHttp` atiende `/incidencias-admision` (solo lee) y `/incidencias-admision/cerrar` (solo POST, redirige con 303 a la bandeja).
+
+Al comunicar una incidencia se avisa a Admisión detrás de `IAvisoAdmision` (D-04); hoy es el simulado (`AvisoAdmisionSimulado`) y el aviso no lleva la descripción ni datos del paciente. Si el aviso falla, la incidencia no se guarda y el paciente puede reintentar; si el aviso sale bien y lo que falla es guardarla, Admisión queda avisada de una incidencia que no existe (límite conocido de la D-53, muy improbable con el registro en memoria). Cada formulario lleva un identificador de envío que solo se acepta una vez, así que un doble clic no duplica la incidencia. `AplicacionClienteWeb` monta los dos servicios con el mismo registro de incidencias y las mismas citas y fichas que los demás casos de uso, envueltos en `ComunicacionIncidenciasServiceAuditado` y `GestionIncidenciasPacienteServiceAuditado` (los accesos se ven en `/auditoria`, CU35).
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/incidencias-paciente?idPaciente=PAC-3> (también desde la sección *Paciente* del menú): `PAC-3` tiene una incidencia abierta y otra ya cerrada con la respuesta de Admisión. Para probarlo: elegir una cita y un tipo, describir lo que pasó y enviarla; después abrir <http://localhost:8080/incidencias-admision?idAdministrativo=ADMVO-1> (sección *Administrativo* del menú), escribir una respuesta y cerrarla, y volver a la página del paciente para ver la respuesta. Una cita de otro paciente y una que no existe dan el mismo error; una incidencia cerrada no se puede volver a cerrar, y un usuario que no sea de Admisión (por ejemplo `PAC-3`) se rechaza por permisos.

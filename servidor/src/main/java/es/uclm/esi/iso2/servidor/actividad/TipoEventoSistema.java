@@ -13,7 +13,9 @@ public enum TipoEventoSistema {
     CAMBIO_ROL(CategoriaEvento.ADMINISTRACION, "Cambio de rol"),
     CAMBIO_PERMISOS(CategoriaEvento.ADMINISTRACION, "Cambio de permisos"),
     CAMBIO_CONFIGURACION(CategoriaEvento.ADMINISTRACION, "Cambio de configuración"),
-    CONSULTA_AUDITORIA(CategoriaEvento.ADMINISTRACION, "Consulta de auditoría");
+    CONSULTA_AUDITORIA(CategoriaEvento.ADMINISTRACION, "Consulta de auditoría"),
+    /** Un sistema del hospital no respondió (CU36, D-50). */
+    FALLO_INTEGRACION(CategoriaEvento.INTEGRACION, "Fallo de integración");
 
     private final CategoriaEvento categoria;
     private final String descripcion;

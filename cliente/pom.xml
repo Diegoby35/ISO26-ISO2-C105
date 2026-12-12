@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- cliente/pom.xml: agregador de los clientes. Hereda Java, codificación y
-     versiones del padre y declara cliente-web y cliente-movil como submódulos,
-     para que ambos se compilen y prueben en la CI (mvn verify desde la raíz). -->
+     versiones del padre y declara cliente-web como submódulo, para que se compile
+     y pruebe en la CI (mvn verify desde la raíz). El cliente móvil se retiró con
+     la D-52: el único cliente es el web adaptable (RNF-03). Un cliente nuevo se
+     añadiría aquí como otro submódulo. -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -10,7 +12,7 @@
   <parent>
     <groupId>es.uclm.esi.iso2</groupId>
     <artifactId>radiodiagnostico</artifactId>
-    <version>0.2.0</version>
+    <version>0.3.0</version>
   </parent>
 
   <artifactId>cliente</artifactId>
@@ -19,6 +21,5 @@
 
   <modules>
     <module>cliente-web</module>
-    <module>cliente-movil</module>
   </modules>
 </project>

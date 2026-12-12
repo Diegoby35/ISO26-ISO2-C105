@@ -96,8 +96,12 @@ class AplicacionClienteWebTest {
             // Ejecutar
             HttpResponse<String> inicio = get("/");
             HttpResponse<String> cu01 = get("/mis-citas");
+            HttpResponse<String> cu02 = get("/confirmar-citas");
+            HttpResponse<String> cu03 = get("/cambiar-citas");
             HttpResponse<String> cu04 = get("/cancelar-citas");
             HttpResponse<String> cu07 = get("/historial-pruebas");
+            HttpResponse<String> cu08Paciente = get("/incidencias-paciente");
+            HttpResponse<String> cu08Admision = get("/incidencias-admision");
             HttpResponse<String> cu11 = get("/solicitudes");
             HttpResponse<String> cu14 = get("/mis-solicitudes?idMedico=MED-1");
             HttpResponse<String> cu15 = get("/consulta-solicitudes?idMedico=MED-1");
@@ -106,22 +110,29 @@ class AplicacionClienteWebTest {
             HttpResponse<String> cu18 = get("/informes");
             HttpResponse<String> cu19 = get("/consulta-informes");
             HttpResponse<String> cu20 = get("/realizacion");
+            HttpResponse<String> cu22 = get("/estadisticas-solicitudes");
             HttpResponse<String> cu23 = get("/pacientes");
             HttpResponse<String> cu24 = get("/bajas");
             HttpResponse<String> cu25 = get("/citas");
             HttpResponse<String> cu26 = get("/cancelaciones");
             HttpResponse<String> cu28 = get("/lista-espera");
+            HttpResponse<String> cu31 = get("/informes-operativos");
             HttpResponse<String> cu32 = get("/configuracion");
             HttpResponse<String> cu33 = get("/roles");
             HttpResponse<String> cu34 = get("/actividad?idAdministrador=ADMIN-1");
             HttpResponse<String> cu35 = get("/auditoria");
+            HttpResponse<String> cu36 = get("/integraciones?idAdministrador=ADMIN-1");
             HttpResponse<String> desconocida = get("/desconocida");
             // Comprobar
             assertAll(
                     () -> assertTrue(inicio.body().contains("Radiodiagnóstico SESCAM")),
                     () -> assertTrue(cu01.body().contains("Mis citas")),
+                    () -> assertTrue(cu02.body().contains("Confirmar mis citas")),
+                    () -> assertTrue(cu03.body().contains("Pedir el cambio de una cita")),
                     () -> assertTrue(cu04.body().contains("Cancelar una cita")),
                     () -> assertTrue(cu07.body().contains("Mi historial de pruebas")),
+                    () -> assertTrue(cu08Paciente.body().contains("Comunicar una incidencia")),
+                    () -> assertTrue(cu08Admision.body().contains("Incidencias comunicadas por los pacientes")),
                     () -> assertTrue(cu11.body().contains("Solicitar prueba diagnóstica")),
                     () -> assertTrue(cu14.body().contains("Mis solicitudes de pruebas")),
                     () -> assertTrue(cu15.body().contains("Consultar solicitudes de pruebas")),
@@ -130,18 +141,41 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(cu18.body().contains("Crear el informe de una prueba")),
                     () -> assertTrue(cu19.body().contains("Consultar informes e imágenes")),
                     () -> assertTrue(cu20.body().contains("Registrar la realización de una prueba")),
+                    () -> assertTrue(cu22.body().contains("Ver estadísticas")),
                     () -> assertTrue(cu23.body().contains("Ver los pacientes")),
                     () -> assertTrue(cu24.body().contains("Dar de baja a un paciente")),
                     () -> assertTrue(cu25.body().contains("Gestión de citas")),
                     () -> assertTrue(cu26.body().contains("Cancelar una cita")),
                     () -> assertTrue(cu28.body().contains("Consultar lista de espera")),
+                    () -> assertTrue(cu31.body().contains("Generar informe")),
                     () -> assertTrue(cu32.body().contains("Configuración de parámetros del sistema")),
                     () -> assertTrue(cu33.body().contains("Roles y permisos")),
                     () -> assertTrue(cu34.body().contains("Auditoría de actividades del sistema")),
                     () -> assertTrue(cu34.body().contains("Credenciales no válidas")),
                     () -> assertTrue(cu35.body().contains("Auditoría de accesos a datos clínicos")),
+                    () -> assertTrue(cu36.body().contains("Integración con los sistemas hospitalarios")),
                     () -> assertEquals(200, cu33.statusCode()),
                     () -> assertEquals(404, desconocida.statusCode()));
+        }
+
+        @Test
+        @DisplayName("CU36: un fallo de conexión sale como alerta y en la auditoría del CU34, y el CU19 pide las imágenes por su adaptador")
+        void integracionesCu36() throws IOException, InterruptedException {
+            // Ejecutar
+            HttpResponse<String> imagenes = get("/consulta-informes/imagenes?idMedico=MED-1&idCita=CITA-CU19-1");
+            HttpResponse<String> comprobar = post("/integraciones/comprobar", "idAdministrador=ADMIN-1");
+            HttpResponse<String> auditoria = get("/actividad?idAdministrador=ADMIN-1&tipo=FALLO_INTEGRACION");
+            HttpResponse<String> desactivar = post("/integraciones/conexion", "idAdministrador=ADMIN-1&sistema=RIS_PACS"
+                    + "&direccion=https%3A%2F%2Fpacs.hospital-ejemplo.es%2Fdicomweb&estandar=DICOM&tiempoEspera=10");
+            HttpResponse<String> sinPacs = get("/consulta-informes/imagenes?idMedico=MED-1&idCita=CITA-CU19-1");
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(imagenes.body().contains("Posteroanterior (PA)")),
+                    () -> assertTrue(comprobar.body().contains("No responde: Admisión.")),
+                    () -> assertTrue(auditoria.body().contains("No se puede conectar con Admisión")),
+                    () -> assertTrue(desactivar.body().contains("<td>Desactivada</td>")),
+                    () -> assertFalse(sinPacs.body().contains("Posteroanterior (PA)")),
+                    () -> assertTrue(sinPacs.body().contains("RIS/PACS")));
         }
 
         @Test
@@ -161,19 +195,96 @@ class AplicacionClienteWebTest {
         }
 
         @Test
-        @DisplayName("arranca los temporizadores del CU13 y del CU05 y detener() para los dos")
+        @DisplayName("CU08: la incidencia del paciente llega a Admisión, que la cierra; el paciente ve la respuesta y queda auditado (CU35)")
+        void incidenciasCu08() throws IOException, InterruptedException {
+            // Preparar: el formulario del paciente trae su identificador de envío y las citas compartidas
+            String pagina = get("/incidencias-paciente?idPaciente=PAC-3").body();
+            Matcher clave = Pattern.compile("name=\"claveEnvio\" value=\"([^\"]+)\"").matcher(pagina);
+            assertTrue(clave.find());
+            // Ejecutar
+            HttpResponse<String> comunicar = post("/incidencias-paciente/comunicar", "idPaciente=PAC-3"
+                    + "&idCita=CITA-CU08-2&tipo=INSTALACIONES&descripcion=No+funciona+el+ascensor&claveEnvio="
+                    + clave.group(1));
+            String bandeja = get("/incidencias-admision?idAdministrativo=ADMVO-1").body();
+            Matcher nueva = Pattern.compile("name=\"idIncidencia\" value=\"(INCP-[0-9A-F]{8})\"").matcher(bandeja);
+            assertTrue(nueva.find());
+            HttpResponse<String> cerrar = post("/incidencias-admision/cerrar", "idAdministrativo=ADMVO-1&idIncidencia="
+                    + nueva.group(1) + "&respuesta=Ya+est%C3%A1+arreglado");
+            String despues = get("/incidencias-paciente?idPaciente=PAC-3").body();
+            String auditoria = get("/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-3").body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(pagina.contains("<option value=\"CITA-CU03-1\">")),
+                    () -> assertEquals(303, comunicar.statusCode()),
+                    () -> assertTrue(bandeja.contains("Incidencias abiertas (2)")),
+                    () -> assertTrue(bandeja.contains("No funciona el ascensor")),
+                    () -> assertEquals(303, cerrar.statusCode()),
+                    () -> assertTrue(despues.contains("<td>Cerrada</td><td>Ya está arreglado")),
+                    () -> assertTrue(auditoria.contains("<td>PAC-3</td><td>CU08</td><td>CREAR</td>")),
+                    () -> assertTrue(auditoria.contains("<td>ADMVO-1</td><td>CU08</td><td>MODIFICAR</td>")));
+        }
+
+        @Test
+        @DisplayName("CU06 muestra al arrancar los avisos de los informes ya firmados, con enlace al informe del CU07")
+        void avisosInformesCu06() throws IOException, InterruptedException {
+            // Ejecutar
+            HttpResponse<String> pac3 = get("/avisos-informes?idPaciente=PAC-3");
+            String pac2 = get("/avisos-informes?idPaciente=PAC-2").body();
+            String informe = get("/historial-pruebas/prueba?idPaciente=PAC-3&idCita=CITA-CU07-1").body();
+            String ajeno = post("/avisos-informes/leido", "idPaciente=PAC-2&idAviso=AVISO-INF-CU07-2").body();
+            String leido = post("/avisos-informes/leido", "idPaciente=PAC-3&idAviso=AVISO-INF-CU07-2").body();
+            // Comprobar
+            assertAll(
+                    () -> assertEquals(200, pac3.statusCode()),
+                    () -> assertTrue(pac3.body().contains("CU06 - Avisos de informes disponibles")),
+                    () -> assertTrue(pac3.body().contains("Informe actualizado (versión 2)")),
+                    () -> assertTrue(pac3.body().contains(
+                            "href=\"/historial-pruebas/prueba?idPaciente=PAC-3&amp;idCita=CITA-CU07-1\"")),
+                    () -> assertFalse(pac3.body().contains("Ecografía abdominal")),
+                    () -> assertTrue(pac2.contains("Mamografía")),
+                    () -> assertTrue(informe.contains("Granuloma calcificado")),
+                    () -> assertTrue(ajeno.contains("El aviso no existe o no es suyo.")),
+                    () -> assertTrue(leido.contains("Aviso marcado como leído.")),
+                    () -> assertTrue(leido.contains("Leído")));
+        }
+
+        @Test
+        @DisplayName("un informe que firma el médico (CU18) llega como aviso al paciente (CU06) y queda en la auditoría (CU35)")
+        void informeFirmadoAvisadoYAuditado() throws IOException, InterruptedException {
+            // Preparar: PAC-1 ya tiene el aviso de su informe de ejemplo del CU19; MED-1 firma el de la ecografía
+            String antes = get("/avisos-informes?idPaciente=PAC-1").body();
+            post("/informes/guardar", "idMedico=MED-1&idCita=CITA-EJ-6&hallazgos=Sin+hallazgos&conclusion=Normal"
+                    + "&recomendaciones=Ninguna&accion=firmar");
+            post("/informes/firmar", "idMedico=MED-1&idCita=CITA-EJ-6");
+            // Ejecutar: la siguiente pasada del temporizador
+            AplicacionClienteWeb.temporizadoresEnMarcha().avisosInformes().ejecutarUnaVez();
+            String despues = get("/avisos-informes?idPaciente=PAC-1").body();
+            String auditoria = get("/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-1").body();
+            // Comprobar
+            assertAll(
+                    () -> assertFalse(antes.contains("idCita=CITA-EJ-6")),
+                    () -> assertTrue(despues.contains("Ecografía abdominal")),
+                    () -> assertTrue(despues.contains("idCita=CITA-EJ-6")),
+                    () -> assertTrue(auditoria.contains("<td>SISTEMA</td><td>CU06</td><td>CREAR</td>")),
+                    () -> assertTrue(auditoria.contains("<td>PAC-1</td><td>CU06</td><td>CONSULTAR</td>")));
+        }
+
+        @Test
+        @DisplayName("arranca los temporizadores del CU13, del CU05 y del CU06 y detener() los para")
         void detenerParaLosTemporizadores() {
             // Preparar
             AplicacionClienteWeb.Temporizadores temporizadores = AplicacionClienteWeb.temporizadoresEnMarcha();
             assertAll(
                     () -> assertTrue(temporizadores.seguimiento().estaEnMarcha()),
-                    () -> assertTrue(temporizadores.recordatorios().estaEnMarcha()));
+                    () -> assertTrue(temporizadores.recordatorios().estaEnMarcha()),
+                    () -> assertTrue(temporizadores.avisosInformes().estaEnMarcha()));
             // Ejecutar
             AplicacionClienteWeb.detener();
             // Comprobar
             assertAll(
                     () -> assertFalse(temporizadores.seguimiento().estaEnMarcha()),
                     () -> assertFalse(temporizadores.recordatorios().estaEnMarcha()),
+                    () -> assertFalse(temporizadores.avisosInformes().estaEnMarcha()),
                     () -> assertEquals(null, AplicacionClienteWeb.temporizadoresEnMarcha()));
         }
 
@@ -209,6 +320,35 @@ class AplicacionClienteWebTest {
         }
 
         @Test
+        @DisplayName("una solicitud creada en el CU11 cuenta al momento en las estadísticas del médico (CU22), sin pacientes")
+        void estadisticasDelMedicoEnTiempoReal() throws IOException, InterruptedException {
+            // Preparar: el CU11 fecha las solicitudes con el reloj del sistema, así que se mira el día de hoy real;
+            // puede haber mamografías de ejemplo de MED-1
+            String hoy = LocalDate.now().toString();
+            String filtros = "?idMedico=MED-1&desde=" + hoy + "&hasta=" + hoy + "&codigoTipoPrueba=MAMO";
+            int antes = mamografiasSolicitadas(get("/estadisticas-solicitudes" + filtros).body());
+            // Ejecutar
+            post("/solicitudes", "idMedico=MED-1&idPaciente=PAC-1&codigoTipoPrueba=MAMO"
+                    + "&indicacionClinica=Cribado&justificacion=Control&prioridad=ORDINARIA");
+            String despues = get("/estadisticas-solicitudes" + filtros).body();
+            HttpResponse<String> csv = get("/estadisticas-solicitudes/exportar" + filtros);
+            // Comprobar
+            assertAll(
+                    () -> assertEquals(antes + 1, mamografiasSolicitadas(despues)),
+                    () -> assertFalse(despues.contains("PAC-")),
+                    () -> assertFalse(despues.contains("Cribado")),
+                    () -> assertTrue(csv.headers().firstValue("Content-Type").orElse("").startsWith("text/csv")),
+                    () -> assertFalse(csv.body().contains("PAC-")));
+        }
+
+        /** Columna «Solicitadas» de la fila de mamografías del CU22; 0 si no hay fila. */
+        private static int mamografiasSolicitadas(String html) {
+            String fila = "(MAMO)</td><td>MAMOGRAFIA</td><td>";
+            int i = html.indexOf(fila);
+            return i < 0 ? 0 : Integer.parseInt(html.substring(i + fila.length(), html.indexOf("</td>", i + fila.length())));
+        }
+
+        @Test
         @DisplayName("una prueba citada por el administrativo (CU25) ocupa el hueco de la agenda del médico (CU16)")
         void citasCompartidasEntreCasosDeUso() throws IOException, InterruptedException {
             // Preparar: AG-RX-1 es la agenda de mañana en SALA-RX-1, de 9:00 a 11:00
@@ -223,6 +363,25 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(programada.body().contains("Cita programada correctamente")),
                     () -> assertTrue(antes.contains("Huecos libres: 7 / 8")),
                     () -> assertTrue(despues.contains("Huecos libres: 6 / 8")));
+        }
+
+        @Test
+        @DisplayName("el informe operativo (CU31) agrega los datos de los demás CU sin mostrar pacientes y se exporta a CSV")
+        void informeOperativoSinDatosDePacientes() throws IOException, InterruptedException {
+            // Ejecutar: un mes alrededor del día de los tests (16/11/2026)
+            String filtros = "?idAdministrativo=ADMVO-1&desde=2026-11-01&hasta=2026-12-15";
+            String informe = get("/informes-operativos" + filtros).body();
+            HttpResponse<String> csv = get("/informes-operativos/exportar" + filtros);
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(informe.contains("Carga de trabajo por médico")),
+                    () -> assertTrue(informe.contains("<td>MED-1</td>")),
+                    () -> assertTrue(informe.contains("Incidencias de las pruebas")),
+                    () -> assertTrue(informe.contains("TECNICA")),
+                    () -> assertFalse(informe.contains("PAC-")),
+                    () -> assertTrue(csv.headers().firstValue("Content-Type").orElse("").startsWith("text/csv")),
+                    () -> assertTrue(csv.body().contains("Carga por médico")),
+                    () -> assertFalse(csv.body().contains("PAC-")));
         }
 
         @Test
@@ -257,6 +416,42 @@ class AplicacionClienteWebTest {
                             numero(despues, "Otras citas (canceladas o pasadas sin realizar)")),
                     () -> assertTrue(despues.contains("Radiografía de tórax")),
                     () -> assertTrue(auditoria.contains("<td>PAC-3</td><td>CU01</td><td>CONSULTAR</td><td>CITA</td>")));
+        }
+
+        @Test
+        @DisplayName("el paciente confirma una cita (CU02), la ve confirmada en sus citas (CU01) y queda en la auditoría (CU35)")
+        void confirmacionCompartidaConElCu01YAuditada() throws IOException, InterruptedException {
+            // Ejecutar: PAC-3 ve sus citas, confirma su consulta del CU02 y vuelve a verlas
+            String antes = get("/mis-citas?idPaciente=PAC-3").body();
+            String confirmada = post("/confirmar-citas/confirmar", "idPaciente=PAC-3&cita-001=CITA-CU02-1").body();
+            String despues = get("/mis-citas?idPaciente=PAC-3").body();
+            String auditoria = get("/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-3").body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(confirmada.contains("Ha confirmado su cita")),
+                    () -> assertEquals(confirmadas(antes) + 1, confirmadas(despues)),
+                    () -> assertTrue(auditoria.contains("<td>PAC-3</td><td>CU02</td><td>MODIFICAR</td><td>CITA</td>")));
+        }
+
+        @Test
+        @DisplayName("el paciente pide el cambio de una cita (CU03), que sigue igual en sus citas (CU01), y queda en la auditoría (CU35)")
+        void solicitudDeCambioSinTocarLaCitaYAuditada() throws IOException, InterruptedException {
+            // Ejecutar: PAC-3 pide el cambio de su consulta del CU03
+            String antes = get("/mis-citas?idPaciente=PAC-3").body();
+            String pedida = post("/cambiar-citas/solicitar", "idPaciente=PAC-3&idCita=CITA-CU03-1&motivo=Viaje"
+                    + "&fecha1=2026-12-06&franja1=TARDE").body();
+            String despues = get("/mis-citas?idPaciente=PAC-3").body();
+            String auditoria = get("/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-3").body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(pedida.contains("Su solicitud de cambio ha quedado registrada")),
+                    () -> assertEquals(numero(antes, "Próximas citas"), numero(despues, "Próximas citas")),
+                    () -> assertTrue(auditoria.contains("<td>PAC-3</td><td>CU03</td><td>CREAR</td><td>CITA</td>")));
+        }
+
+        /** Citas que la pantalla del CU01 muestra como confirmadas. */
+        private int confirmadas(String html) {
+            return html.split(" · Confirmada", -1).length - 1;
         }
 
         /** Número de citas que la pantalla del CU01 indica en el título de un bloque, por ejemplo "Próximas citas (2)". */
@@ -433,7 +628,8 @@ class AplicacionClienteWebTest {
         @Test
         @DisplayName("una solicitud creada por el médico (CU11) y un intento denegado quedan en la auditoría (CU35)")
         void accesosClinicosAuditados() throws IOException, InterruptedException {
-            // Preparar: PAC-2 tiene un acceso de ejemplo; PAC-2 no está a cargo de MED-2
+            // Preparar: PAC-2 tiene un acceso de ejemplo y el aviso de su informe firmado (CU06); PAC-2 no está a
+            // cargo de MED-2
             String auditoria = "/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-2";
             String antes = get(auditoria).body();
             // Ejecutar
@@ -444,15 +640,15 @@ class AplicacionClienteWebTest {
             String despues = get(auditoria).body();
             // Comprobar
             assertAll(
-                    () -> assertTrue(antes.contains("1 accesos, de ellos 0 denegados.")),
-                    () -> assertTrue(despues.contains("3 accesos, de ellos 1 denegados.")),
+                    () -> assertTrue(antes.contains("2 accesos, de ellos 0 denegados.")),
+                    () -> assertTrue(despues.contains("4 accesos, de ellos 1 denegados.")),
                     () -> assertTrue(despues.contains("<td>MED-1</td><td>CU11</td><td>CREAR</td>")));
         }
 
         @Test
         @DisplayName("abrir una cita y registrar su realización (CU20) quedan en la auditoría del paciente (CU35)")
         void realizacionAuditada() throws IOException, InterruptedException {
-            // Preparar: CITA-EJ-5 es el TAC de PAC-3, que no tiene accesos de ejemplo
+            // Preparar: CITA-EJ-5 es el TAC de PAC-3, que solo tiene los avisos de sus informes de ejemplo (CU06)
             String auditoria = "/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-3";
             String antes = get(auditoria).body();
             // Ejecutar
@@ -462,7 +658,7 @@ class AplicacionClienteWebTest {
             String despues = get(auditoria).body();
             // Comprobar
             assertAll(
-                    () -> assertTrue(antes.contains("No hay accesos registrados con esos criterios.")),
+                    () -> assertFalse(antes.contains("CU20")),
                     () -> assertTrue(despues.contains("<td>MED-2</td><td>CU20</td><td>CONSULTAR</td>")),
                     () -> assertTrue(despues.contains("<td>MED-2</td><td>CU20</td><td>MODIFICAR</td>")));
         }

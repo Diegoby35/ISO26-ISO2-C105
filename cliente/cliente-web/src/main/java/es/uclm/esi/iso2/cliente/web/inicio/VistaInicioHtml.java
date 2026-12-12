@@ -9,16 +9,21 @@ import es.uclm.esi.iso2.cliente.web.administracion.agendas.AgendaDiariaHttp;
 import es.uclm.esi.iso2.cliente.web.administracion.bajas.VistaBajasHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.cancelaciones.VistaCancelacionesHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.citas.CitasHttp;
+import es.uclm.esi.iso2.cliente.web.administracion.huecos.VistaHuecosAgendaHtml;
+import es.uclm.esi.iso2.cliente.web.administracion.incidencias.VistaIncidenciasAdmisionHtml;
+import es.uclm.esi.iso2.cliente.web.administracion.informes.VistaInformesOperativosHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.listaespera.VistaListaEsperaHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.pacientes.VistaPacientesHtml;
 import es.uclm.esi.iso2.cliente.web.administracion.seguimiento.VistaSeguimientoCitasHtml;
 import es.uclm.esi.iso2.cliente.web.administrador.actividad.VistaActividadHtml;
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.VistaAuditoriaHtml;
 import es.uclm.esi.iso2.cliente.web.administrador.configuracion.VistaConfiguracionHtml;
+import es.uclm.esi.iso2.cliente.web.administrador.integraciones.VistaIntegracionesHtml;
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.consultainformes.VistaConsultaInformesHtml;
+import es.uclm.esi.iso2.cliente.web.medico.estadisticas.VistaEstadisticasSolicitudesHtml;
 import es.uclm.esi.iso2.cliente.web.medico.incidencias.VistaIncidenciasHtml;
 import es.uclm.esi.iso2.cliente.web.medico.informes.VistaInformesHtml;
 import es.uclm.esi.iso2.cliente.web.medico.realizacion.VistaRealizacionHtml;
@@ -29,7 +34,12 @@ import es.uclm.esi.iso2.cliente.web.medico.solicitudes.VistaGestionSolicitudesHt
 import es.uclm.esi.iso2.cliente.web.paciente.notificaciones.VistaNotificacionesHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.cancelaciones.VistaCancelacionesPacienteHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.citas.VistaCitasPacienteHtml;
+import es.uclm.esi.iso2.cliente.web.paciente.cambios.VistaCambiosCitasHtml;
+import es.uclm.esi.iso2.cliente.web.paciente.confirmaciones.VistaConfirmacionCitasHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.historial.VistaHistorialPruebasHtml;
+import es.uclm.esi.iso2.cliente.web.paciente.informes.VistaAvisosInformesHtml;
+import es.uclm.esi.iso2.cliente.web.paciente.incidencias.VistaIncidenciasPacienteHtml;
+import es.uclm.esi.iso2.cliente.web.paciente.seguimiento.VistaPlanSeguimientoHtml;
 import es.uclm.esi.iso2.servidor.FabricaGestionRoles;
 import es.uclm.esi.iso2.servidor.administracion.citas.FabricaGestionCitasAdmin;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
@@ -57,12 +67,22 @@ public final class VistaInicioHtml {
                 + seccion("Paciente (" + FabricaHistorialPruebas.PACIENTE_EJEMPLO + ")",
                         enlace(VistaCitasPacienteHtml.enlaceCitas(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
                                 "CU01 - Consultar mis citas")
+                                + enlace(VistaConfirmacionCitasHtml.enlaceConfirmarCitas(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
+                                "CU02 - Confirmar mis citas")
+                                + enlace(VistaCambiosCitasHtml.enlaceCambiarCitas(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
+                                "CU03 - Pedir el cambio de una de mis citas")
                                 + enlace(VistaCancelacionesPacienteHtml.enlaceCancelarCitas(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
                                 "CU04 - Cancelar una de mis citas")
                                 + enlace(VistaNotificacionesHtml.enlaceBuzon(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
                                         "CU05 - Recibir recordatorios de mis citas e instrucciones de preparación")
+                                + enlace(VistaAvisosInformesHtml.enlaceAvisos(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
+                                        "CU06 - Ver los avisos de mis informes disponibles")
                                 + enlace(VistaHistorialPruebasHtml.enlaceHistorial(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
-                                        "CU07 - Consultar mi historial de pruebas realizadas"))
+                                        "CU07 - Consultar mi historial de pruebas realizadas")
+                                + enlace(VistaIncidenciasPacienteHtml.enlaceIncidencias(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
+                                        "CU08 - Comunicar una incidencia")
+                                + enlace(VistaPlanSeguimientoHtml.enlacePlan(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
+                                        "CU10 - Consultar mis pruebas de seguimiento y revisiones periódicas"))
                 + seccion("Médico (" + medico + ", " + FabricaGestionAgendas.OTRO_MEDICO_EJEMPLO + ")",
                         enlace(SolicitudesHttp.RUTA_SOLICITUDES, "CU11 - Solicitar una prueba diagnóstica")
                                 + enlace(VistaSeguimientoHtml.enlaceSeguimiento(medico, "PAC-1"),
@@ -82,7 +102,9 @@ public final class VistaInicioHtml {
                                 + enlace(VistaRealizacionHtml.enlaceCita(medico, FabricaRegistroRealizacion.CITA_SIN_REQUISITOS),
                                         "CU20 - Registrar la realización de una prueba")
                                 + enlace(VistaIncidenciasHtml.enlacePrueba(medico, FabricaRegistroIncidencias.CITA_PASADA),
-                                        "CU21 - Registrar incidencias de una prueba"))
+                                        "CU21 - Registrar incidencias de una prueba")
+                                + enlace(VistaEstadisticasSolicitudesHtml.enlaceEstadisticas(medico),
+                                        "CU22 - Consultar las estadísticas de mis solicitudes"))
                 + seccion("Administrativo (" + administrativo + ")",
                         enlace(VistaPacientesHtml.enlacePacientes(administrativo),
                                 "CU23 - Dar de alta y modificar datos de los pacientes")
@@ -95,8 +117,14 @@ public final class VistaInicioHtml {
                                         "CU27 - Gestionar la agenda diaria de los médicos")
                                 + enlace(VistaListaEsperaHtml.enlaceListaEspera(administrativo),
                                         "CU28 - Gestionar la lista de espera de pruebas")
+                                + enlace(VistaHuecosAgendaHtml.enlaceHuecos(administrativo),
+                                        "CU30 - Gestionar huecos disponibles en la agenda")
+                                + enlace(VistaInformesOperativosHtml.enlaceInformes(administrativo),
+                                        "CU31 - Informes operativos de ocupación, esperas y cancelaciones")
                                 + enlace(VistaSeguimientoCitasHtml.enlaceSeguimientoCitas(administrativo),
-                                        "CU13 - Citas de seguimiento pendientes de asignar"))
+                                        "CU13 - Citas de seguimiento pendientes de asignar")
+                                + enlace(VistaIncidenciasAdmisionHtml.enlaceBandeja(administrativo),
+                                        "CU08 - Incidencias comunicadas por los pacientes"))
                 + seccion("Administrador (" + administrador + ")",
                         enlace(VistaConfiguracionHtml.enlaceConfiguracion(administrador),
                                 "CU32 - Configurar los parámetros del sistema")
@@ -105,7 +133,9 @@ public final class VistaInicioHtml {
                                 + enlace(VistaActividadHtml.enlaceActividad(administrador),
                                         "CU34 - Auditar las actividades del sistema")
                                 + enlace(VistaAuditoriaHtml.enlaceAuditoria(administrador, "PAC-1"),
-                                        "CU35 - Auditar los accesos a los datos clínicos de un paciente"))
+                                        "CU35 - Auditar los accesos a los datos clínicos de un paciente")
+                                + enlace(VistaIntegracionesHtml.enlaceIntegraciones(administrador),
+                                        "CU36 - Gestionar la integración con los sistemas hospitalarios"))
                 + pie();
     }
 
