@@ -23,6 +23,7 @@ import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.AgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.consultainformes.VistaConsultaInformesHtml;
+import es.uclm.esi.iso2.cliente.web.medico.estadisticas.VistaEstadisticasSolicitudesHtml;
 import es.uclm.esi.iso2.cliente.web.medico.incidencias.VistaIncidenciasHtml;
 import es.uclm.esi.iso2.cliente.web.medico.informes.VistaInformesHtml;
 import es.uclm.esi.iso2.cliente.web.medico.realizacion.VistaRealizacionHtml;
@@ -101,7 +102,9 @@ public final class VistaInicioHtml {
                                 + enlace(VistaRealizacionHtml.enlaceCita(medico, FabricaRegistroRealizacion.CITA_SIN_REQUISITOS),
                                         "CU20 - Registrar la realización de una prueba")
                                 + enlace(VistaIncidenciasHtml.enlacePrueba(medico, FabricaRegistroIncidencias.CITA_PASADA),
-                                        "CU21 - Registrar incidencias de una prueba"))
+                                        "CU21 - Registrar incidencias de una prueba")
+                                + enlace(VistaEstadisticasSolicitudesHtml.enlaceEstadisticas(medico),
+                                        "CU22 - Consultar las estadísticas de mis solicitudes"))
                 + seccion("Administrativo (" + administrativo + ")",
                         enlace(VistaPacientesHtml.enlacePacientes(administrativo),
                                 "CU23 - Dar de alta y modificar datos de los pacientes")

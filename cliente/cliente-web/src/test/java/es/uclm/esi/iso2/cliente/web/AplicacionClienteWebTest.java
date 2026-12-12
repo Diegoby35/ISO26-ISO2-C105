@@ -110,6 +110,7 @@ class AplicacionClienteWebTest {
             HttpResponse<String> cu18 = get("/informes");
             HttpResponse<String> cu19 = get("/consulta-informes");
             HttpResponse<String> cu20 = get("/realizacion");
+            HttpResponse<String> cu22 = get("/estadisticas-solicitudes");
             HttpResponse<String> cu23 = get("/pacientes");
             HttpResponse<String> cu24 = get("/bajas");
             HttpResponse<String> cu25 = get("/citas");
@@ -140,6 +141,7 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(cu18.body().contains("Crear el informe de una prueba")),
                     () -> assertTrue(cu19.body().contains("Consultar informes e imágenes")),
                     () -> assertTrue(cu20.body().contains("Registrar la realización de una prueba")),
+                    () -> assertTrue(cu22.body().contains("Ver estadísticas")),
                     () -> assertTrue(cu23.body().contains("Ver los pacientes")),
                     () -> assertTrue(cu24.body().contains("Dar de baja a un paciente")),
                     () -> assertTrue(cu25.body().contains("Gestión de citas")),
@@ -315,6 +317,35 @@ class AplicacionClienteWebTest {
             assertAll(
                     () -> assertTrue(creada.body().contains("Solicitud registrada")),
                     () -> assertEquals(antes + 1, despues.split("<tr>").length));
+        }
+
+        @Test
+        @DisplayName("una solicitud creada en el CU11 cuenta al momento en las estadísticas del médico (CU22), sin pacientes")
+        void estadisticasDelMedicoEnTiempoReal() throws IOException, InterruptedException {
+            // Preparar: el CU11 fecha las solicitudes con el reloj del sistema, así que se mira el día de hoy real;
+            // puede haber mamografías de ejemplo de MED-1
+            String hoy = LocalDate.now().toString();
+            String filtros = "?idMedico=MED-1&desde=" + hoy + "&hasta=" + hoy + "&codigoTipoPrueba=MAMO";
+            int antes = mamografiasSolicitadas(get("/estadisticas-solicitudes" + filtros).body());
+            // Ejecutar
+            post("/solicitudes", "idMedico=MED-1&idPaciente=PAC-1&codigoTipoPrueba=MAMO"
+                    + "&indicacionClinica=Cribado&justificacion=Control&prioridad=ORDINARIA");
+            String despues = get("/estadisticas-solicitudes" + filtros).body();
+            HttpResponse<String> csv = get("/estadisticas-solicitudes/exportar" + filtros);
+            // Comprobar
+            assertAll(
+                    () -> assertEquals(antes + 1, mamografiasSolicitadas(despues)),
+                    () -> assertFalse(despues.contains("PAC-")),
+                    () -> assertFalse(despues.contains("Cribado")),
+                    () -> assertTrue(csv.headers().firstValue("Content-Type").orElse("").startsWith("text/csv")),
+                    () -> assertFalse(csv.body().contains("PAC-")));
+        }
+
+        /** Columna «Solicitadas» de la fila de mamografías del CU22; 0 si no hay fila. */
+        private static int mamografiasSolicitadas(String html) {
+            String fila = "(MAMO)</td><td>MAMOGRAFIA</td><td>";
+            int i = html.indexOf(fila);
+            return i < 0 ? 0 : Integer.parseInt(html.substring(i + fila.length(), html.indexOf("</td>", i + fila.length())));
         }
 
         @Test

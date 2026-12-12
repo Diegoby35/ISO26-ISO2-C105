@@ -942,6 +942,40 @@
     - L36: `p u b l i c s t a t i c R e s u l t a d o I m a g e n e s s i n E s t u d i o ( R e s u m e n I n f o ...`
     - L41: `p u b l i c b o o l e a n h a y E s t u d i o ( )`
 - **`medico/consultainformes/ResumenInforme.java`**
+- **`medico/estadisticas/DatosFiltroEstadisticas.java`**
+- **`medico/estadisticas/EstadisticasSolicitudesServiceImpl.java`**
+    - L63: `p u b l i c E s t a d i s t i c a s S o l i c i t u d e s S e r v i c e I m p l ( I C o n t r o l A c ...`
+    - L78: `p u b l i c R e s u l t a d o E s t a d i s t i c a s S o l i c i t u d e s c o n s u l t a r E s t a ...`
+    - L100: `p u b l i c L i s t < T i p o P r u e b a > t i p o s D e P r u e b a ( )`
+    - L104: `p r i v a t e F i l t r o s v a l i d a r ( D a t o s F i l t r o E s t a d i s t i c a s f i l t r o )`
+    - L123: `p r i v a t e S o l i c i t u d c o n S u C i t a ( S o l i c i t u d P r u e b a D i a g n o s t i c ...`
+    - L133: `p r i v a t e L o c a l D a t e T i m e f e c h a R e a l i z a c i o n ( C i t a c i t a )`
+    - L138: `p r i v a t e s t a t i c R e s u m e n S o l i c i t u d e s r e s u m e n ( L i s t < S o l i c i t ...`
+    - L148: `p r i v a t e s t a t i c L i s t < E s p e r a P o r P r i o r i d a d > e s p e r a s ( L i s t < S ...`
+    - L173: `p r i v a t e L i s t < U s o T i p o P r u e b a > u s o R e c u r s o s ( L i s t < S o l i c i t u ...`
+    - L196: `p r i v a t e R e s u m e n A d h e r e n c i a a d h e r e n c i a ( S t r i n g m e d i c o , F i l ...`
+    - L225: `p r i v a t e s t a t i c L i s t < L o c a l D a t e > r e v i s i o n e s H a s t a ( P r e s c r i ...`
+    - L239: `p r i v a t e s t a t i c L o c a l D a t e s i g u i e n t e R e v i s i o n ( P r e s c r i p c i o ...`
+    - L248: `p r i v a t e L i s t < L o c a l D a t e > p r u e b a s R e a l i z a d a s ( S t r i n g i d P a c ...`
+    - L257: `p r i v a t e s t a t i c l o n g d i a s ( L o c a l D a t e d e s d e , L o c a l D a t e h a s t a )`
+    - L261: `p r i v a t e s t a t i c d o u b l e m e d i a ( L i s t < L o n g > v a l o r e s )`
+    - L265: `p r i v a t e r e c o r d F i l t r o s ( L o c a l D a t e d e s d e , L o c a l D a t e h a s t a , ...`
+    - L276: `p r i v a t e r e c o r d S o l i c i t u d ( S o l i c i t u d P r u e b a D i a g n o s t i c a d a ...`
+- **`medico/estadisticas/FabricaEstadisticasSolicitudes.java`**
+    - L46: `p r i v a t e F a b r i c a E s t a d i s t i c a s S o l i c i t u d e s ( )`
+    - L50: `p u b l i c s t a t i c I E s t a d i s t i c a s S o l i c i t u d e s S e r v i c e c r e a r ( I S ...`
+    - L59: `p u b l i c s t a t i c I E s t a d i s t i c a s S o l i c i t u d e s S e r v i c e c r e a r C o n ...`
+    - L64: `p u b l i c s t a t i c I E s t a d i s t i c a s S o l i c i t u d e s S e r v i c e c r e a r C o n ...`
+    - L105: `p r i v a t e s t a t i c S o l i c i t u d P r u e b a D i a g n o s t i c a s o l i c i t u d ( S t ...`
+    - L111: `p r i v a t e s t a t i c v o i d p r u e b a ( C i t a R e p o s i t o r y E n M e m o r i a c i t a ...`
+- **`medico/estadisticas/IEstadisticasSolicitudesService.java`**
+    - L22: `R e s u l t a d o E s t a d i s t i c a s S o l i c i t u d e s c o n s u l t a r E s t a d i s t i c ...`
+    - L25: `L i s t < T i p o P r u e b a > t i p o s D e P r u e b a ( )`
+- **`medico/estadisticas/ResultadoEstadisticasSolicitudes.java`**
+    - L35: `p u b l i c r e c o r d R e s u m e n S o l i c i t u d e s ( i n t p e n d i e n t e s , i n t c i t ...`
+    - L55: `p u b l i c r e c o r d E s p e r a P o r P r i o r i d a d ( P r i o r i d a d p r i o r i d a d , i ...`
+    - L64: `p u b l i c r e c o r d U s o T i p o P r u e b a ( S t r i n g c o d i g o T i p o P r u e b a , S t ...`
+    - L72: `p u b l i c r e c o r d R e s u m e n A d h e r e n c i a ( i n t p r e s c r i p c i o n e s A c t i ...`
 - **`medico/incidencias/DatosIncidencia.java`**
 - **`medico/incidencias/FabricaRegistroIncidencias.java`**
     - L42: `p r i v a t e F a b r i c a R e g i s t r o I n c i d e n c i a s ( )`
@@ -1514,19 +1548,19 @@
 
 ## cliente-web [main]
 - **`AplicacionClienteWeb.java`**
-    - L225: `r e c o r d T e m p o r i z a d o r e s ( T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e ...`
-    - L235: `p r i v a t e A p l i c a c i o n C l i e n t e W e b ( )`
-    - L238: `p u b l i c s t a t i c v o i d m a i n ( S t r i n g [ ] a r g s ) t h r o w s I O E x c e p t i o n`
-    - L245: `s t a t i c s y n c h r o n i z e d v o i d d e t e n e r ( )`
-    - L257: `s t a t i c s y n c h r o n i z e d T e m p o r i z a d o r e s t e m p o r i z a d o r e s E n M a r ...`
-    - L262: `s t a t i c i n t p u e r t o ( S t r i n g [ ] a r g s )`
-    - L270: `s t a t i c H t t p S e r v e r i n i c i a r ( i n t p u e r t o , C l o c k r e l o j ) t h r o w s ...`
-    - L279: `p r i v a t e s t a t i c s y n c h r o n i z e d v o i d g u a r d a r T e m p o r i z a d o r e s ( ...`
-    - L330: `s t a t i c T e m p o r i z a d o r e s r e g i s t r a r R u t a s ( H t t p S e r v e r s e r v i d ...`
-    - L509: `p r i v a t e s t a t i c T e m p o r i z a d o r A v i s o s I n f o r m e s a r r a n c a r A v i s ...`
-    - L518: `p r i v a t e s t a t i c T e m p o r i z a d o r R e c o r d a t o r i o s C i t a s a r r a n c a r ...`
-    - L527: `p r i v a t e s t a t i c T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e n t o a r r a n ...`
-    - L534: `p r i v a t e s t a t i c < C > v o i d r e g i s t r a r ( H t t p S e r v e r s e r v i d o r , S t ...`
+    - L228: `r e c o r d T e m p o r i z a d o r e s ( T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e ...`
+    - L238: `p r i v a t e A p l i c a c i o n C l i e n t e W e b ( )`
+    - L241: `p u b l i c s t a t i c v o i d m a i n ( S t r i n g [ ] a r g s ) t h r o w s I O E x c e p t i o n`
+    - L248: `s t a t i c s y n c h r o n i z e d v o i d d e t e n e r ( )`
+    - L260: `s t a t i c s y n c h r o n i z e d T e m p o r i z a d o r e s t e m p o r i z a d o r e s E n M a r ...`
+    - L265: `s t a t i c i n t p u e r t o ( S t r i n g [ ] a r g s )`
+    - L273: `s t a t i c H t t p S e r v e r i n i c i a r ( i n t p u e r t o , C l o c k r e l o j ) t h r o w s ...`
+    - L282: `p r i v a t e s t a t i c s y n c h r o n i z e d v o i d g u a r d a r T e m p o r i z a d o r e s ( ...`
+    - L335: `s t a t i c T e m p o r i z a d o r e s r e g i s t r a r R u t a s ( H t t p S e r v e r s e r v i d ...`
+    - L518: `p r i v a t e s t a t i c T e m p o r i z a d o r A v i s o s I n f o r m e s a r r a n c a r A v i s ...`
+    - L527: `p r i v a t e s t a t i c T e m p o r i z a d o r R e c o r d a t o r i o s C i t a s a r r a n c a r ...`
+    - L536: `p r i v a t e s t a t i c T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e n t o a r r a n ...`
+    - L543: `p r i v a t e s t a t i c < C > v o i d r e g i s t r a r ( H t t p S e r v e r s e r v i d o r , S t ...`
 - **`administracion/agendas/AgendaDiariaControlador.java`**
     - L24: `p u b l i c A g e n d a D i a r i a C o n t r o l a d o r ( I G e s t i o n A g e n d a D i a r i a S ...`
     - L28: `p u b l i c R e s p u e s t a A g e n d a D i a r i a c o n s u l t a r ( S t r i n g i d A d m i n i ...`
@@ -2004,11 +2038,11 @@
     - L16: `p r i v a t e I n i c i o H t t p ( )`
     - L19: `p u b l i c s t a t i c v o i d a t e n d e r ( H t t p E x c h a n g e i n t e r c a m b i o ) t h r ...`
 - **`inicio/VistaInicioHtml.java`**
-    - L56: `p r i v a t e V i s t a I n i c i o H t m l ( )`
-    - L59: `p u b l i c s t a t i c S t r i n g i n i c i o ( )`
-    - L140: `p u b l i c s t a t i c S t r i n g n o E n c o n t r a d a ( S t r i n g r u t a )`
-    - L145: `p r i v a t e s t a t i c S t r i n g s e c c i o n ( S t r i n g a c t o r , S t r i n g e l e m e n ...`
-    - L149: `p r i v a t e s t a t i c S t r i n g e n l a c e ( S t r i n g h r e f , S t r i n g t e x t o )`
+    - L57: `p r i v a t e V i s t a I n i c i o H t m l ( )`
+    - L60: `p u b l i c s t a t i c S t r i n g i n i c i o ( )`
+    - L143: `p u b l i c s t a t i c S t r i n g n o E n c o n t r a d a ( S t r i n g r u t a )`
+    - L148: `p r i v a t e s t a t i c S t r i n g s e c c i o n ( S t r i n g a c t o r , S t r i n g e l e m e n ...`
+    - L152: `p r i v a t e s t a t i c S t r i n g e n l a c e ( S t r i n g h r e f , S t r i n g t e x t o )`
 - **`medico/agendas/AgendasControlador.java`**
     - L21: `p u b l i c A g e n d a s C o n t r o l a d o r ( I G e s t i o n A g e n d a s S e r v i c e s e r v ...`
     - L25: `p u b l i c R e s p u e s t a A g e n d a v e r A g e n d a ( S t r i n g i d M e d i c o , S t r i n ...`
@@ -2085,6 +2119,45 @@
     - L172: `p r i v a t e s t a t i c S t r i n g f e c h a ( L o c a l D a t e T i m e f e c h a H o r a )`
     - L176: `p r i v a t e s t a t i c S t r i n g v o l v e r ( S t r i n g i d M e d i c o )`
     - L180: `p r i v a t e s t a t i c S t r i n g e r r o r ( R e s p u e s t a C o n s u l t a < ? > r e s p u e ...`
+- **`medico/estadisticas/EstadisticasSolicitudesControlador.java`**
+    - L26: `p u b l i c E s t a d i s t i c a s S o l i c i t u d e s C o n t r o l a d o r ( I E s t a d i s t i ...`
+    - L31: `p u b l i c R e s p u e s t a E s t a d i s t i c a s S o l i c i t u d e s c o n s u l t a r ( S t r ...`
+    - L53: `p u b l i c L i s t < T i p o P r u e b a > t i p o s D e P r u e b a ( )`
+    - L62: `p r i v a t e s t a t i c P r i o r i d a d a P r i o r i d a d ( S t r i n g t e x t o )`
+    - L68: `p r i v a t e s t a t i c L o c a l D a t e a F e c h a ( S t r i n g t e x t o )`
+    - L79: `p r i v a t e s t a t i c S t r i n g v a c i o A N u l l ( S t r i n g t e x t o )`
+- **`medico/estadisticas/EstadisticasSolicitudesHttp.java`**
+    - L34: `p r i v a t e E s t a d i s t i c a s S o l i c i t u d e s H t t p ( )`
+    - L37: `p u b l i c s t a t i c v o i d a t e n d e r ( H t t p E x c h a n g e i n t e r c a m b i o , E s t ...`
+    - L58: `p r i v a t e s t a t i c v o i d r e s p o n d e r C s v ( H t t p E x c h a n g e i n t e r c a m b ...`
+    - L69: `p u b l i c r e c o r d F i l t r o s F o r m u l a r i o ( S t r i n g i d M e d i c o , S t r i n g ...`
+- **`medico/estadisticas/ExportadorCsvEstadisticasSolicitudes.java`**
+    - L20: `p r i v a t e E x p o r t a d o r C s v E s t a d i s t i c a s S o l i c i t u d e s ( )`
+    - L24: `p u b l i c s t a t i c S t r i n g n o m b r e F i c h e r o ( R e s u l t a d o E s t a d i s t i c ...`
+    - L28: `p u b l i c s t a t i c S t r i n g e x p o r t a r ( R e s u l t a d o E s t a d i s t i c a s S o l ...`
+    - L67: `p r i v a t e s t a t i c v o i d f i l a ( S t r i n g B u i l d e r c s v , S t r i n g . . . c e l ...`
+    - L81: `s t a t i c S t r i n g c e l d a ( S t r i n g v a l o r )`
+    - L92: `p r i v a t e s t a t i c S t r i n g n ( i n t v a l o r )`
+    - L96: `p r i v a t e s t a t i c S t r i n g d e c i m a l ( d o u b l e v a l o r )`
+- **`medico/estadisticas/RespuestaEstadisticasSolicitudes.java`**
+    - L19: `p u b l i c s t a t i c R e s p u e s t a E s t a d i s t i c a s S o l i c i t u d e s c o r r e c t ...`
+    - L23: `p u b l i c s t a t i c R e s p u e s t a E s t a d i s t i c a s S o l i c i t u d e s e r r o r ( T ...`
+    - L27: `p u b l i c b o o l e a n e s C o r r e c t a ( )`
+- **`medico/estadisticas/VistaEstadisticasSolicitudesHtml.java`**
+    - L32: `p r i v a t e V i s t a E s t a d i s t i c a s S o l i c i t u d e s H t m l ( )`
+    - L36: `p u b l i c s t a t i c S t r i n g e n l a c e E s t a d i s t i c a s ( S t r i n g i d M e d i c o )`
+    - L41: `p u b l i c s t a t i c S t r i n g f o r m u l a r i o ( F i l t r o s F o r m u l a r i o f i l t r ...`
+    - L46: `p u b l i c s t a t i c S t r i n g e s t a d i s t i c a s ( F i l t r o s F o r m u l a r i o f i l ...`
+    - L71: `s t a t i c S t r i n g e n l a c e E x p o r t a r ( F i l t r o s F o r m u l a r i o f i l t r o s )`
+    - L78: `p r i v a t e s t a t i c S t r i n g f o r m u l a r i o F i l t r o s ( F i l t r o s F o r m u l a ...`
+    - L99: `p r i v a t e s t a t i c S t r i n g o p c i o n ( S t r i n g v a l o r , S t r i n g t e x t o , S ...`
+    - L105: `p r i v a t e s t a t i c S t r i n g r e s u m e n ( R e s u l t a d o E s t a d i s t i c a s S o l ...`
+    - L114: `p r i v a t e s t a t i c S t r i n g e s p e r a s ( R e s u l t a d o E s t a d i s t i c a s S o l ...`
+    - L130: `p r i v a t e s t a t i c S t r i n g u s o R e c u r s o s ( R e s u l t a d o E s t a d i s t i c a ...`
+    - L146: `p r i v a t e s t a t i c S t r i n g a d h e r e n c i a ( R e s u l t a d o E s t a d i s t i c a s ...`
+    - L157: `s t a t i c S t r i n g n o m b r e ( P r i o r i d a d p r i o r i d a d )`
+    - L165: `p r i v a t e s t a t i c S t r i n g d e c i m a l ( d o u b l e v a l o r )`
+    - L169: `p r i v a t e s t a t i c S t r i n g t i t u l o E r r o r ( T i p o E r r o r t i p o )`
 - **`medico/incidencias/FormularioIncidencia.java`**
     - L20: `p u b l i c s t a t i c F o r m u l a r i o I n c i d e n c i a d e s d e C a m p o s ( M a p < S t r ...`
     - L26: `p u b l i c s t a t i c F o r m u l a r i o I n c i d e n c i a s o l o P r u e b a ( S t r i n g i d ...`
@@ -2611,6 +2684,8 @@
 - **`medico/agendas/GestionAgendasServiceTest.java`**
 - **`medico/consultainformes/ConsultaInformesServiceTest.java`**
 - **`medico/consultainformes/FabricaConsultaInformesTest.java`**
+- **`medico/estadisticas/EstadisticasSolicitudesServiceTest.java`**
+- **`medico/estadisticas/FabricaEstadisticasSolicitudesTest.java`**
 - **`medico/incidencias/FabricaRegistroIncidenciasTest.java`**
 - **`medico/incidencias/RegistroIncidenciasServiceTest.java`**
 - **`medico/informes/CreacionInformesServiceTest.java`**
@@ -2717,6 +2792,11 @@
 - **`medico/consultainformes/ConsultaInformesControladorTest.java`**
 - **`medico/consultainformes/ConsultaInformesHttpTest.java`**
 - **`medico/consultainformes/VistaConsultaInformesHtmlTest.java`**
+- **`medico/estadisticas/EstadisticasDePrueba.java`**
+- **`medico/estadisticas/EstadisticasSolicitudesControladorTest.java`**
+- **`medico/estadisticas/EstadisticasSolicitudesHttpTest.java`**
+- **`medico/estadisticas/ExportadorCsvEstadisticasSolicitudesTest.java`**
+- **`medico/estadisticas/VistaEstadisticasSolicitudesHtmlTest.java`**
 - **`medico/incidencias/IncidenciasControladorTest.java`**
 - **`medico/incidencias/IncidenciasHttpTest.java`**
 - **`medico/incidencias/VistaIncidenciasHtmlTest.java`**

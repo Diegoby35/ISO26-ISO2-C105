@@ -48,6 +48,8 @@ import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasControlador;
 import es.uclm.esi.iso2.cliente.web.medico.agendas.ConsultaAgendasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.consultainformes.ConsultaInformesControlador;
 import es.uclm.esi.iso2.cliente.web.medico.consultainformes.ConsultaInformesHttp;
+import es.uclm.esi.iso2.cliente.web.medico.estadisticas.EstadisticasSolicitudesControlador;
+import es.uclm.esi.iso2.cliente.web.medico.estadisticas.EstadisticasSolicitudesHttp;
 import es.uclm.esi.iso2.cliente.web.medico.incidencias.IncidenciasControlador;
 import es.uclm.esi.iso2.cliente.web.medico.incidencias.IncidenciasHttp;
 import es.uclm.esi.iso2.cliente.web.medico.informes.InformesControlador;
@@ -158,6 +160,7 @@ import es.uclm.esi.iso2.servidor.integracion.pacs.RisPacsSimulado;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaConsultaAgendas;
 import es.uclm.esi.iso2.servidor.medico.agendas.FabricaGestionAgendas;
 import es.uclm.esi.iso2.servidor.medico.consultainformes.FabricaConsultaInformes;
+import es.uclm.esi.iso2.servidor.medico.estadisticas.FabricaEstadisticasSolicitudes;
 import es.uclm.esi.iso2.servidor.medico.incidencias.FabricaRegistroIncidencias;
 import es.uclm.esi.iso2.servidor.medico.informes.FabricaCreacionInformes;
 import es.uclm.esi.iso2.servidor.medico.realizacion.FabricaRegistroRealizacion;
@@ -323,6 +326,8 @@ public final class AplicacionClienteWeb {
      * simulados, D-04): el CU19 pide las imágenes a través de su adaptador del RIS/PACS, que solo llama al sistema
      * si la conexión está activa, y los cambios y los fallos de conexión quedan en el mismo registro de eventos que
      * consulta el administrador en el CU34 (D-50).
+     * El CU22 solo lee las solicitudes, citas, realizaciones, prescripciones y catálogo compartidos para calcular
+     * las estadísticas del médico, sin datos de pacientes, así que no se audita (D-51).
      *
      * @return los temporizadores del CU13, del CU05 y del CU06, ya en marcha, para que quien arranca el servidor los
      *         pare con él
@@ -450,6 +455,10 @@ public final class AplicacionClienteWeb {
                         realizaciones, informes, pacientes, reloj, catalogo,
                         new RisPacsIntegrado(pacsHospital, conexiones, monitorIntegraciones)), auditoria, citas)),
                 ConsultaInformesHttp::atender);
+        // CU22 - Estadísticas de solicitudes del médico: solo lee los datos compartidos, sin datos de pacientes (D-51)
+        registrar(servidor, EstadisticasSolicitudesHttp.RUTA_ESTADISTICAS, new EstadisticasSolicitudesControlador(
+                FabricaEstadisticasSolicitudes.crear(solicitudes, citas, realizaciones, prescripciones, catalogo, reloj)),
+                EstadisticasSolicitudesHttp::atender);
         // CU23 - Dar de alta y modificar datos de los pacientes
         registrar(servidor, PacientesHttp.RUTA_PACIENTES, new PacientesControlador(new GestionPacientesServiceAuditado(
                 FabricaGestionPacientes.crear(pacientes, reloj), auditoria)), PacientesHttp::atender);
