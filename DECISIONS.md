@@ -815,6 +815,17 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Pendiente del equipo:** el canal real del aviso a Admisión (correo interno, la bandeja del sistema de Admisión del hospital, D-04); hoy es simulado. Si el registro pasa a una base de datos, el límite anterior se podrá quitar guardando la incidencia y el aviso pendiente en la misma transacción y enviando el aviso después. Avisar al paciente cuando se cierra su incidencia se podría añadir con el mismo adaptador de envío del CU05 y el CU06, sin cambiar el contrato.
 - **Versión:** `servidor` y `cliente-web` (los dos desde la `1.35.0` del CU22, PR #240, ya integrado) pasan a `1.36.0-SNAPSHOT`.
 
+### D-54 — Más releases y reparto real de la Release 3 (Plan v4)
+
+- **Contexto:** en una revisión en clase la profesora indicó que deberíamos haber hecho más releases. La `v0.2.0` se publicó el 08/12/2026 sin siete CU de la Release 2 (CU02, CU03, CU06, CU10, CU30, CU31 y CU36), que después se integraron en `develop` sin estar en ninguna release. Además, al revisar la planificación se vio que el responsable de varios CU de la Release 3 no coincidía con el de sus issues, y el Plan v3 (D-31) no repartía esos CU. Se acuerda en el grupo del equipo y se recoge en el [Acta nº 07](https://github.com/Diegoby35/ISO26-ISO2-C105/wiki/Acta-de-reuniones#acta-de-reuni%C3%B3n-n%C2%BA-07--seguimiento-de-la-release-2-cambio-de-alcance-y-plan-v4) (12/12/2026, D01 y D02).
+- **Releases:** se añade una release más antes de la entrega, sin cambiar las anteriores:
+  - **`v0.3.0`, 12/12/2026:** los siete CU que no entraron en la `v0.2.0`, el CU22 (PR #240), el CU08 (PR #243 y #244) y la D-52 (cliente web adaptable). La rama `release/0.3.0` la crea Óscar.
+  - **`v1.0.0`, 13/12/2026 o, como muy tarde, 14/12/2026:** el CU09, el CU37 y el CU38, con la iteración N (integración, pruebas y documentación). Es la que se entrega el 15/12/2026.
+  - Ya no hay hueco para más releases intermedias: cada una es una rama `release/x.y.z`, un PR a `main` y la vuelta a `develop` (D-30).
+- **Responsables (los de las issues):** CU08 Carla (en el plan, Diego); CU09 Diego (la issue estaba asignada a Ángel y Diego se lo queda para darle más tiempo); CU22 Óscar (en el plan, Pablo Santillana); CU37 Pablo Menchén (en el plan, Pablo Santillana); CU38 Pablo Santillana. Fin de los tres que faltan: 13/12/2026.
+- **Plan publicado:** apartado 12 de la [Planificación](https://github.com/Diegoby35/ISO26-ISO2-C105/wiki/Planificaci%C3%B3n#12-plan-v4-replanificaci%C3%B3n-del-12122026), con la lista de lo que queda por corregir antes de la entrega. El plan original, el Plan v3 (apartado 10) y el cambio de alcance del cliente móvil (apartado 11, D-52) se mantienen sin cambios.
+- **Versión:** no cambia ningún módulo; es una decisión de planificación, como la D-31.
+
 ## Límites de la línea base
 
 Las decisiones anteriores son una propuesta inicial para revisión del equipo. No constituyen aprobación de requisitos clínicos ni sustituyen las decisiones humanas que se deben justificar en la memoria. Las funcionalidades existentes en el código deben evaluarse frente a los casos de uso y sus contratos antes de considerarse completas.
