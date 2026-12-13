@@ -481,6 +481,26 @@ class InformesOperativosServiceTest {
                     new IncidenciaOperativa(HOY.atTime(9, 10), "SALA-ECO-1", TipoIncidencia.TECNICA,
                             GravedadIncidencia.LEVE)), resultado);
         }
+
+        @Test
+        @DisplayName("VL: las incidencias cuentan por su fecha de registro, no por la de la prueba (revisión de la D-46)")
+        void incidenciasPorFechaDeRegistro() {
+            // Preparar: prueba de hace dos días con la incidencia registrada hoy
+            prueba("P-ANTES", "RX-TORAX", "SALA-RX-1", HOY.minusDays(2).atTime(11, 0), EstadoCita.REALIZADA, "MED-1");
+            incidencias.anadir("P-ANTES", "MED-1", HOY.atTime(8, 0), TipoIncidencia.TECNICA, GravedadIncidencia.GRAVE,
+                    "registrada tarde");
+            // Ejecutar
+            List<IncidenciaOperativa> hoy = informeDeHoy().incidencias();
+            List<IncidenciaOperativa> diaDeLaPrueba = informe(HOY.minusDays(2), HOY.minusDays(2), null, null)
+                    .incidencias();
+            List<IncidenciaOperativa> deOtroMedico = informe(HOY, HOY, "MED-2", null).incidencias();
+            // Comprobar
+            assertAll(
+                    () -> assertEquals(List.of(new IncidenciaOperativa(HOY.atTime(8, 0), "SALA-RX-1",
+                            TipoIncidencia.TECNICA, GravedadIncidencia.GRAVE)), hoy),
+                    () -> assertTrue(diaDeLaPrueba.isEmpty()),
+                    () -> assertTrue(deOtroMedico.isEmpty()));
+        }
     }
 
     @Test
