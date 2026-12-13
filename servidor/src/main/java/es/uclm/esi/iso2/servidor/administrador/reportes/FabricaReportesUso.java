@@ -26,7 +26,7 @@ public final class FabricaReportesUso {
      * Roles de los usuarios ficticios que usan los casos de uso de ejemplo (los del CU33 y los pacientes y
      * médicos de los datos de prueba, D-08).
      */
-    public static final Map<String, Rol> ROLES_DE_EJEMPLO = Map.of(
+    static final Map<String, Rol> ROLES_DE_EJEMPLO = Map.of(
             ADMINISTRADOR_EJEMPLO, Rol.ADMINISTRADOR,
             "ADMVO-1", Rol.ADMINISTRATIVO,
             "MED-1", Rol.MEDICO,
@@ -36,6 +36,14 @@ public final class FabricaReportesUso {
             "PAC-3", Rol.PACIENTE);
 
     private FabricaReportesUso() {
+    }
+
+    /**
+     * Usuarios ficticios de ejemplo y su rol, para otros casos de uso que necesitan contarlos (el CU37, D-56) mientras
+     * no haya un registro compartido de usuarios. Devuelve un mapa inmutable: nadie puede cambiar los datos del CU38.
+     */
+    public static Map<String, Rol> rolesDeEjemplo() {
+        return ROLES_DE_EJEMPLO;
     }
 
     public static IReportesUsoService crear(IControlAccesoAdministrador controlAcceso, IEventoSistemaRepository eventos,

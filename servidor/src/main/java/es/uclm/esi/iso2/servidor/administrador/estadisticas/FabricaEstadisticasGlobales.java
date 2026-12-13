@@ -35,7 +35,7 @@ public final class FabricaEstadisticasGlobales {
         IControlAccesoAdministrador controlAcceso =
                 new ControlAccesoAdministradorEnMemoria(Set.of(ADMINISTRADOR_EJEMPLO));
         return new EstadisticasGlobalesServiceImpl(controlAcceso, solicitudes, citas, catalogo,
-                FabricaReportesUso.ROLES_DE_EJEMPLO, reloj);
+                FabricaReportesUso.rolesDeEjemplo(), reloj);
     }
 
     public static IEstadisticasGlobalesService crearConDatosDeEjemplo() {
