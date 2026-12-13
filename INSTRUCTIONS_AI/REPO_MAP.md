@@ -10,7 +10,6 @@
 - `pom.xml`
 - `INSTRUCTIONS_AI/GUIA_DESARROLLO_CU.md`
 - `INSTRUCTIONS_AI/`
-- `INSTRUCTIONS_AI/Especificacion_CU.md`
 
 ## servidor [main]
 - **`FabricaGestionRoles.java`**
