@@ -122,6 +122,7 @@ class AplicacionClienteWebTest {
             HttpResponse<String> cu34 = get("/actividad?idAdministrador=ADMIN-1");
             HttpResponse<String> cu35 = get("/auditoria");
             HttpResponse<String> cu36 = get("/integraciones?idAdministrador=ADMIN-1");
+            HttpResponse<String> cu37 = get("/estadisticas-globales?idAdministrador=ADMIN-1");
             HttpResponse<String> cu38 = get("/reportes-uso?idAdministrador=ADMIN-1");
             HttpResponse<String> desconocida = get("/desconocida");
             // Comprobar
@@ -155,6 +156,8 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(cu34.body().contains("Credenciales no válidas")),
                     () -> assertTrue(cu35.body().contains("Auditoría de accesos a datos clínicos")),
                     () -> assertTrue(cu36.body().contains("Integración con los sistemas hospitalarios")),
+                    () -> assertTrue(cu37.body().contains("Estadísticas globales del servicio")),
+                    () -> assertTrue(inicio.body().contains("CU37 - Consultar estadísticas globales del servicio")),
                     () -> assertTrue(cu38.body().contains("Ver reporte")),
                     () -> assertEquals(200, cu33.statusCode()),
                     () -> assertEquals(404, desconocida.statusCode()));

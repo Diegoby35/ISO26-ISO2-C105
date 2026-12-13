@@ -26,7 +26,7 @@ public final class FabricaReportesUso {
      * Roles de los usuarios ficticios que usan los casos de uso de ejemplo (los del CU33 y los pacientes y
      * médicos de los datos de prueba, D-08).
      */
-    static final Map<String, Rol> ROLES_DE_EJEMPLO = Map.of(
+    public static final Map<String, Rol> ROLES_DE_EJEMPLO = Map.of(
             ADMINISTRADOR_EJEMPLO, Rol.ADMINISTRADOR,
             "ADMVO-1", Rol.ADMINISTRATIVO,
             "MED-1", Rol.MEDICO,

@@ -35,6 +35,8 @@ import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaControlador
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.configuracion.ConfiguracionControlador;
 import es.uclm.esi.iso2.cliente.web.administrador.configuracion.ConfiguracionHttp;
+import es.uclm.esi.iso2.cliente.web.administrador.estadisticas.EstadisticasGlobalesControlador;
+import es.uclm.esi.iso2.cliente.web.administrador.estadisticas.EstadisticasGlobalesHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.integraciones.IntegracionesControlador;
 import es.uclm.esi.iso2.cliente.web.administrador.integraciones.IntegracionesHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.reportes.ReportesUsoControlador;
@@ -103,6 +105,7 @@ import es.uclm.esi.iso2.servidor.actividad.IRegistroActividad;
 import es.uclm.esi.iso2.servidor.actividad.RegistroActividad;
 import es.uclm.esi.iso2.servidor.administrador.integraciones.FabricaIntegraciones;
 import es.uclm.esi.iso2.servidor.administrador.reportes.FabricaReportesUso;
+import es.uclm.esi.iso2.servidor.administrador.estadisticas.FabricaEstadisticasGlobales;
 import es.uclm.esi.iso2.servidor.integracion.ConexionesRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.integracion.IConexionesRepository;
 import es.uclm.esi.iso2.servidor.integracion.MonitorIntegraciones;
@@ -510,6 +513,10 @@ public final class AplicacionClienteWeb {
         registrar(servidor, IntegracionesHttp.RUTA_INTEGRACIONES, new IntegracionesControlador(
                 FabricaIntegraciones.crearConDatosDeEjemplo(conexiones, new SistemasHospitalariosSimulados(),
                         monitorIntegraciones, registroActividad)), IntegracionesHttp::atender);
+        // CU37 - Estadísticas globales, sobre las solicitudes y citas compartidas con los demás casos de uso
+        registrar(servidor, EstadisticasGlobalesHttp.RUTA_ESTADISTICAS, new EstadisticasGlobalesControlador(
+                FabricaEstadisticasGlobales.crear(solicitudes, citas, catalogo, reloj)),
+                EstadisticasGlobalesHttp::atender);
         // CU38 - Reportes de uso: lee los mismos registros que el CU34 y el CU35 y deja en el del CU34 cada generación
         registrar(servidor, ReportesUsoHttp.RUTA_REPORTES, new ReportesUsoControlador(FabricaReportesUso
                 .crearConDatosDeEjemplo(eventosSistema, accesos, registroActividad, reloj), reloj),

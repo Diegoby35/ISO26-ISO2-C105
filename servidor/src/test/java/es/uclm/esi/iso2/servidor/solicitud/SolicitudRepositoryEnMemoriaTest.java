@@ -99,6 +99,20 @@ class SolicitudRepositoryEnMemoriaTest {
     }
 
     @Test
+    @DisplayName("obtenerTodas incluye solicitudes de todos los estados y devuelve una lista inmutable")
+    void obtieneTodasLasSolicitudes() {
+        repositorio.guardar(solicitud("SOL-1", EstadoSolicitud.PENDIENTE));
+        repositorio.guardar(solicitud("SOL-2", EstadoSolicitud.REALIZADA));
+
+        List<SolicitudPruebaDiagnostica> todas = repositorio.obtenerTodas();
+
+        assertEquals(2, todas.size());
+        assertTrue(todas.stream().anyMatch(s -> s.estado() == EstadoSolicitud.PENDIENTE));
+        assertTrue(todas.stream().anyMatch(s -> s.estado() == EstadoSolicitud.REALIZADA));
+        assertThrows(UnsupportedOperationException.class, todas::clear);
+    }
+
+    @Test
     @DisplayName("buscarPorMedico solo devuelve las solicitudes de ese médico prescriptor")
     void porMedico() {
         repositorio.guardar(solicitud("SOL-1", EstadoSolicitud.PENDIENTE));

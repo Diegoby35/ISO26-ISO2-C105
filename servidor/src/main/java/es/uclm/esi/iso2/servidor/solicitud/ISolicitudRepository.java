@@ -19,4 +19,7 @@ public interface ISolicitudRepository {
     List<SolicitudPruebaDiagnostica> buscarPorPaciente(String idPaciente);
 
     List<SolicitudPruebaDiagnostica> buscarPorMedico(String idMedicoPrescriptor);
+
+    /** Todas las solicitudes registradas, para consultas globales agregadas. */
+    List<SolicitudPruebaDiagnostica> obtenerTodas();
 }

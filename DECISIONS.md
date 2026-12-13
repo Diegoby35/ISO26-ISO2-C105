@@ -852,6 +852,16 @@ El proceso se guiará por el Proceso Unificado de Desarrollo (PUD): dirigido por
 - **Pendiente del equipo:** que el directorio de roles salga del CU33 cuando haya un registro de usuarios compartido (hoy el CU33 solo ofrece la búsqueda con permisos del administrador); y si gerencia quiere el reporte programado (por ejemplo, el día 1 de cada mes), se podría generar con un temporizador como el del CU13 sin cambiar el contrato.
 - **Versión:** `servidor` y `cliente-web` pasan de la `1.36.0` (la de la `v0.3.0`) a `1.37.0-SNAPSHOT`.
 
+### D-56 — Estadísticas globales del servicio (CU37)
+
+- **Numeración y versión:** siguiente decisión disponible tras la D-55; `servidor` y `cliente-web` pasan de `1.37.0` a `1.38.0-SNAPSHOT`.
+- **Alcance:** panel de solo lectura para el administrador con usuarios por rol, solicitudes y citas por estado, tendencia mensual y solicitudes por tipo/modalidad. No incluye detalle de pacientes, identificadores ni contenido clínico.
+- **Datos y periodos:** calcula bajo demanda sobre los repositorios compartidos de solicitudes, citas y catálogo. Los recuentos por estado abarcan todo el histórico; la tendencia y la distribución por tipo abarcan los últimos doce meses naturales, desde el primer día del mes de hace once meses hasta hoy, con el mes actual parcial. Las solicitudes se agrupan por fecha de solicitud y las citas por fecha de cita; las fechas futuras no cuentan en la tendencia. La lista del repositorio de solicitudes se expone mediante `obtenerTodas()` para permitir la agregación de todos los médicos.
+- **Usuarios por rol:** reutiliza el directorio ficticio `ROLES_DE_EJEMPLO` del CU38 (D-55), que incluye a los pacientes, médicos, administrativos y administradores de ejemplo. Hasta que exista un registro compartido de usuarios, como ya advierte la D-55, estos recuentos representan esos usuarios conocidos y no una gestión dinámica de cuentas.
+- **Seguridad y rendimiento:** comprueba primero el permiso de administrador. El cálculo es síncrono porque opera en memoria y sobre doce meses; si el volumen real lo requiere, podrá sustituirse por cálculo asíncrono sin cambiar la pantalla. No se registran datos individuales ni se añade una traza clínica, en línea con el CU22 (D-51).
+- **Visualización:** el cliente web representa barras y tendencia mediante controles HTML `<progress>` accesibles, sin JavaScript ni dependencias nuevas.
+- **Contrato:** paquete `es.uclm.esi.iso2.servidor.administrador.estadisticas`, con `IEstadisticasGlobalesService`, `EstadisticasGlobalesServiceImpl`, `ResultadoEstadisticasGlobales` y `FabricaEstadisticasGlobales`. La pantalla se integra en `cliente.web.administrador.estadisticas` en `/estadisticas-globales` y utiliza los repositorios compartidos de la aplicación.
+
 ## Límites de la línea base
 
 Las decisiones anteriores son una propuesta inicial para revisión del equipo. No constituyen aprobación de requisitos clínicos ni sustituyen las decisiones humanas que se deben justificar en la memoria. Las funcionalidades existentes en el código deben evaluarse frente a los casos de uso y sus contratos antes de considerarse completas.
