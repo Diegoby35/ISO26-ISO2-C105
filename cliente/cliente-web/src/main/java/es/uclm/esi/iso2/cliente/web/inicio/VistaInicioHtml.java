@@ -36,6 +36,7 @@ import es.uclm.esi.iso2.cliente.web.medico.solicitudes.VistaGestionSolicitudesHt
 import es.uclm.esi.iso2.cliente.web.paciente.notificaciones.VistaNotificacionesHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.cancelaciones.VistaCancelacionesPacienteHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.citas.VistaCitasPacienteHtml;
+import es.uclm.esi.iso2.cliente.web.paciente.encuestas.VistaEncuestasHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.cambios.VistaCambiosCitasHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.confirmaciones.VistaConfirmacionCitasHtml;
 import es.uclm.esi.iso2.cliente.web.paciente.historial.VistaHistorialPruebasHtml;
@@ -83,6 +84,8 @@ public final class VistaInicioHtml {
                                         "CU07 - Consultar mi historial de pruebas realizadas")
                                 + enlace(VistaIncidenciasPacienteHtml.enlaceIncidencias(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
                                         "CU08 - Comunicar una incidencia")
+                                + enlace(VistaEncuestasHtml.enlaceEncuestas(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
+                                        "CU09 - Valorar mis pruebas realizadas")
                                 + enlace(VistaPlanSeguimientoHtml.enlacePlan(FabricaHistorialPruebas.PACIENTE_EJEMPLO),
                                         "CU10 - Consultar mis pruebas de seguimiento y revisiones periódicas"))
                 + seccion("Médico (" + medico + ", " + FabricaGestionAgendas.OTRO_MEDICO_EJEMPLO + ")",

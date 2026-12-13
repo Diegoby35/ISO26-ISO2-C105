@@ -74,6 +74,8 @@ import es.uclm.esi.iso2.cliente.web.paciente.cancelaciones.CancelacionesPaciente
 import es.uclm.esi.iso2.cliente.web.paciente.cancelaciones.CancelacionesPacienteHttp;
 import es.uclm.esi.iso2.cliente.web.paciente.citas.CitasPacienteControlador;
 import es.uclm.esi.iso2.cliente.web.paciente.citas.CitasPacienteHttp;
+import es.uclm.esi.iso2.cliente.web.paciente.encuestas.EncuestasControlador;
+import es.uclm.esi.iso2.cliente.web.paciente.encuestas.EncuestasHttp;
 import es.uclm.esi.iso2.cliente.web.paciente.cambios.CambiosCitasControlador;
 import es.uclm.esi.iso2.cliente.web.paciente.cambios.CambiosCitasHttp;
 import es.uclm.esi.iso2.cliente.web.paciente.confirmaciones.ConfirmacionCitasControlador;
@@ -122,6 +124,7 @@ import es.uclm.esi.iso2.servidor.auditoria.IAuditoriaClinica;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.BajaPacientesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CancelacionCitasPacienteServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.ConfirmacionCitasServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.EncuestaSatisfaccionServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.SolicitudCambioCitasServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.ConsultaCitasPacienteServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CancelacionCitasServiceAuditado;
@@ -181,6 +184,8 @@ import es.uclm.esi.iso2.servidor.paciente.notificaciones.NotificacionRecordatori
 import es.uclm.esi.iso2.servidor.paciente.notificaciones.TemporizadorRecordatoriosCitas;
 import es.uclm.esi.iso2.servidor.paciente.cancelaciones.FabricaCancelacionCitasPaciente;
 import es.uclm.esi.iso2.servidor.paciente.citas.FabricaConsultaCitasPaciente;
+import es.uclm.esi.iso2.servidor.paciente.encuestas.EncuestaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.paciente.encuestas.FabricaEncuestaSatisfaccion;
 import es.uclm.esi.iso2.servidor.paciente.cambios.FabricaSolicitudCambioCitas;
 import es.uclm.esi.iso2.servidor.paciente.cambios.SolicitudCambioRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.paciente.confirmaciones.ConfirmacionCitaRepositoryEnMemoria;
@@ -334,6 +339,9 @@ public final class AplicacionClienteWeb {
      * consulta el administrador en el CU34 (D-50).
      * El CU22 solo lee las solicitudes, citas, realizaciones, prescripciones y catálogo compartidos para calcular
      * las estadísticas del médico, sin datos de pacientes, así que no se audita (D-51).
+     * El CU09 deja al paciente valorar las pruebas que se le han realizado (las que registra el CU20 y ve en el CU07),
+     * con las mismas citas, solicitudes, realizaciones, fichas y catálogo, y guarda las respuestas en su propio
+     * registro, una por prueba; se audita con su decorador (D-57).
      *
      * @return los temporizadores del CU13, del CU05 y del CU06, ya en marcha, para que quien arranca el servidor los
      *         pare con él
@@ -410,6 +418,11 @@ public final class AplicacionClienteWeb {
                 new GestionIncidenciasPacienteServiceAuditado(FabricaGestionIncidenciasPaciente.crearConDatosDeEjemplo(
                         citas, incidenciasPacientes, reloj), auditoria, incidenciasPacientes)),
                 IncidenciasAdmisionHttp::atender);
+        // CU09 - Encuesta de satisfacción de las pruebas realizadas, sobre los datos compartidos y auditada
+        registrar(servidor, EncuestasHttp.RUTA_ENCUESTAS, new EncuestasControlador(
+                new EncuestaSatisfaccionServiceAuditado(FabricaEncuestaSatisfaccion.crearConDatosDeEjemplo(citas,
+                        solicitudes, realizaciones, new EncuestaRepositoryEnMemoria(), pacientes, catalogo, reloj),
+                        auditoria, citas)), EncuestasHttp::atender);
         // CU10 - Acceso a información sobre pruebas de seguimiento, sobre las prescripciones del CU12 y auditado
         registrar(servidor, PlanSeguimientoHttp.RUTA_PLAN_SEGUIMIENTO, new PlanSeguimientoControlador(
                 new PlanSeguimientoServiceAuditado(FabricaPlanSeguimiento.crearConDatosDeEjemplo(prescripciones,

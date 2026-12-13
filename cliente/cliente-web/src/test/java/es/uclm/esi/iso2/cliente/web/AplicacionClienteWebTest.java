@@ -101,6 +101,7 @@ class AplicacionClienteWebTest {
             HttpResponse<String> cu04 = get("/cancelar-citas");
             HttpResponse<String> cu07 = get("/historial-pruebas");
             HttpResponse<String> cu08Paciente = get("/incidencias-paciente");
+            HttpResponse<String> cu09 = get("/encuestas");
             HttpResponse<String> cu08Admision = get("/incidencias-admision");
             HttpResponse<String> cu11 = get("/solicitudes");
             HttpResponse<String> cu14 = get("/mis-solicitudes?idMedico=MED-1");
@@ -134,6 +135,7 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(cu04.body().contains("Cancelar una cita")),
                     () -> assertTrue(cu07.body().contains("Mi historial de pruebas")),
                     () -> assertTrue(cu08Paciente.body().contains("Comunicar una incidencia")),
+                    () -> assertTrue(cu09.body().contains("Valorar mis pruebas")),
                     () -> assertTrue(cu08Admision.body().contains("Incidencias comunicadas por los pacientes")),
                     () -> assertTrue(cu11.body().contains("Solicitar prueba diagnóstica")),
                     () -> assertTrue(cu14.body().contains("Mis solicitudes de pruebas")),
@@ -476,6 +478,22 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(pedida.contains("Su solicitud de cambio ha quedado registrada")),
                     () -> assertEquals(numero(antes, "Próximas citas"), numero(despues, "Próximas citas")),
                     () -> assertTrue(auditoria.contains("<td>PAC-3</td><td>CU03</td><td>CREAR</td><td>CITA</td>")));
+        }
+
+        @Test
+        @DisplayName("el paciente valora una prueba que ve en su historial (CU07), solo una vez, y queda en la auditoría (CU35)")
+        void encuestaDeUnaPruebaDelHistorialYAuditada() throws IOException, InterruptedException {
+            // Ejecutar: PAC-3 valora la radiografía del CU07 (CITA-CU07-1) e intenta valorarla otra vez
+            String antes = get("/encuestas?idPaciente=PAC-3").body();
+            String primera = post("/encuestas/responder", "idPaciente=PAC-3&idPrueba=CITA-CU07-1&puntuacion=4").body();
+            String segunda = post("/encuestas/responder", "idPaciente=PAC-3&idPrueba=CITA-CU07-1&puntuacion=1").body();
+            String auditoria = get("/auditoria?idAdministrador=ADMIN-1&idPaciente=PAC-3").body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(antes.contains("name=\"idPrueba\" value=\"CITA-CU07-1\"")),
+                    () -> assertTrue(primera.contains("Gracias por su valoración")),
+                    () -> assertTrue(segunda.contains("solo se admite una respuesta por prueba")),
+                    () -> assertTrue(auditoria.contains("<td>PAC-3</td><td>CU09</td><td>CREAR</td><td>CITA</td>")));
         }
 
         /** Citas que la pantalla del CU01 muestra como confirmadas. */
