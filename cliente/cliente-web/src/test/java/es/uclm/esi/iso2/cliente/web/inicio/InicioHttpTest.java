@@ -61,6 +61,7 @@ class InicioHttpTest {
                 () -> assertTrue(html.contains("href=\"/informes-operativos?idAdministrativo=ADMVO-1\"")),
                 () -> assertTrue(html.contains("href=\"/configuracion?idAdministrador=ADMIN-1\"")),
                 () -> assertTrue(html.contains("href=\"/roles?idAdministrador=ADMIN-1\"")),
+                () -> assertTrue(html.contains("href=\"/reportes-uso?idAdministrador=ADMIN-1\"")),
                 () -> assertTrue(html.contains("href=\"/auditoria?idAdministrador=ADMIN-1&amp;idPaciente=PAC-1\"")));
     }
 

@@ -37,6 +37,8 @@ import es.uclm.esi.iso2.cliente.web.administrador.configuracion.ConfiguracionCon
 import es.uclm.esi.iso2.cliente.web.administrador.configuracion.ConfiguracionHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.integraciones.IntegracionesControlador;
 import es.uclm.esi.iso2.cliente.web.administrador.integraciones.IntegracionesHttp;
+import es.uclm.esi.iso2.cliente.web.administrador.reportes.ReportesUsoControlador;
+import es.uclm.esi.iso2.cliente.web.administrador.reportes.ReportesUsoHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesControlador;
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
 import es.uclm.esi.iso2.cliente.web.comun.AtencionHttp;
@@ -100,6 +102,7 @@ import es.uclm.esi.iso2.servidor.actividad.IEventoSistemaRepository;
 import es.uclm.esi.iso2.servidor.actividad.IRegistroActividad;
 import es.uclm.esi.iso2.servidor.actividad.RegistroActividad;
 import es.uclm.esi.iso2.servidor.administrador.integraciones.FabricaIntegraciones;
+import es.uclm.esi.iso2.servidor.administrador.reportes.FabricaReportesUso;
 import es.uclm.esi.iso2.servidor.integracion.ConexionesRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.integracion.IConexionesRepository;
 import es.uclm.esi.iso2.servidor.integracion.MonitorIntegraciones;
@@ -507,6 +510,10 @@ public final class AplicacionClienteWeb {
         registrar(servidor, IntegracionesHttp.RUTA_INTEGRACIONES, new IntegracionesControlador(
                 FabricaIntegraciones.crearConDatosDeEjemplo(conexiones, new SistemasHospitalariosSimulados(),
                         monitorIntegraciones, registroActividad)), IntegracionesHttp::atender);
+        // CU38 - Reportes de uso: lee los mismos registros que el CU34 y el CU35 y deja en el del CU34 cada generación
+        registrar(servidor, ReportesUsoHttp.RUTA_REPORTES, new ReportesUsoControlador(FabricaReportesUso
+                .crearConDatosDeEjemplo(eventosSistema, accesos, registroActividad, reloj), reloj),
+                ReportesUsoHttp::atender);
         // El temporizador del CU06 se arranca al final, cuando ya están todos los informes de los datos de ejemplo
         return new Temporizadores(temporizador, recordatorios, arrancarAvisosInformes(avisosInformes));
     }

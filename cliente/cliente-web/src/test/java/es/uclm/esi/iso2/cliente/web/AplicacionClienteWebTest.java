@@ -122,6 +122,7 @@ class AplicacionClienteWebTest {
             HttpResponse<String> cu34 = get("/actividad?idAdministrador=ADMIN-1");
             HttpResponse<String> cu35 = get("/auditoria");
             HttpResponse<String> cu36 = get("/integraciones?idAdministrador=ADMIN-1");
+            HttpResponse<String> cu38 = get("/reportes-uso?idAdministrador=ADMIN-1");
             HttpResponse<String> desconocida = get("/desconocida");
             // Comprobar
             assertAll(
@@ -154,6 +155,7 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(cu34.body().contains("Credenciales no válidas")),
                     () -> assertTrue(cu35.body().contains("Auditoría de accesos a datos clínicos")),
                     () -> assertTrue(cu36.body().contains("Integración con los sistemas hospitalarios")),
+                    () -> assertTrue(cu38.body().contains("Ver reporte")),
                     () -> assertEquals(200, cu33.statusCode()),
                     () -> assertEquals(404, desconocida.statusCode()));
         }
@@ -382,6 +384,30 @@ class AplicacionClienteWebTest {
                     () -> assertTrue(csv.headers().firstValue("Content-Type").orElse("").startsWith("text/csv")),
                     () -> assertTrue(csv.body().contains("Carga por médico")),
                     () -> assertFalse(csv.body().contains("PAC-")));
+        }
+
+        @Test
+        @DisplayName("el reporte de uso (CU38) agrega la actividad del CU34 y del CU35, se descarga y queda en la auditoría")
+        void reporteDeUsoCompartidoYAuditado() throws IOException, InterruptedException {
+            // Ejecutar: del 1 al 15/11/2026 (los datos de ejemplo del CU34 y el CU35 son de los días anteriores al 16/11)
+            String filtros = "?idAdministrador=ADMIN-1&periodo=personalizado&desde=2026-11-01&hasta=2026-11-15";
+            String reporte = get("/reportes-uso" + filtros).body();
+            HttpResponse<String> csv = get("/reportes-uso/descargar" + filtros + "&formato=csv");
+            HttpResponse<String> pdf = get("/reportes-uso/descargar" + filtros + "&formato=pdf");
+            String auditoria = get("/actividad?idAdministrador=ADMIN-1&tipo=GENERACION_REPORTE").body();
+            // Comprobar
+            assertAll(
+                    () -> assertTrue(reporte.contains("Uso por tipo de usuario")),
+                    () -> assertTrue(reporte.contains("<td>CU11</td>")),
+                    () -> assertTrue(reporte.contains("<td>CU33</td>")),
+                    () -> assertFalse(reporte.contains("PAC-")),
+                    () -> assertFalse(reporte.contains("MED-")),
+                    () -> assertTrue(csv.headers().firstValue("Content-Type").orElse("").startsWith("text/csv")),
+                    () -> assertTrue(csv.body().contains("Uso por caso de uso")),
+                    () -> assertEquals("application/pdf", pdf.headers().firstValue("Content-Type").orElse("")),
+                    () -> assertTrue(pdf.body().startsWith("%PDF-1.4")),
+                    () -> assertTrue(auditoria.contains("CU38")),
+                    () -> assertTrue(auditoria.contains("descargado en PDF")));
         }
 
         @Test
