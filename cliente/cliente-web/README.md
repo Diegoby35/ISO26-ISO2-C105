@@ -38,6 +38,18 @@ Pedir un cambio no cambia la cita: la petición queda pendiente para que la revi
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/cambiar-citas?idPaciente=PAC-3> (también desde el menú del paciente). Para probarlo: pulsar «Pedir cambio» en una cita, escribir el motivo y una o varias opciones y enviar; enviar sin opciones o con un día de hoy (error de datos); ver que la cita sigue igual en `/mis-citas?idPaciente=PAC-3` (CU01). Un usuario que no sea paciente (por ejemplo `MED-1`) se rechaza por permisos.
 
+## CU09 - Responder encuesta de satisfacción
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.encuestas` (actor paciente, funcionalidad encuestas), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
+
+- **Vista:** `VistaEncuestasHtml` genera el acceso, un formulario por cada prueba realizada sin valorar (puntuación de 1 a 5 y comentario opcional) y la tabla de las pruebas ya valoradas con su respuesta.
+- **Controlador:** `EncuestasControlador` llama al contrato del servidor (`IEncuestaSatisfaccionService`).
+- **HTTP:** `EncuestasHttp` atiende `GET /encuestas` y `POST /encuestas/responder` (un GET a esta última no registra nada).
+
+Solo se valoran las pruebas diagnósticas realizadas (las mismas que el historial del CU07), no las consultas, y cada prueba una sola vez (D-57). Cada prueba mostrada y cada respuesta quedan en la auditoría del CU35.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/encuestas?idPaciente=PAC-3> (también desde el menú del paciente). Para probarlo: puntuar una prueba con o sin comentario; enviar sin puntuación (error de datos); volver a valorar una prueba ya valorada (no se admite). Un usuario que no sea paciente (por ejemplo `MED-1`) se rechaza por permisos.
+
 ## CU10 - Pruebas de seguimiento y revisiones periódicas
 
 MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.seguimiento` (D-44):

@@ -380,6 +380,29 @@
     - L27: `R e s u l t a d o C o n f i g u r a c i o n g u a r d a r T i p o P r u e b a ( S t r i n g i d A d m ...`
     - L36: `R e s u l t a d o C o n f i g u r a c i o n g u a r d a r H o r a r i o C i t a c i o n ( S t r i n g ...`
 - **`administrador/configuracion/ResultadoConfiguracion.java`**
+- **`administrador/estadisticas/EstadisticasGlobalesServiceImpl.java`**
+    - L42: `p u b l i c E s t a d i s t i c a s G l o b a l e s S e r v i c e I m p l ( I C o n t r o l A c c e s ...`
+    - L54: `p u b l i c R e s u l t a d o E s t a d i s t i c a s G l o b a l e s c o n s u l t a r E s t a d i s ...`
+    - L74: `p r i v a t e L i s t < U s u a r i o s P o r R o l > u s u a r i o s P o r R o l ( )`
+    - L87: `p r i v a t e s t a t i c L i s t < S o l i c i t u d e s P o r E s t a d o > s o l i c i t u d e s P ...`
+    - L96: `p r i v a t e s t a t i c L i s t < C i t a s P o r E s t a d o > c i t a s P o r E s t a d o ( L i s ...`
+    - L105: `p r i v a t e s t a t i c L i s t < T e n d e n c i a M e n s u a l > t e n d e n c i a ( L i s t < S ...`
+    - L125: `p r i v a t e L i s t < U s o T i p o P r u e b a > u s o P o r T i p o ( L i s t < S o l i c i t u d ...`
+    - L144: `p r i v a t e s t a t i c b o o l e a n d e n t r o D e l P e r i o d o ( L o c a l D a t e f e c h a ...`
+    - L148: `p r i v a t e s t a t i c i n t p o r c e n t a j e ( i n t c a n t i d a d , i n t m a x i m o )`
+- **`administrador/estadisticas/FabricaEstadisticasGlobales.java`**
+    - L30: `p r i v a t e F a b r i c a E s t a d i s t i c a s G l o b a l e s ( )`
+    - L33: `p u b l i c s t a t i c I E s t a d i s t i c a s G l o b a l e s S e r v i c e c r e a r ( I S o l i ...`
+    - L41: `p u b l i c s t a t i c I E s t a d i s t i c a s G l o b a l e s S e r v i c e c r e a r C o n D a t ...`
+    - L45: `p u b l i c s t a t i c I E s t a d i s t i c a s G l o b a l e s S e r v i c e c r e a r C o n D a t ...`
+- **`administrador/estadisticas/IEstadisticasGlobalesService.java`**
+    - L6: `R e s u l t a d o E s t a d i s t i c a s G l o b a l e s c o n s u l t a r E s t a d i s t i c a s ( ...`
+- **`administrador/estadisticas/ResultadoEstadisticasGlobales.java`**
+    - L32: `p u b l i c r e c o r d U s u a r i o s P o r R o l ( R o l r o l , i n t c a n t i d a d , i n t p o ...`
+    - L35: `p u b l i c r e c o r d S o l i c i t u d e s P o r E s t a d o ( E s t a d o S o l i c i t u d e s t ...`
+    - L38: `p u b l i c r e c o r d C i t a s P o r E s t a d o ( E s t a d o C i t a e s t a d o , i n t c a n t ...`
+    - L41: `p u b l i c r e c o r d T e n d e n c i a M e n s u a l ( L o c a l D a t e m e s , i n t s o l i c i ...`
+    - L45: `p u b l i c r e c o r d U s o T i p o P r u e b a ( S t r i n g c o d i g o , S t r i n g n o m b r e ...`
 - **`administrador/integraciones/DatosConexion.java`**
 - **`administrador/integraciones/EstadoIntegracion.java`**
 - **`administrador/integraciones/FabricaIntegraciones.java`**
@@ -440,9 +463,10 @@
     - L76: `p r i v a t e s t a t i c S t r i n g c o l u m n a s ( O b j e c t p r i m e r a , O b j e c t . . . ...`
 - **`administrador/reportes/FabricaReportesUso.java`**
     - L38: `p r i v a t e F a b r i c a R e p o r t e s U s o ( )`
-    - L41: `p u b l i c s t a t i c I R e p o r t e s U s o S e r v i c e c r e a r ( I C o n t r o l A c c e s o ...`
-    - L48: `p u b l i c s t a t i c I R e p o r t e s U s o S e r v i c e c r e a r C o n D a t o s D e E j e m p ...`
+    - L45: `p u b l i c s t a t i c M a p < S t r i n g , R o l > r o l e s D e E j e m p l o ( )`
+    - L49: `p u b l i c s t a t i c I R e p o r t e s U s o S e r v i c e c r e a r ( I C o n t r o l A c c e s o ...`
     - L56: `p u b l i c s t a t i c I R e p o r t e s U s o S e r v i c e c r e a r C o n D a t o s D e E j e m p ...`
+    - L64: `p u b l i c s t a t i c I R e p o r t e s U s o S e r v i c e c r e a r C o n D a t o s D e E j e m p ...`
 - **`administrador/reportes/FormatoReporte.java`**
     - L5: `C S V ( " , " ) , P D F ( " , " )`
     - L11: `F o r m a t o R e p o r t e ( S t r i n g t i p o M i m e , S t r i n g e x t e n s i o n )`
@@ -623,6 +647,11 @@
     - L125: `p r i v a t e S t r i n g p a c i e n t e D e ( S t r i n g i d C i t a )`
     - L130: `p r i v a t e v o i d r e g i s t r a r C o n s u l t a ( S t r i n g i d M e d i c o , S t r i n g i ...`
     - L140: `p r i v a t e v o i d r e g i s t r a r ( S t r i n g i d M e d i c o , S t r i n g i d P a c i e n t ...`
+- **`auditoria/integracion/EncuestaSatisfaccionServiceAuditado.java`**
+    - L31: `p u b l i c E n c u e s t a S a t i s f a c c i o n S e r v i c e A u d i t a d o ( I E n c u e s t a ...`
+    - L39: `p u b l i c R e s u l t a d o E n c u e s t a s c o n s u l t a r E n c u e s t a s ( S t r i n g i d ...`
+    - L55: `p u b l i c R e s u l t a d o R e s p u e s t a E n c u e s t a r e s p o n d e r ( S t r i n g i d P ...`
+    - L71: `p r i v a t e v o i d r e g i s t r a r ( S t r i n g i d U s u a r i o , S t r i n g i d P a c i e n ...`
 - **`auditoria/integracion/GeneracionCitasSeguimientoServiceAuditado.java`**
     - L27: `p u b l i c G e n e r a c i o n C i t a s S e g u i m i e n t o S e r v i c e A u d i t a d o ( I G e ...`
     - L34: `p u b l i c R e s u l t a d o G e n e r a c i o n S e g u i m i e n t o g e n e r a r N e c e s i d a ...`
@@ -1442,6 +1471,42 @@
     - L21: `p u b l i c L i s t < C i t a C o n f i r m a b l e > p o r C o n f i r m a r ( )`
     - L26: `p u b l i c L i s t < C i t a C o n f i r m a b l e > c o n f i r m a d a s ( )`
 - **`paciente/confirmaciones/ResultadoConfirmacion.java`**
+- **`paciente/encuestas/DatosEncuesta.java`**
+- **`paciente/encuestas/EncuestaRepositoryEnMemoria.java`**
+    - L17: `p u b l i c s y n c h r o n i z e d E n c u e s t a S a t i s f a c c i o n a n a d i r ( E n c u e s ...`
+    - L27: `p u b l i c O p t i o n a l < E n c u e s t a S a t i s f a c c i o n > b u s c a r P o r P r u e b a ...`
+    - L36: `p u b l i c L i s t < E n c u e s t a S a t i s f a c c i o n > b u s c a r P o r P a c i e n t e ( S ...`
+    - L49: `p u b l i c L i s t < E n c u e s t a S a t i s f a c c i o n > o b t e n e r T o d a s ( )`
+- **`paciente/encuestas/EncuestaSatisfaccion.java`**
+- **`paciente/encuestas/EncuestaSatisfaccionServiceImpl.java`**
+    - L51: `p u b l i c E n c u e s t a S a t i s f a c c i o n S e r v i c e I m p l ( I C o n t r o l A c c e s ...`
+    - L65: `p u b l i c R e s u l t a d o E n c u e s t a s c o n s u l t a r E n c u e s t a s ( S t r i n g i d ...`
+    - L77: `p u b l i c R e s u l t a d o R e s p u e s t a E n c u e s t a r e s p o n d e r ( S t r i n g i d P ...`
+    - L122: `p r i v a t e P r u e b a E n c u e s t a r e s u m e n ( C i t a c i t a , E n c u e s t a S a t i s ...`
+    - L129: `p r i v a t e S t r i n g t i p o D e P r u e b a ( C i t a c i t a )`
+    - L137: `p r i v a t e L o c a l D a t e T i m e f e c h a R e a l i z a c i o n ( C i t a c i t a )`
+    - L142: `p r i v a t e s t a t i c b o o l e a n e s P r u e b a R e a l i z a d a ( C i t a c i t a )`
+    - L146: `p r i v a t e v o i d a u t o r i z a r ( S t r i n g i d P a c i e n t e )`
+- **`paciente/encuestas/FabricaEncuestaSatisfaccion.java`**
+    - L50: `p r i v a t e F a b r i c a E n c u e s t a S a t i s f a c c i o n ( )`
+    - L53: `p u b l i c s t a t i c I E n c u e s t a S a t i s f a c c i o n S e r v i c e c r e a r C o n D a t ...`
+    - L64: `p u b l i c s t a t i c I E n c u e s t a S a t i s f a c c i o n S e r v i c e c r e a r C o n D a t ...`
+    - L89: `p r i v a t e s t a t i c v o i d p r u e b a R e a l i z a d a ( I C i t a R e p o s i t o r y c i t ...`
+    - L99: `p r i v a t e s t a t i c S o l i c i t u d P r u e b a D i a g n o s t i c a s o l i c i t u d ( S t ...`
+- **`paciente/encuestas/IEncuestaRepository.java`**
+    - L17: `E n c u e s t a S a t i s f a c c i o n a n a d i r ( E n c u e s t a S a t i s f a c c i o n e n c u ...`
+    - L20: `O p t i o n a l < E n c u e s t a S a t i s f a c c i o n > b u s c a r P o r P r u e b a ( S t r i n ...`
+    - L23: `L i s t < E n c u e s t a S a t i s f a c c i o n > b u s c a r P o r P a c i e n t e ( S t r i n g i ...`
+    - L26: `L i s t < E n c u e s t a S a t i s f a c c i o n > o b t e n e r T o d a s ( )`
+- **`paciente/encuestas/IEncuestaSatisfaccionService.java`**
+    - L21: `R e s u l t a d o E n c u e s t a s c o n s u l t a r E n c u e s t a s ( S t r i n g i d P a c i e n ...`
+    - L30: `R e s u l t a d o R e s p u e s t a E n c u e s t a r e s p o n d e r ( S t r i n g i d P a c i e n t ...`
+- **`paciente/encuestas/PruebaEncuesta.java`**
+    - L32: `p u b l i c b o o l e a n r e s p o n d i d a ( )`
+- **`paciente/encuestas/ResultadoEncuestas.java`**
+    - L20: `p u b l i c L i s t < P r u e b a E n c u e s t a > p o r R e s p o n d e r ( )`
+    - L25: `p u b l i c L i s t < P r u e b a E n c u e s t a > r e s p o n d i d a s ( )`
+- **`paciente/encuestas/ResultadoRespuestaEncuesta.java`**
 - **`paciente/historial/FabricaHistorialPruebas.java`**
     - L59: `p r i v a t e F a b r i c a H i s t o r i a l P r u e b a s ( )`
     - L62: `p u b l i c s t a t i c I H i s t o r i a l P r u e b a s S e r v i c e c r e a r C o n D a t o s D e ...`
@@ -1607,6 +1672,7 @@
     - L17: `L i s t < S o l i c i t u d P r u e b a D i a g n o s t i c a > b u s c a r P e n d i e n t e s ( )`
     - L19: `L i s t < S o l i c i t u d P r u e b a D i a g n o s t i c a > b u s c a r P o r P a c i e n t e ( S ...`
     - L21: `L i s t < S o l i c i t u d P r u e b a D i a g n o s t i c a > b u s c a r P o r M e d i c o ( S t r ...`
+    - L24: `L i s t < S o l i c i t u d P r u e b a D i a g n o s t i c a > o b t e n e r T o d a s ( )`
 - **`solicitud/Prioridad.java`**
 - **`solicitud/SolicitudPruebaDiagnostica.java`**
     - L22: `p u b l i c S o l i c i t u d P r u e b a D i a g n o s t i c a c o n E s t a d o ( E s t a d o S o l ...`
@@ -1616,23 +1682,24 @@
     - L28: `p u b l i c L i s t < S o l i c i t u d P r u e b a D i a g n o s t i c a > b u s c a r P e n d i e n ...`
     - L33: `p u b l i c L i s t < S o l i c i t u d P r u e b a D i a g n o s t i c a > b u s c a r P o r P a c i ...`
     - L38: `p u b l i c L i s t < S o l i c i t u d P r u e b a D i a g n o s t i c a > b u s c a r P o r M e d i ...`
-    - L42: `p r i v a t e L i s t < S o l i c i t u d P r u e b a D i a g n o s t i c a > f i l t r a r ( P r e d ...`
+    - L43: `p u b l i c L i s t < S o l i c i t u d P r u e b a D i a g n o s t i c a > o b t e n e r T o d a s ( )`
+    - L47: `p r i v a t e L i s t < S o l i c i t u d P r u e b a D i a g n o s t i c a > f i l t r a r ( P r e d ...`
 
 ## cliente-web [main]
 - **`AplicacionClienteWeb.java`**
-    - L231: `r e c o r d T e m p o r i z a d o r e s ( T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e ...`
-    - L241: `p r i v a t e A p l i c a c i o n C l i e n t e W e b ( )`
-    - L244: `p u b l i c s t a t i c v o i d m a i n ( S t r i n g [ ] a r g s ) t h r o w s I O E x c e p t i o n`
-    - L251: `s t a t i c s y n c h r o n i z e d v o i d d e t e n e r ( )`
-    - L263: `s t a t i c s y n c h r o n i z e d T e m p o r i z a d o r e s t e m p o r i z a d o r e s E n M a r ...`
-    - L268: `s t a t i c i n t p u e r t o ( S t r i n g [ ] a r g s )`
-    - L276: `s t a t i c H t t p S e r v e r i n i c i a r ( i n t p u e r t o , C l o c k r e l o j ) t h r o w s ...`
-    - L285: `p r i v a t e s t a t i c s y n c h r o n i z e d v o i d g u a r d a r T e m p o r i z a d o r e s ( ...`
-    - L338: `s t a t i c T e m p o r i z a d o r e s r e g i s t r a r R u t a s ( H t t p S e r v e r s e r v i d ...`
-    - L525: `p r i v a t e s t a t i c T e m p o r i z a d o r A v i s o s I n f o r m e s a r r a n c a r A v i s ...`
-    - L534: `p r i v a t e s t a t i c T e m p o r i z a d o r R e c o r d a t o r i o s C i t a s a r r a n c a r ...`
-    - L543: `p r i v a t e s t a t i c T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e n t o a r r a n ...`
-    - L550: `p r i v a t e s t a t i c < C > v o i d r e g i s t r a r ( H t t p S e r v e r s e r v i d o r , S t ...`
+    - L239: `r e c o r d T e m p o r i z a d o r e s ( T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e ...`
+    - L249: `p r i v a t e A p l i c a c i o n C l i e n t e W e b ( )`
+    - L252: `p u b l i c s t a t i c v o i d m a i n ( S t r i n g [ ] a r g s ) t h r o w s I O E x c e p t i o n`
+    - L259: `s t a t i c s y n c h r o n i z e d v o i d d e t e n e r ( )`
+    - L271: `s t a t i c s y n c h r o n i z e d T e m p o r i z a d o r e s t e m p o r i z a d o r e s E n M a r ...`
+    - L276: `s t a t i c i n t p u e r t o ( S t r i n g [ ] a r g s )`
+    - L284: `s t a t i c H t t p S e r v e r i n i c i a r ( i n t p u e r t o , C l o c k r e l o j ) t h r o w s ...`
+    - L293: `p r i v a t e s t a t i c s y n c h r o n i z e d v o i d g u a r d a r T e m p o r i z a d o r e s ( ...`
+    - L349: `s t a t i c T e m p o r i z a d o r e s r e g i s t r a r R u t a s ( H t t p S e r v e r s e r v i d ...`
+    - L545: `p r i v a t e s t a t i c T e m p o r i z a d o r A v i s o s I n f o r m e s a r r a n c a r A v i s ...`
+    - L554: `p r i v a t e s t a t i c T e m p o r i z a d o r R e c o r d a t o r i o s C i t a s a r r a n c a r ...`
+    - L563: `p r i v a t e s t a t i c T e m p o r i z a d o r G e n e r a c i o n S e g u i m i e n t o a r r a n ...`
+    - L570: `p r i v a t e s t a t i c < C > v o i d r e g i s t r a r ( H t t p S e r v e r s e r v i d o r , S t ...`
 - **`administracion/agendas/AgendaDiariaControlador.java`**
     - L24: `p u b l i c A g e n d a D i a r i a C o n t r o l a d o r ( I G e s t i o n A g e n d a D i a r i a S ...`
     - L28: `p u b l i c R e s p u e s t a A g e n d a D i a r i a c o n s u l t a r ( S t r i n g i d A d m i n i ...`
@@ -2024,6 +2091,24 @@
     - L161: `p r i v a t e s t a t i c S t r i n g t e x t o O G u i o n ( S t r i n g t e x t o )`
     - L165: `p r i v a t e s t a t i c S t r i n g s i N o ( b o o l e a n v a l o r )`
     - L169: `p r i v a t e s t a t i c S t r i n g t i t u l o ( R e s p u e s t a C o n f i g u r a c i o n r e s ...`
+- **`administrador/estadisticas/EstadisticasGlobalesControlador.java`**
+    - L15: `p u b l i c E s t a d i s t i c a s G l o b a l e s C o n t r o l a d o r ( I E s t a d i s t i c a s ...`
+    - L19: `p u b l i c R e s p u e s t a E s t a d i s t i c a s G l o b a l e s c o n s u l t a r ( S t r i n g ...`
+    - L23: `p r i v a t e s t a t i c R e s p u e s t a E s t a d i s t i c a s G l o b a l e s l l a m a r ( S u ...`
+- **`administrador/estadisticas/EstadisticasGlobalesHttp.java`**
+    - L17: `p r i v a t e E s t a d i s t i c a s G l o b a l e s H t t p ( )`
+    - L20: `p u b l i c s t a t i c v o i d a t e n d e r ( H t t p E x c h a n g e i n t e r c a m b i o , E s t ...`
+- **`administrador/estadisticas/RespuestaEstadisticasGlobales.java`**
+    - L17: `p u b l i c s t a t i c R e s p u e s t a E s t a d i s t i c a s G l o b a l e s c o r r e c t a ( R ...`
+    - L21: `p u b l i c s t a t i c R e s p u e s t a E s t a d i s t i c a s G l o b a l e s e r r o r ( T i p o ...`
+    - L25: `p u b l i c b o o l e a n e s C o r r e c t a ( )`
+- **`administrador/estadisticas/VistaEstadisticasGlobalesHtml.java`**
+    - L25: `p r i v a t e V i s t a E s t a d i s t i c a s G l o b a l e s H t m l ( )`
+    - L28: `p u b l i c s t a t i c S t r i n g e n l a c e E s t a d i s t i c a s ( S t r i n g i d A d m i n i ...`
+    - L32: `p u b l i c s t a t i c S t r i n g p a g i n a ( S t r i n g i d A d m i n i s t r a d o r , R e s p ...`
+    - L51: `p r i v a t e s t a t i c S t r i n g r e s u l t a d o ( R e s u l t a d o E s t a d i s t i c a s G ...`
+    - L99: `p r i v a t e s t a t i c S t r i n g b a r r a ( S t r i n g e t i q u e t a , i n t p o r c e n t a ...`
+    - L104: `p r i v a t e s t a t i c S t r i n g t i t u l o ( R e s p u e s t a E s t a d i s t i c a s G l o b ...`
 - **`administrador/integraciones/FormularioConexion.java`**
     - L24: `p u b l i c s t a t i c F o r m u l a r i o C o n e x i o n d e s d e C a m p o s ( M a p < S t r i n ...`
     - L30: `p u b l i c s t a t i c F o r m u l a r i o C o n e x i o n d e s d e C o n e x i o n ( C o n e x i o ...`
@@ -2147,11 +2232,11 @@
     - L16: `p r i v a t e I n i c i o H t t p ( )`
     - L19: `p u b l i c s t a t i c v o i d a t e n d e r ( H t t p E x c h a n g e i n t e r c a m b i o ) t h r ...`
 - **`inicio/VistaInicioHtml.java`**
-    - L58: `p r i v a t e V i s t a I n i c i o H t m l ( )`
-    - L61: `p u b l i c s t a t i c S t r i n g i n i c i o ( )`
-    - L146: `p u b l i c s t a t i c S t r i n g n o E n c o n t r a d a ( S t r i n g r u t a )`
-    - L151: `p r i v a t e s t a t i c S t r i n g s e c c i o n ( S t r i n g a c t o r , S t r i n g e l e m e n ...`
-    - L155: `p r i v a t e s t a t i c S t r i n g e n l a c e ( S t r i n g h r e f , S t r i n g t e x t o )`
+    - L60: `p r i v a t e V i s t a I n i c i o H t m l ( )`
+    - L63: `p u b l i c s t a t i c S t r i n g i n i c i o ( )`
+    - L152: `p u b l i c s t a t i c S t r i n g n o E n c o n t r a d a ( S t r i n g r u t a )`
+    - L157: `p r i v a t e s t a t i c S t r i n g s e c c i o n ( S t r i n g a c t o r , S t r i n g e l e m e n ...`
+    - L161: `p r i v a t e s t a t i c S t r i n g e n l a c e ( S t r i n g h r e f , S t r i n g t e x t o )`
 - **`medico/agendas/AgendasControlador.java`**
     - L21: `p u b l i c A g e n d a s C o n t r o l a d o r ( I G e s t i o n A g e n d a s S e r v i c e s e r v ...`
     - L25: `p u b l i c R e s p u e s t a A g e n d a v e r A g e n d a ( S t r i n g i d M e d i c o , S t r i n ...`
@@ -2584,6 +2669,32 @@
     - L138: `p r i v a t e s t a t i c S t r i n g t i p o ( T i p o C i t a t i p o )`
     - L142: `p r i v a t e s t a t i c S t r i n g m e n s a j e E r r o r ( R e s p u e s t a C o n f i r m a c i ...`
     - L146: `p r i v a t e s t a t i c S t r i n g t i t u l o E r r o r ( T i p o E r r o r t i p o )`
+- **`paciente/encuestas/EncuestasControlador.java`**
+    - L19: `p u b l i c E n c u e s t a s C o n t r o l a d o r ( I E n c u e s t a S a t i s f a c c i o n S e r ...`
+    - L24: `p u b l i c R e s p u e s t a E n c u e s t a s c o n s u l t a r E n c u e s t a s ( S t r i n g i d ...`
+    - L29: `p u b l i c R e s p u e s t a E n c u e s t a s r e s p o n d e r ( S t r i n g i d P a c i e n t e , ...`
+    - L34: `p r i v a t e s t a t i c I n t e g e r n u m e r o ( S t r i n g t e x t o )`
+    - L46: `p r i v a t e s t a t i c R e s p u e s t a E n c u e s t a s l l a m a r ( S u p p l i e r < R e s p ...`
+    - L58: `p r i v a t e s t a t i c S t r i n g v a c i o A N u l l ( S t r i n g t e x t o )`
+- **`paciente/encuestas/EncuestasHttp.java`**
+    - L27: `p r i v a t e E n c u e s t a s H t t p ( )`
+    - L30: `p u b l i c s t a t i c v o i d a t e n d e r ( H t t p E x c h a n g e i n t e r c a m b i o , E n c ...`
+    - L47: `p r i v a t e s t a t i c S t r i n g r e s p o n d e r ( E n c u e s t a s C o n t r o l a d o r c o ...`
+- **`paciente/encuestas/RespuestaEncuestas.java`**
+    - L28: `p u b l i c s t a t i c R e s p u e s t a E n c u e s t a s c o n E n c u e s t a s ( R e s u l t a d ...`
+    - L32: `p u b l i c s t a t i c R e s p u e s t a E n c u e s t a s c o n R e s p u e s t a ( R e s u l t a d ...`
+    - L36: `p u b l i c s t a t i c R e s p u e s t a E n c u e s t a s e r r o r ( T i p o E r r o r t i p o , S ...`
+    - L40: `p u b l i c b o o l e a n e s C o r r e c t a ( )`
+- **`paciente/encuestas/VistaEncuestasHtml.java`**
+    - L31: `p r i v a t e V i s t a E n c u e s t a s H t m l ( )`
+    - L35: `p u b l i c s t a t i c S t r i n g e n l a c e E n c u e s t a s ( S t r i n g i d P a c i e n t e )`
+    - L40: `p u b l i c s t a t i c S t r i n g a c c e s o ( )`
+    - L52: `p u b l i c s t a t i c S t r i n g e n c u e s t a s ( S t r i n g i d P a c i e n t e , R e s p u e ...`
+    - L80: `p r i v a t e s t a t i c S t r i n g f o r m u l a r i o P a c i e n t e ( )`
+    - L86: `p r i v a t e s t a t i c S t r i n g p o r R e s p o n d e r ( R e s u l t a d o E n c u e s t a s e ...`
+    - L118: `p r i v a t e s t a t i c S t r i n g r e s p o n d i d a s ( L i s t < P r u e b a E n c u e s t a > ...`
+    - L136: `p r i v a t e s t a t i c S t r i n g m e n s a j e E r r o r ( R e s p u e s t a E n c u e s t a s r ...`
+    - L140: `p r i v a t e s t a t i c S t r i n g t i t u l o E r r o r ( T i p o E r r o r t i p o )`
 - **`paciente/historial/HistorialPruebasControlador.java`**
     - L17: `p u b l i c H i s t o r i a l P r u e b a s C o n t r o l a d o r ( I H i s t o r i a l P r u e b a s ...`
     - L22: `p u b l i c R e s p u e s t a H i s t o r i a l P r u e b a s c o n s u l t a r H i s t o r i a l ( S ...`
@@ -2743,6 +2854,8 @@
 - **`administrador/auditoria/FabricaAuditoriaAccesosTest.java`**
 - **`administrador/configuracion/ConfiguracionSistemaServiceTest.java`**
 - **`administrador/configuracion/FabricaConfiguracionSistemaTest.java`**
+- **`administrador/estadisticas/EstadisticasGlobalesServiceTest.java`**
+- **`administrador/estadisticas/FabricaEstadisticasGlobalesTest.java`**
 - **`administrador/integraciones/FabricaIntegracionesTest.java`**
 - **`administrador/integraciones/IntegracionesServiceTest.java`**
 - **`administrador/reportes/ExportadoresReporteUsoTest.java`**
@@ -2763,6 +2876,7 @@
 - **`auditoria/integracion/ConsultaSolicitudesServiceAuditadoTest.java`**
 - **`auditoria/integracion/CreacionInformesServiceAuditadoTest.java`**
 - **`auditoria/integracion/DecoradoresAuditoriaTest.java`**
+- **`auditoria/integracion/EncuestaSatisfaccionServiceAuditadoTest.java`**
 - **`auditoria/integracion/GeneracionCitasSeguimientoServiceAuditadoTest.java`**
 - **`auditoria/integracion/GestionHuecosAgendaServiceAuditadoTest.java`**
 - **`auditoria/integracion/GestionIncidenciasPacienteServiceAuditadoTest.java`**
@@ -2822,6 +2936,7 @@
 - **`paciente/cancelaciones/FabricaCancelacionCitasPacienteTest.java`**
 - **`paciente/citas/ConsultaCitasPacienteServiceTest.java`**
 - **`paciente/confirmaciones/ConfirmacionCitasServiceTest.java`**
+- **`paciente/encuestas/EncuestaSatisfaccionServiceTest.java`**
 - **`paciente/historial/FabricaHistorialPruebasTest.java`**
 - **`paciente/historial/HistorialPruebasServiceTest.java`**
 - **`paciente/incidencias/ComunicacionIncidenciasServiceTest.java`**
@@ -2884,6 +2999,9 @@
 - **`administrador/configuracion/ConfiguracionControladorTest.java`**
 - **`administrador/configuracion/ConfiguracionHttpTest.java`**
 - **`administrador/configuracion/VistaConfiguracionHtmlTest.java`**
+- **`administrador/estadisticas/EstadisticasGlobalesControladorTest.java`**
+- **`administrador/estadisticas/EstadisticasGlobalesHttpTest.java`**
+- **`administrador/estadisticas/VistaEstadisticasGlobalesHtmlTest.java`**
 - **`administrador/integraciones/IntegracionesControladorTest.java`**
 - **`administrador/integraciones/IntegracionesHttpTest.java`**
 - **`administrador/integraciones/VistaIntegracionesHtmlTest.java`**
@@ -2944,6 +3062,9 @@
 - **`paciente/confirmaciones/ConfirmacionCitasControladorTest.java`**
 - **`paciente/confirmaciones/ConfirmacionCitasHttpTest.java`**
 - **`paciente/confirmaciones/VistaConfirmacionCitasHtmlTest.java`**
+- **`paciente/encuestas/EncuestasControladorTest.java`**
+- **`paciente/encuestas/EncuestasHttpTest.java`**
+- **`paciente/encuestas/VistaEncuestasHtmlTest.java`**
 - **`paciente/historial/HistorialPruebasControladorTest.java`**
 - **`paciente/historial/HistorialPruebasHttpTest.java`**
 - **`paciente/historial/VistaHistorialPruebasHtmlTest.java`**

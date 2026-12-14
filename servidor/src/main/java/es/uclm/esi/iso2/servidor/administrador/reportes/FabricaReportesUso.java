@@ -38,6 +38,14 @@ public final class FabricaReportesUso {
     private FabricaReportesUso() {
     }
 
+    /**
+     * Usuarios ficticios de ejemplo y su rol, para otros casos de uso que necesitan contarlos (el CU37, D-56) mientras
+     * no haya un registro compartido de usuarios. Devuelve un mapa inmutable: nadie puede cambiar los datos del CU38.
+     */
+    public static Map<String, Rol> rolesDeEjemplo() {
+        return ROLES_DE_EJEMPLO;
+    }
+
     public static IReportesUsoService crear(IControlAccesoAdministrador controlAcceso, IEventoSistemaRepository eventos,
                                             IAccesoClinicoRepository accesos, IDirectorioRoles directorio,
                                             IRegistroActividad registro, Clock reloj) {

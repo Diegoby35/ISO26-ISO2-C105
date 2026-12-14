@@ -39,6 +39,11 @@ public class SolicitudRepositoryEnMemoria implements ISolicitudRepository {
         return filtrar(s -> s.idMedicoPrescriptor().equals(idMedicoPrescriptor));
     }
 
+    @Override
+    public List<SolicitudPruebaDiagnostica> obtenerTodas() {
+        return List.copyOf(solicitudes.values());
+    }
+
     private List<SolicitudPruebaDiagnostica> filtrar(Predicate<SolicitudPruebaDiagnostica> criterio) {
         return solicitudes.values().stream().filter(criterio).toList();
     }
