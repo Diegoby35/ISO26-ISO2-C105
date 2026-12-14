@@ -94,15 +94,18 @@ public class InformesOperativosServiceImpl implements IInformesOperativosService
         Filtros filtros = validar(datos);
         LocalDateTime ahora = LocalDateTime.now(reloj);
 
-        List<Cita> delPeriodo = citas.obtenerTodas().stream()
-                .filter(cita -> filtros.enPeriodo(cita.getFechaHora().toLocalDate()))
+        // Citas del médico y del tipo de prueba pedidos; las del periodo, por la fecha de la cita
+        List<Cita> filtradas = citas.obtenerTodas().stream()
                 .filter(this.filtroDeCitas(filtros))
+                .toList();
+        List<Cita> delPeriodo = filtradas.stream()
+                .filter(cita -> filtros.enPeriodo(cita.getFechaHora().toLocalDate()))
                 .toList();
 
         return new ResultadoInformeOperativo(filtros.desde(), filtros.hasta(), filtros.idMedico(),
                 filtros.tipo().map(TipoPrueba::codigo).orElse(null), ahora, resumenCitas(delPeriodo),
                 cargaMedicos(delPeriodo, filtros), ocupacion(filtros), resumenCancelaciones(delPeriodo),
-                esperas(filtros, ahora), incidencias(delPeriodo));
+                esperas(filtros, ahora), incidencias(filtradas, filtros));
     }
 
     private Filtros validar(DatosInformeOperativo datos) {
@@ -263,10 +266,16 @@ public class InformesOperativosServiceImpl implements IInformesOperativosService
                 sinCitar.size(), media(diasSinCitar, sinCitar.size()));
     }
 
-    private List<IncidenciaOperativa> incidencias(List<Cita> delPeriodo) {
-        return delPeriodo.stream()
+    /**
+     * Incidencias registradas en el periodo (por su fecha de registro, no por la de la cita: una prueba del día 1
+     * con la incidencia registrada el día 3 sale en el informe del día 3), de las pruebas que cumplen los filtros
+     * de médico y tipo de prueba.
+     */
+    private List<IncidenciaOperativa> incidencias(List<Cita> filtradas, Filtros filtros) {
+        return filtradas.stream()
                 .filter(cita -> cita.getTipo() == TipoCita.PRUEBA_DIAGNOSTICA)
                 .flatMap(cita -> incidencias.buscarPorCita(cita.getId()).stream()
+                        .filter(i -> filtros.enPeriodo(i.fechaRegistro().toLocalDate()))
                         .map(i -> new IncidenciaOperativa(i.fechaRegistro(), cita.getIdSalaOEquipo(), i.tipo(),
                                 i.gravedad())))
                 .sorted(Comparator.comparing(IncidenciaOperativa::fechaRegistro).reversed())

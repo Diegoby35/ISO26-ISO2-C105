@@ -14,6 +14,8 @@ public enum TipoEventoSistema {
     CAMBIO_PERMISOS(CategoriaEvento.ADMINISTRACION, "Cambio de permisos"),
     CAMBIO_CONFIGURACION(CategoriaEvento.ADMINISTRACION, "Cambio de configuración"),
     CONSULTA_AUDITORIA(CategoriaEvento.ADMINISTRACION, "Consulta de auditoría"),
+    /** El administrador genera o descarga un reporte de uso (CU38, D-55). */
+    GENERACION_REPORTE(CategoriaEvento.ADMINISTRACION, "Generación de reporte de uso"),
     /** Un sistema del hospital no respondió (CU36, D-50). */
     FALLO_INTEGRACION(CategoriaEvento.INTEGRACION, "Fallo de integración");
 

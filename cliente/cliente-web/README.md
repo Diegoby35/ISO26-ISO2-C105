@@ -38,6 +38,18 @@ Pedir un cambio no cambia la cita: la petición queda pendiente para que la revi
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/cambiar-citas?idPaciente=PAC-3> (también desde el menú del paciente). Para probarlo: pulsar «Pedir cambio» en una cita, escribir el motivo y una o varias opciones y enviar; enviar sin opciones o con un día de hoy (error de datos); ver que la cita sigue igual en `/mis-citas?idPaciente=PAC-3` (CU01). Un usuario que no sea paciente (por ejemplo `MED-1`) se rechaza por permisos.
 
+## CU09 - Responder encuesta de satisfacción
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.encuestas` (actor paciente, funcionalidad encuestas), con la estructura de la sección 7 de `GUIA_DESARROLLO_CU.md`:
+
+- **Vista:** `VistaEncuestasHtml` genera el acceso, un formulario por cada prueba realizada sin valorar (puntuación de 1 a 5 y comentario opcional) y la tabla de las pruebas ya valoradas con su respuesta.
+- **Controlador:** `EncuestasControlador` llama al contrato del servidor (`IEncuestaSatisfaccionService`).
+- **HTTP:** `EncuestasHttp` atiende `GET /encuestas` y `POST /encuestas/responder` (un GET a esta última no registra nada).
+
+Solo se valoran las pruebas diagnósticas realizadas (las mismas que el historial del CU07), no las consultas, y cada prueba una sola vez (D-57). Cada prueba mostrada y cada respuesta quedan en la auditoría del CU35.
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/encuestas?idPaciente=PAC-3> (también desde el menú del paciente). Para probarlo: puntuar una prueba con o sin comentario; enviar sin puntuación (error de datos); volver a valorar una prueba ya valorada (no se admite). Un usuario que no sea paciente (por ejemplo `MED-1`) se rechaza por permisos.
+
 ## CU10 - Pruebas de seguimiento y revisiones periódicas
 
 MVC en el paquete `es.uclm.esi.iso2.cliente.web.paciente.seguimiento` (D-44):
@@ -289,3 +301,15 @@ MVC en dos paquetes, uno por actor (D-53):
 Al comunicar una incidencia se avisa a Admisión detrás de `IAvisoAdmision` (D-04); hoy es el simulado (`AvisoAdmisionSimulado`) y el aviso no lleva la descripción ni datos del paciente. Si el aviso falla, la incidencia no se guarda y el paciente puede reintentar; si el aviso sale bien y lo que falla es guardarla, Admisión queda avisada de una incidencia que no existe (límite conocido de la D-53, muy improbable con el registro en memoria). Cada formulario lleva un identificador de envío que solo se acepta una vez, así que un doble clic no duplica la incidencia. `AplicacionClienteWeb` monta los dos servicios con el mismo registro de incidencias y las mismas citas y fichas que los demás casos de uso, envueltos en `ComunicacionIncidenciasServiceAuditado` y `GestionIncidenciasPacienteServiceAuditado` (los accesos se ven en `/auditoria`, CU35).
 
 Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/incidencias-paciente?idPaciente=PAC-3> (también desde la sección *Paciente* del menú): `PAC-3` tiene una incidencia abierta y otra ya cerrada con la respuesta de Admisión. Para probarlo: elegir una cita y un tipo, describir lo que pasó y enviarla; después abrir <http://localhost:8080/incidencias-admision?idAdministrativo=ADMVO-1> (sección *Administrativo* del menú), escribir una respuesta y cerrarla, y volver a la página del paciente para ver la respuesta. Una cita de otro paciente y una que no existe dan el mismo error; una incidencia cerrada no se puede volver a cerrar, y un usuario que no sea de Admisión (por ejemplo `PAC-3`) se rechaza por permisos.
+
+## CU38 - Reportes de uso del sistema
+
+MVC en el paquete `es.uclm.esi.iso2.cliente.web.administrador.reportes` (D-55):
+
+- **Vista:** `VistaReportesUsoHtml` genera el formulario (periodo *Último mes*, *Último trimestre* o *Personalizado* con fechas, y tipo de usuario) y, si llega el periodo, el reporte: el resumen, el uso por tipo de usuario, por caso de uso y por día, y los enlaces para descargarlo en CSV o PDF.
+- **Controlador:** `ReportesUsoControlador` calcula las fechas de los periodos rápidos (el mes natural anterior y los tres meses naturales anteriores) y llama al contrato del servidor (`IReportesUsoService`).
+- **HTTP:** `ReportesUsoHttp` atiende `/reportes-uso` (reporte en pantalla) y `/reportes-uso/descargar` (el mismo reporte como fichero CSV o PDF, que genera el servidor). Las dos rutas son solo GET, porque el CU38 consulta y descarga pero no cambia datos.
+
+Es un reporte histórico, separado de la auditoría en tiempo real (CU34): el periodo termina como muy tarde ayer y puede ser de hasta 366 días. `AplicacionClienteWeb` monta el servicio sobre el mismo registro de eventos que el CU34 y el CU36 y el mismo registro de accesos clínicos que el CU35, sin datos propios. El reporte solo lleva datos agregados, sin identificadores de usuarios ni de pacientes, y cada generación o descarga queda en el registro de actividad del CU34 (tipo *Generación de reporte de uso*).
+
+Con `AplicacionClienteWeb` en marcha, abrir <http://localhost:8080/reportes-uso?idAdministrador=ADMIN-1> (también desde la sección *Administrador* del menú), elegir *Personalizado* con un periodo que acabe ayer y pulsar *Ver reporte*: salen los inicios de sesión y las consultas de ejemplo del CU34 y el CU35 de los días anteriores. Los enlaces de descarga bajan el CSV y el PDF con los mismos filtros, y la descarga se ve después en `/actividad`. Un periodo que llega a hoy se rechaza, y un usuario que no es administrador (por ejemplo `MED-1`) también, por permisos.

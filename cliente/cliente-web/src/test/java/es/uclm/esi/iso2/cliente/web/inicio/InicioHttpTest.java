@@ -39,6 +39,7 @@ class InicioHttpTest {
                 () -> assertTrue(html.contains("href=\"/integraciones?idAdministrador=ADMIN-1\"")),
                 () -> assertTrue(html.contains("CU36 - Gestionar la integración con los sistemas hospitalarios")),
                 () -> assertTrue(html.contains("href=\"/incidencias-paciente?idPaciente=PAC-3\"")),
+                () -> assertTrue(html.contains("href=\"/encuestas?idPaciente=PAC-3\"")),
                 () -> assertTrue(html.contains("CU08 - Comunicar una incidencia")),
                 () -> assertTrue(html.contains("href=\"/incidencias-admision?idAdministrativo=ADMVO-1\"")),
                 () -> assertTrue(html.contains("CU08 - Incidencias comunicadas por los pacientes")),
@@ -61,6 +62,7 @@ class InicioHttpTest {
                 () -> assertTrue(html.contains("href=\"/informes-operativos?idAdministrativo=ADMVO-1\"")),
                 () -> assertTrue(html.contains("href=\"/configuracion?idAdministrador=ADMIN-1\"")),
                 () -> assertTrue(html.contains("href=\"/roles?idAdministrador=ADMIN-1\"")),
+                () -> assertTrue(html.contains("href=\"/reportes-uso?idAdministrador=ADMIN-1\"")),
                 () -> assertTrue(html.contains("href=\"/auditoria?idAdministrador=ADMIN-1&amp;idPaciente=PAC-1\"")));
     }
 

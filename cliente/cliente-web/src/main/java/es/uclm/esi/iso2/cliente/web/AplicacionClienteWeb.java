@@ -35,8 +35,12 @@ import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaControlador
 import es.uclm.esi.iso2.cliente.web.administrador.auditoria.AuditoriaHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.configuracion.ConfiguracionControlador;
 import es.uclm.esi.iso2.cliente.web.administrador.configuracion.ConfiguracionHttp;
+import es.uclm.esi.iso2.cliente.web.administrador.estadisticas.EstadisticasGlobalesControlador;
+import es.uclm.esi.iso2.cliente.web.administrador.estadisticas.EstadisticasGlobalesHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.integraciones.IntegracionesControlador;
 import es.uclm.esi.iso2.cliente.web.administrador.integraciones.IntegracionesHttp;
+import es.uclm.esi.iso2.cliente.web.administrador.reportes.ReportesUsoControlador;
+import es.uclm.esi.iso2.cliente.web.administrador.reportes.ReportesUsoHttp;
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesControlador;
 import es.uclm.esi.iso2.cliente.web.administrador.roles.RolesHttp;
 import es.uclm.esi.iso2.cliente.web.comun.AtencionHttp;
@@ -70,6 +74,8 @@ import es.uclm.esi.iso2.cliente.web.paciente.cancelaciones.CancelacionesPaciente
 import es.uclm.esi.iso2.cliente.web.paciente.cancelaciones.CancelacionesPacienteHttp;
 import es.uclm.esi.iso2.cliente.web.paciente.citas.CitasPacienteControlador;
 import es.uclm.esi.iso2.cliente.web.paciente.citas.CitasPacienteHttp;
+import es.uclm.esi.iso2.cliente.web.paciente.encuestas.EncuestasControlador;
+import es.uclm.esi.iso2.cliente.web.paciente.encuestas.EncuestasHttp;
 import es.uclm.esi.iso2.cliente.web.paciente.cambios.CambiosCitasControlador;
 import es.uclm.esi.iso2.cliente.web.paciente.cambios.CambiosCitasHttp;
 import es.uclm.esi.iso2.cliente.web.paciente.confirmaciones.ConfirmacionCitasControlador;
@@ -100,6 +106,8 @@ import es.uclm.esi.iso2.servidor.actividad.IEventoSistemaRepository;
 import es.uclm.esi.iso2.servidor.actividad.IRegistroActividad;
 import es.uclm.esi.iso2.servidor.actividad.RegistroActividad;
 import es.uclm.esi.iso2.servidor.administrador.integraciones.FabricaIntegraciones;
+import es.uclm.esi.iso2.servidor.administrador.reportes.FabricaReportesUso;
+import es.uclm.esi.iso2.servidor.administrador.estadisticas.FabricaEstadisticasGlobales;
 import es.uclm.esi.iso2.servidor.integracion.ConexionesRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.integracion.IConexionesRepository;
 import es.uclm.esi.iso2.servidor.integracion.MonitorIntegraciones;
@@ -116,6 +124,7 @@ import es.uclm.esi.iso2.servidor.auditoria.IAuditoriaClinica;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.BajaPacientesServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CancelacionCitasPacienteServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.ConfirmacionCitasServiceAuditado;
+import es.uclm.esi.iso2.servidor.auditoria.integracion.EncuestaSatisfaccionServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.SolicitudCambioCitasServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.ConsultaCitasPacienteServiceAuditado;
 import es.uclm.esi.iso2.servidor.auditoria.integracion.CancelacionCitasServiceAuditado;
@@ -175,6 +184,8 @@ import es.uclm.esi.iso2.servidor.paciente.notificaciones.NotificacionRecordatori
 import es.uclm.esi.iso2.servidor.paciente.notificaciones.TemporizadorRecordatoriosCitas;
 import es.uclm.esi.iso2.servidor.paciente.cancelaciones.FabricaCancelacionCitasPaciente;
 import es.uclm.esi.iso2.servidor.paciente.citas.FabricaConsultaCitasPaciente;
+import es.uclm.esi.iso2.servidor.paciente.encuestas.EncuestaRepositoryEnMemoria;
+import es.uclm.esi.iso2.servidor.paciente.encuestas.FabricaEncuestaSatisfaccion;
 import es.uclm.esi.iso2.servidor.paciente.cambios.FabricaSolicitudCambioCitas;
 import es.uclm.esi.iso2.servidor.paciente.cambios.SolicitudCambioRepositoryEnMemoria;
 import es.uclm.esi.iso2.servidor.paciente.confirmaciones.ConfirmacionCitaRepositoryEnMemoria;
@@ -328,6 +339,9 @@ public final class AplicacionClienteWeb {
      * consulta el administrador en el CU34 (D-50).
      * El CU22 solo lee las solicitudes, citas, realizaciones, prescripciones y catálogo compartidos para calcular
      * las estadísticas del médico, sin datos de pacientes, así que no se audita (D-51).
+     * El CU09 deja al paciente valorar las pruebas que se le han realizado (las que registra el CU20 y ve en el CU07),
+     * con las mismas citas, solicitudes, realizaciones, fichas y catálogo, y guarda las respuestas en su propio
+     * registro, una por prueba; se audita con su decorador (D-57).
      *
      * @return los temporizadores del CU13, del CU05 y del CU06, ya en marcha, para que quien arranca el servidor los
      *         pare con él
@@ -404,6 +418,11 @@ public final class AplicacionClienteWeb {
                 new GestionIncidenciasPacienteServiceAuditado(FabricaGestionIncidenciasPaciente.crearConDatosDeEjemplo(
                         citas, incidenciasPacientes, reloj), auditoria, incidenciasPacientes)),
                 IncidenciasAdmisionHttp::atender);
+        // CU09 - Encuesta de satisfacción de las pruebas realizadas, sobre los datos compartidos y auditada
+        registrar(servidor, EncuestasHttp.RUTA_ENCUESTAS, new EncuestasControlador(
+                new EncuestaSatisfaccionServiceAuditado(FabricaEncuestaSatisfaccion.crearConDatosDeEjemplo(citas,
+                        solicitudes, realizaciones, new EncuestaRepositoryEnMemoria(), pacientes, catalogo, reloj),
+                        auditoria, citas)), EncuestasHttp::atender);
         // CU10 - Acceso a información sobre pruebas de seguimiento, sobre las prescripciones del CU12 y auditado
         registrar(servidor, PlanSeguimientoHttp.RUTA_PLAN_SEGUIMIENTO, new PlanSeguimientoControlador(
                 new PlanSeguimientoServiceAuditado(FabricaPlanSeguimiento.crearConDatosDeEjemplo(prescripciones,
@@ -507,6 +526,14 @@ public final class AplicacionClienteWeb {
         registrar(servidor, IntegracionesHttp.RUTA_INTEGRACIONES, new IntegracionesControlador(
                 FabricaIntegraciones.crearConDatosDeEjemplo(conexiones, new SistemasHospitalariosSimulados(),
                         monitorIntegraciones, registroActividad)), IntegracionesHttp::atender);
+        // CU37 - Estadísticas globales, sobre las solicitudes y citas compartidas con los demás casos de uso
+        registrar(servidor, EstadisticasGlobalesHttp.RUTA_ESTADISTICAS, new EstadisticasGlobalesControlador(
+                FabricaEstadisticasGlobales.crear(solicitudes, citas, catalogo, reloj)),
+                EstadisticasGlobalesHttp::atender);
+        // CU38 - Reportes de uso: lee los mismos registros que el CU34 y el CU35 y deja en el del CU34 cada generación
+        registrar(servidor, ReportesUsoHttp.RUTA_REPORTES, new ReportesUsoControlador(FabricaReportesUso
+                .crearConDatosDeEjemplo(eventosSistema, accesos, registroActividad, reloj), reloj),
+                ReportesUsoHttp::atender);
         // El temporizador del CU06 se arranca al final, cuando ya están todos los informes de los datos de ejemplo
         return new Temporizadores(temporizador, recordatorios, arrancarAvisosInformes(avisosInformes));
     }
